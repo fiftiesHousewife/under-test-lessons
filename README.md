@@ -148,8 +148,7 @@ Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 
 In the order they will be made, from [the catalogue](lessons/CATALOGUE.md#next-lessons):
 
-1. **AI-drafted tests, judged by mutation testing,** with no AI tool needed.
-2. **Message consumers on Kafka** and **load tests**.
+1. **Message consumers on Kafka** and **load tests**.
 
 Some built lessons also have fixes to come; they are listed in [the backlog](docs/BACKLOG.md).
 

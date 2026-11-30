@@ -55,7 +55,6 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Batch file-in, file-out](batch-file-in-file-out/README.md): a Spring Batch job run on synthetic input and a masked day of real data, its output compared record by record | spring-batch-test, Datafaker, JUnit temporary folders | Java only | built |
 | Recording current behaviour from real traffic: [Keploy](https://keploy.io/) records a small Spring Boot service's API calls and its MySQL and HTTP calls, then replays them as tests with its own stand-ins | Keploy (native, no admin rights), WireMock to compare | Keploy binary | later: after the toolkit's Keploy trial |
 | Server-rendered pages: JSP and JSF pages checked through the browser | HtmlUnit, Playwright using the installed Chrome (never its own browser download) | Browser | last: needs other tools |
-| AI-drafted tests, judged by mutation testing: drafted tests kept as files, and PIT decides which are worth keeping | PIT | Java only | next |
 
 ## Dig deeper
 
@@ -239,8 +238,7 @@ adding its row first.
 
 The series is about Java; TypeScript, front-end and browser-only testing are out of its scope. In order:
 
-1. **AI-drafted tests, judged by mutation testing:** no AI tool needed, since the drafted tests are kept as files.
-2. **Load tests,** then a decision on formal verification.
+1. **Load tests,** then a decision on formal verification.
 
 ## Plan
 

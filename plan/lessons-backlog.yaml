@@ -446,7 +446,8 @@ items:
     done_when:
       - "It follows the write-a-technique-lesson checklist"
       - "Its facts are checked at their sources, named in its slides file"
-    notes: "The drafted tests are kept as files, so no AI tool is needed (decision 0024); PIT shows which of them catch bugs."
+    notes: "Dropped: judging tests from any source, AI included, is what the mutation testing lesson already teaches, and AI-drafted tests aren't a testing technique of their own."
+    status: "dropped"
   - key: "lesson-load-tests"
     type: "deliverable"
     title: "Lesson: load tests"
