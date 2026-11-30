@@ -3,13 +3,15 @@ package io.github.fiftieshousewife.undertest.lessons.video;
 import io.github.fiftieshousewife.undertest.lessons.video.SceneContent.Panel;
 import java.io.IOException;
 import java.io.UncheckedIOException;
+import java.nio.file.FileVisitResult;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.nio.file.SimpleFileVisitor;
+import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.stream.Stream;
 
 /* The code panel a scene file's {@code show} line puts on its slide. */
 final class ShownCode {
@@ -84,7 +86,7 @@ final class ShownCode {
         if (Files.isRegularFile(root.resolve(target))) {
             return root.resolve(target);
         }
-        final List<Path> files = sourceFiles(root, places);
+        final List<Path> files = sourceFiles(places);
         return files.stream().filter(f -> named(f, target + ".java") || named(f, target)).findFirst()
                 .or(() -> files.stream().filter(f -> String.valueOf(f.getFileName()).contains(target)).findFirst())
                 .orElseThrow(() -> new IllegalArgumentException("show: nothing found for " + target));
@@ -94,29 +96,46 @@ final class ShownCode {
         return String.valueOf(file.getFileName()).equals(name);
     }
 
-    private static List<Path> sourceFiles(final Path root, final List<Path> places) {
+    private static List<Path> sourceFiles(final List<Path> places) {
         final List<Path> files = new ArrayList<>();
         for (final Path folder : places) {
             if (Files.isDirectory(folder)) {
-                try (Stream<Path> walk = Files.walk(folder)) {
-                    walk.filter(Files::isRegularFile).filter(f -> !insideBuildFolder(root.relativize(f))).sorted()
-                            .forEach(files::add);
-                } catch (IOException e) {
-                    throw new UncheckedIOException(e);
-                }
+                files.addAll(filesOutsideBuildFolders(folder));
             }
         }
         return files;
     }
 
-    /* True for generated files: anything under a folder named build, inside the repository. */
-    private static boolean insideBuildFolder(final Path relative) {
-        for (final Path part : relative) {
-            if ("build".equals(part.toString())) {
-                return true;
-            }
+    private static List<Path> filesOutsideBuildFolders(final Path folder) {
+        final SourceFiles found = new SourceFiles();
+        try {
+            Files.walkFileTree(folder, found);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
-        return false;
+        return found.sorted();
+    }
+
+    /* Files under a folder, never entering one named build: a build beside this one may be changing it. */
+    private static final class SourceFiles extends SimpleFileVisitor<Path> {
+
+        private final List<Path> files = new ArrayList<>();
+
+        @Override
+        public FileVisitResult preVisitDirectory(final Path dir, final BasicFileAttributes attributes) {
+            return "build".equals(String.valueOf(dir.getFileName())) ? FileVisitResult.SKIP_SUBTREE
+                    : FileVisitResult.CONTINUE;
+        }
+
+        @Override
+        public FileVisitResult visitFile(final Path file, final BasicFileAttributes attributes) {
+            files.add(file);
+            return FileVisitResult.CONTINUE;
+        }
+
+        List<Path> sorted() {
+            return files.stream().sorted().toList();
+        }
     }
 
     private static List<String> lines(final Path file) {
