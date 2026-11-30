@@ -156,10 +156,8 @@ Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 
 ## Coming next
 
-In the order they will be made, from [the catalogue](lessons/CATALOGUE.md#next-lessons):
-
-1. **Message consumers on Kafka.** The rest of the plan is built, ending with
-   [formal verification](lessons/formal-verification/README.md), a look ahead.
+The plan in [the catalogue](lessons/CATALOGUE.md#next-lessons) is built, ending with
+[formal verification](lessons/formal-verification/README.md), a look ahead.
 
 Some built lessons also have fixes to come; they are listed in [the backlog](docs/BACKLOG.md).
 

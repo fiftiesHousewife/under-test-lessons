@@ -83,7 +83,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Checking the requests your code sends](checking-outgoing-requests/README.md): method, headers and body, not just the answers it gets | WireMock's verify | Java only | built |
 | [Mockito well used](mockito-well-used/README.md): stand-ins for what you own, argument captors, and when a fake is better | Mockito | Java only | built |
 | [Slow and failing dependencies](slow-and-failing-dependencies/README.md): a supplier made slow or broken on demand, and a client with timeouts and a clear fallback (Toxiproxy next, for network faults between real services) | WireMock's delays and faults | Java only | built |
-| [Message consumers](message-consumers/README.md): a JMS consumer on a real broker started in the test, with browsed and masked example messages; Kafka next | Apache Artemis, embedded | Java only | built |
+| [Message consumers](message-consumers/README.md): a JMS consumer on a real broker started in the test, with browsed and masked example messages | Apache Artemis, embedded | Java only | built |
 
 ## Open it up
 
