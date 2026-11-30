@@ -1,5 +1,7 @@
 package io.github.fiftieshousewife.undertest.lessons.video.publish;
 
+import io.github.fiftieshousewife.undertest.lessons.video.branding.BrandedSite;
+import io.github.fiftieshousewife.undertest.lessons.video.branding.Branding;
 import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
@@ -8,17 +10,20 @@ import java.nio.file.StandardCopyOption;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Stream;
 
 /*
  * Writes the published site into a folder, adding to what is there: each deck as <id>.html with its voice clips
  * (<id>.deck-voice/) and, when it plays live runs, the asciinema player (vendor/); series.js; the index page; and
- * lessons.html.
+ * lessons.html. Where a branding folder is set, the recordings of the company's own slides are published once
+ * (branding-voice/), and the decks play them from there.
  */
 final class Site {
 
     private final Repo repo;
     private final Path out;
+    private final Optional<Branding> branding = Branding.configured();
 
     Site(final Repo repo, final Path out) {
         this.repo = repo;
@@ -32,7 +37,7 @@ final class Site {
         final List<Lesson> order = groups.stream().flatMap(group -> group.lessons().stream()).toList();
         final Map<String, String> groupOf = new HashMap<>();
         groups.forEach(group -> group.lessons().forEach(lesson -> groupOf.put(lesson.id(), group.title())));
-        save("series.js", Template.read("series.js"));
+        shared();
         for (int i = 0; i < order.size(); i++) {
             final String previous = i > 0 ? order.get(i - 1).id() : "";
             final String next = i + 1 < order.size() ? order.get(i + 1).id() : "";
@@ -45,8 +50,18 @@ final class Site {
         return order.size();
     }
 
+    /* series.js, and in a branded site the company's recordings. */
+    private void shared() {
+        save("series.js", branding.map(brand -> BrandedSite.series(Template.read("series.js")))
+                .orElseGet(() -> Template.read("series.js")));
+        branding.map(Branding::voice).filter(Files::isDirectory)
+                .ifPresent(voice -> copy(voice, out.resolve(BrandedSite.VOICE)));
+    }
+
     private void deck(final String lesson, final DeckPage.Place place) {
-        final String page = DeckPage.published(Repo.text(repo.deck(lesson)), place);
+        final String deck = Repo.text(repo.deck(lesson));
+        final String page = DeckPage.published(branding.map(brand -> BrandedSite.page(deck, repo.folder(), brand))
+                .orElse(deck), place);
         save(lesson + ".html", page);
         if (Files.isDirectory(repo.voice(lesson))) {
             copy(repo.voice(lesson), out.resolve(lesson + ".deck-voice"));

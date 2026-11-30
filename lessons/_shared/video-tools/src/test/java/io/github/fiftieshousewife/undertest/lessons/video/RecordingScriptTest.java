@@ -33,7 +33,7 @@ class RecordingScriptTest {
 
     private String script(final boolean missingOnly) throws IOException {
         final Path page = root.resolve("build/script.html");
-        RecordingScript.write(new Media(root, "demo"), missingOnly, page);
+        RecordingScript.write(RecordingScript.script(new Media(root, "demo")), missingOnly, page);
         return Files.readString(page);
     }
 
@@ -67,7 +67,7 @@ class RecordingScriptTest {
         used.put("rewrite", "/ɹˈiːɹaɪt/");
         used.put("the record", "the /ɹˈɛkɔːd/");
 
-        assertThat(RecordingScript.hints(used)).containsExactly("rewrite: say it as <i>/ɹˈiːɹaɪt/</i>",
+        assertThat(Pronunciation.hints(used)).containsExactly("rewrite: say it as <i>/ɹˈiːɹaɪt/</i>",
                 "the record: say it as <i>the /ɹˈɛkɔːd/</i>");
     }
 }

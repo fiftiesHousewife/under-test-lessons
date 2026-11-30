@@ -47,7 +47,7 @@ final class SlideDrawing {
 
     static List<Path> stylesheets(final Media media) {
         final List<Path> sheets = new ArrayList<>(List.of(media.sharedSlides().resolve("slides.css")));
-        final String user = System.getProperty("video.slideCss", "");
+        final String user = CompanyDeck.userStylesheet();
         if (!user.isEmpty()) {
             sheets.add(Path.of(user));
         }

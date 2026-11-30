@@ -18,6 +18,10 @@ final class Repo {
         this.root = root;
     }
 
+    Path folder() {
+        return root;
+    }
+
     Path catalogue() {
         return root.resolve("lessons/CATALOGUE.md");
     }

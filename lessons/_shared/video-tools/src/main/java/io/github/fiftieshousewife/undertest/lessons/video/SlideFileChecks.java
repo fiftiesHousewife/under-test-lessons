@@ -33,13 +33,27 @@ final class SlideFileChecks {
         if (!text.contains("{lessons-repo}")) {
             problems.add(new Problem(slidesFile, "no {lessons-repo} link on the closing slides"));
         }
-        problems.addAll(missingLessons(slidesFile, text));
+        problems.addAll(missingLessons(slidesFile, slidesFile.toAbsolutePath().resolveSibling("../..").normalize(),
+                text));
         return problems;
     }
 
-    private static List<Problem> missingLessons(final Path slidesFile, final String text) {
+    /*
+     * Checks of slides that aren't a lesson's, such as a company's own: what they say has no semicolon, and they link
+     * only lessons that exist, in {@code lessons}. A missing file has nothing to check.
+     */
+    static List<Problem> spoken(final Path slidesFile, final Path lessons) {
+        if (!Files.isRegularFile(slidesFile)) {
+            return List.of();
+        }
+        final List<String> lines = lines(slidesFile);
+        final List<Problem> problems = new ArrayList<>(semicolonsSaid(slidesFile, lines));
+        problems.addAll(missingLessons(slidesFile, lessons, String.join("\n", lines)));
+        return problems;
+    }
+
+    private static List<Problem> missingLessons(final Path slidesFile, final Path lessons, final String text) {
         final List<Problem> problems = new ArrayList<>();
-        final Path lessons = slidesFile.toAbsolutePath().resolveSibling("../..").normalize();
         final Matcher link = LESSON_LINK.matcher(text);
         while (link.find()) {
             if (!Files.isRegularFile(lessons.resolve(link.group(1)).resolve("README.md"))) {

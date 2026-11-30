@@ -4,9 +4,12 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.regex.MatchResult;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -77,6 +80,47 @@ final class Pronunciation {
         return found;
     }
 
+    /*
+     * A reading hint for each listed word the slide uses: "PIT: say <i>pit</i>"; for a phrase given as sounds, the word
+     * to stress ("version catalogue: stress <i>version</i>"); for one word given as sounds, the sounds themselves.
+     */
+    static List<String> hints(final Map<String, String> used) {
+        final List<String> hints = new ArrayList<>();
+        used.forEach((written, said) -> hints.add(SlideHtml.escape(written) + ": " + hint(written, said)));
+        return hints;
+    }
+
+    private static String hint(final String written, final String said) {
+        if (!said.contains("/")) {
+            return "say <i>" + SlideHtml.escape(said) + "</i>";
+        }
+        return stressed(written, said).map(word -> "stress <i>" + SlideHtml.escape(word) + "</i>")
+                .orElse("say it as <i>" + SlideHtml.escape(said) + "</i>");
+    }
+
+    /* For a phrase given as one run of sounds, a sound to a word, the word whose sounds are stressed. */
+    private static Optional<String> stressed(final String written, final String said) {
+        final String[] words = written.split("\\s+");
+        final String[] sounds = said.replace("/", "").strip().split("\\s+");
+        if (!oneRunOfSounds(said) || !aSoundToEachWord(words, sounds)) {
+            return Optional.empty();
+        }
+        for (int i = 0; i < sounds.length; i++) {
+            if (sounds[i].contains("ˈ")) {
+                return Optional.of(words[i]);
+            }
+        }
+        return Optional.empty();
+    }
+
+    private static boolean oneRunOfSounds(final String said) {
+        return said.chars().filter(c -> c == '/').count() == 2 && said.startsWith("/") && said.endsWith("/");
+    }
+
+    private static boolean aSoundToEachWord(final String[] words, final String[] sounds) {
+        return sounds.length > 1 && words.length == sounds.length;
+    }
+
     /* "£12.50" as "12 pounds 50", "£1.00" as "1 pound", "£0.50" as "50 pence". */
     private static String pounds(final MatchResult money) {
         final String whole = money.group(1).replace(",", "");
@@ -92,7 +136,7 @@ final class Pronunciation {
         return pence == null || "00".equals(pence) ? "" : " " + pence;
     }
 
-    private static java.util.List<String> lines(final Path file) {
+    private static List<String> lines(final Path file) {
         try {
             return Files.readAllLines(file);
         } catch (IOException e) {

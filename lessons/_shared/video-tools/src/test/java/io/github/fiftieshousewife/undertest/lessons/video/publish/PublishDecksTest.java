@@ -4,9 +4,11 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
+import io.github.fiftieshousewife.undertest.lessons.video.branding.Branding;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -46,6 +48,29 @@ class PublishDecksTest {
                 () -> assertThat(Files.readString(out.resolve("series.js"))).contains("Next lesson ›"),
                 () -> assertThat(out.resolve("index.html")).isRegularFile(),
                 () -> assertThat(out.resolve("lessons.html")).isRegularFile());
+    }
+
+    @AfterEach
+    void unbrand() {
+        System.clearProperty(Branding.SETTING);
+    }
+
+    @Test
+    void aBrandedSitePublishesTheCompanysRecordingsOnceAndPlaysThemFromThere() throws IOException {
+        final Path brand = root.resolve("branding");
+        final Path voice = Files.createDirectories(brand.resolve("voice"));
+        Files.writeString(voice.resolve("a1.m4a"), "recorded");
+        Files.writeString(root.resolve("lessons/masking/media/masking.deck.html"),
+                "<audio class=\"voice\" src=\"../../../branding/voice/a1.m4a\"></audio></body>");
+        System.setProperty(Branding.SETTING, brand.toString());
+
+        PublishDecks.main(root.toString(), out.toString());
+
+        assertAll(
+                () -> assertThat(out.resolve("branding-voice/a1.m4a")).hasContent("recorded"),
+                () -> assertThat(Files.readString(out.resolve("masking.html")))
+                        .startsWith("<audio class=\"voice\" src=\"branding-voice/a1.m4a\">"),
+                () -> assertThat(Files.readString(out.resolve("series.js"))).contains(".deck-slide:not(.company) h1"));
     }
 
     @Test

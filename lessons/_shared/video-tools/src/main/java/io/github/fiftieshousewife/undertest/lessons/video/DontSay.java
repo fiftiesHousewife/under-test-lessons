@@ -27,15 +27,20 @@ final class DontSay {
     }
 
     static List<Problem> problems(final Media media) {
-        final Path list = media.root().resolve(LIST);
+        return Files.isRegularFile(media.root().resolve(LIST))
+                ? problems(media.root(), media.file(".slides.md"), spoken(media)) : List.of();
+    }
+
+    /* Each phrase to avoid in what is said, reported against {@code file}; {@code root} holds the list. */
+    static List<Problem> problems(final Path root, final Path file, final List<String> said) {
+        final Path list = root.resolve(LIST);
         if (!Files.isRegularFile(list)) {
             return List.of();
         }
         final List<Rule> rules = rules(lines(list));
         final List<Problem> problems = new ArrayList<>();
-        final Path slides = media.file(".slides.md");
-        spoken(media).forEach(text -> rules.stream().filter(rule -> rule.phrase().matcher(text).find())
-                .forEach(rule -> problems.add(new Problem(slides, "the narration says /" + rule.phrase().pattern()
+        said.forEach(text -> rules.stream().filter(rule -> rule.phrase().matcher(text).find())
+                .forEach(rule -> problems.add(new Problem(file, "the narration says /" + rule.phrase().pattern()
                         + "/: " + rule.why() + " (\"" + excerpt(text, rule.phrase()) + "\")"))));
         return problems;
     }

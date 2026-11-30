@@ -9,7 +9,8 @@ import lombok.extern.slf4j.Slf4j;
 /**
  * Entry point: {@code DeckChecks <repository root>} fails if any lesson's scene file, narration or slides has a known
  * mistake ({@link SceneFileChecker}), or a deck slide has no voice clip; it warns about clips no slide uses, and clips
- * far longer or shorter than their words.
+ * far longer or shorter than their words. A company's own opening and closing slides, where a branding folder is set,
+ * are checked as the lessons' slides are, and may have no recording.
  */
 @Slf4j
 public final class DeckChecks {
@@ -24,6 +25,7 @@ public final class DeckChecks {
         final Path root = Path.of(args[0]);
         final List<Problem> problems = new ArrayList<>(new SceneFileChecker().check(root));
         problems.addAll(deckClips(root));
+        problems.addAll(CompanyDeck.problems(root));
         problems.forEach(problem -> log.error("{}", oneLine(problem)));
         if (!problems.isEmpty()) {
             throw new IllegalStateException(problems.size() + " problem(s) in lesson decks");

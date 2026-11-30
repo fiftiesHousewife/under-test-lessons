@@ -42,6 +42,7 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 | Rebuild decks (no browser needed) | `./gradlew :lessons:video-tools:buildLessonDecks` | Inside |
 | Draw one lesson's slides as pictures, for a quick look (starts Chrome once per deck) | `./gradlew :lessons:video-tools:drawLessonSlides -Plesson=<id>` | Inside |
 | A script for a person to record the voice | `./gradlew :lessons:video-tools:recordingScript -Plesson=<id>` | Inside |
+| Brand every deck from a company's folder ([how](docs/branding-the-decks.md)) | `-PlessonBranding=<folder>` on the deck steps, or `lessonBranding` in `gradle.properties`; `recordingScript -Pbranding=true` for its own slides' script | Inside |
 | Keep what live commands print, and their casts the decks play (`-Plist` lists them; `-PfromKept` makes casts from kept output, for runs that can't be repeated) | `./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=<id>` | Inside |
 | Gather every deck, its voice, an index page and the lessons table, as GitHub Pages publishes them | `./gradlew :lessons:video-tools:publishDecks -Pout=<folder>` | Inside |
 | Voice a deck | `./gradlew :production:deck-voice:buildLessonDeckVoice -Plesson=<id>` | Production |

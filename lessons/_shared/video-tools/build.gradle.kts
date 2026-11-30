@@ -8,7 +8,8 @@ plugins {
 //   checkLessonDecks:   catches mistakes in what decks are built from: scene and narration counts, code panels that
 //                       would show the wrong file or lines, live runs without kept output or that don't fit one
 //                       screen, slides without sources or repository links, and slides without a voice clip.
-//   buildLessonDecks:   rebuilds every deck from its scene file, slides, narration and kept outputs.
+//   buildLessonDecks:   rebuilds every deck from its scene file, slides, narration and kept outputs, branded with a
+//                       company's folder where lessonBranding names one (docs/branding-the-decks.md).
 //   buildLessonSlides:  rebuilds every deck and slide image from the current stylesheets and pictures.
 //   publishDecks:       gathers every deck, with its voice, an index page and the lessons table, for GitHub Pages.
 
@@ -60,16 +61,21 @@ tasks.register<JavaExec>("buildLessonDecks") {
 // A printable script for a person to voice a lesson's deck, where no speech engine runs (docs/decisions/0027): the
 // file to save each clip as, the slide's title, its words with the pauses as directions, and pronunciation hints.
 // -Plesson=<id>; -Pmissing=true lists only the slides with no clip yet. Written to build/recording-scripts/<id>.html.
+// -Pbranding=true writes the script for a company's own opening and closing slides instead, from the branding folder
+// lessonBranding names, to build/recording-scripts/branding.html.
 tasks.register<JavaExec>("recordingScript") {
     group = "documentation"
-    description = "Writes a printable script for a person to record a lesson's voice clips (-Plesson=<id>)."
+    description = "Writes a printable script for a person to record a lesson's voice clips (-Plesson=<id>, or" +
+        " -Pbranding=true for a company's own slides)."
     classpath = sourceSets.main.get().runtimeClasspath
     mainClass = "io.github.fiftieshousewife.undertest.lessons.video.RecordingScript"
     val root = repoRoot
     val lessonId = lesson
     val missing = providers.gradleProperty("missing").map { it.toBoolean() }.orElse(false)
+    val branding = providers.gradleProperty("branding").map { it.toBoolean() }.orElse(false)
     argumentProviders.add(CommandLineArgumentProvider {
-        listOf(root, lessonId.getOrElse("")) + (if (missing.get()) listOf("missing") else emptyList())
+        listOf(root, if (branding.get()) "--branding" else lessonId.getOrElse("")) +
+            (if (missing.get()) listOf("missing") else emptyList())
     })
 }
 

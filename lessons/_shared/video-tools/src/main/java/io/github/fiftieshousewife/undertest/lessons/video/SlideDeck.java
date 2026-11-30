@@ -45,15 +45,17 @@ final class SlideDeck {
     static String html(final Media media) {
         final List<String> sections = sections(media);
         final List<String> voice = DeckVoice.sources(media);
-        final StringBuilder html = head(media);
+        final List<String> voiced = new ArrayList<>();
         for (int i = 0; i < sections.size(); i++) {
-            html.append(DeckVoice.withVoice(sections.get(i), i < voice.size() ? voice.get(i) : ""));
+            voiced.add(DeckVoice.withVoice(sections.get(i), i < voice.size() ? voice.get(i) : ""));
         }
+        final StringBuilder html = head(media);
+        CompanyDeck.sections(media, voiced).forEach(html::append);
         if (sections.stream().anyMatch(section -> section.contains("live-run cast"))) {
             html.append(Casts.PLAYER);
         }
         return html.append("<script>\n").append(SlideHtml.read(media.sharedSlides().resolve("deck.js")))
-                .append("</script></body></html>\n").toString();
+                .append("</script>").append(CompanyDeck.companyScript(media)).append("</body></html>\n").toString();
     }
 
     @SuppressFBWarnings(value = "POTENTIAL_XML_INJECTION",
@@ -61,6 +63,7 @@ final class SlideDeck {
     private static StringBuilder head(final Media media) {
         final List<Path> sheets = new ArrayList<>(SlideDrawing.stylesheets(media));
         sheets.add(1, media.sharedSlides().resolve("deck.css"));
+        sheets.addAll(2, CompanyDeck.stylesheets(media));
         return new StringBuilder("<!doctype html><html lang=\"en\"><head><meta charset=\"utf-8\">"
                 + "<meta name=\"viewport\" content=\"width=device-width, initial-scale=1\"><title>")
                 .append(SlideHtml.escape(title(media))).append("</title><style>\n")
@@ -74,7 +77,7 @@ final class SlideDeck {
         final Slides slides = media.slides();
         final List<Path> pictures = media.pictureFolders();
         final List<String> sections = new ArrayList<>();
-        slides.intro().forEach(slide -> sections.add(section(slide, pictures, "")));
+        slides.intro().forEach(slide -> sections.add(section(slide, pictures, "deck-slide")));
         final List<Slide> scenes = scenes(media);
         final List<SceneContent> contents = Files.isRegularFile(media.scenes())
                 ? SceneContent.read(media.root(), media.scenes()) : List.of();
@@ -85,12 +88,13 @@ final class SlideDeck {
             runs += content.commands().size();
             sections.add(SceneSlide.section(scenes.get(i), content, run));
         }
-        slides.closing().forEach(slide -> sections.add(section(slide, pictures, "")));
+        slides.closing().forEach(slide -> sections.add(section(slide, pictures, "deck-slide")));
         return sections;
     }
 
-    private static String section(final Slide slide, final List<Path> pictures, final String paragraph) {
-        return "<section class=\"deck-slide\">" + SlideHtml.body(slide, pictures, paragraph)
+    /* An intro or closing slide's section, of the given classes, with its words in the speaker notes. */
+    static String section(final Slide slide, final List<Path> pictures, final String kind) {
+        return "<section class=\"" + kind + "\">" + SlideHtml.body(slide, pictures, "")
                 + "<aside class=\"notes\">" + SlideHtml.escape(Pauses.withoutMarkers(slide.narration()))
                 + "</aside></section>\n";
     }

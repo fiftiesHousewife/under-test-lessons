@@ -216,7 +216,10 @@ lessonPictureFrame=soft        # or none, or circle
 ```
 
 Point those at your own stylesheet and pictures folder to rebrand (pictures are found by name there first, then in the
-shared set), or set both to nothing for the colour look the shared files give on their own.
+shared set), or set both to nothing for the colour look the shared files give on their own. A company can also keep
+its whole branding in one folder, named by `lessonBranding`: its stylesheet and pictures, a logo with a header and
+footer on every slide, and its own opening and closing slides around every lesson's
+([branding the decks](docs/branding-the-decks.md)).
 
 How the decks are made, and the rules that keep them short and reliable, are in
 [the make-a-lesson-deck skill](.github/skills/make-a-lesson-deck/SKILL.md).
