@@ -1,6 +1,6 @@
 # Branding the decks for your company
 
-**Status: proposed.** This page describes how a company gives every lesson deck its own look, its own words at the
+**Status: agreed.** This page describes how a company gives every lesson deck its own look, its own words at the
 start and end, and its own header and footer, and keeps them through every new release of the lessons. The pieces
 marked *(to build)* don't exist yet.
 
