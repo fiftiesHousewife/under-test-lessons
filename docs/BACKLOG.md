@@ -48,7 +48,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
-| #116 | [A company brands every deck from one folder: look, pictures, header and footer, its own opening and closing slides](https://github.com/fiftiesHousewife/under-test-lessons/issues/116) | deliverable | Lessons Owner | ai | – |
 | #70 | [CI proves the inside copy builds with only a company's Maven repository](https://github.com/fiftiesHousewife/under-test-lessons/issues/70) | deliverable | Lessons Owner | ai | – |
 
 ## [This repo keeps itself in order: its checks, sync, CI and tools](https://github.com/fiftiesHousewife/under-test-lessons/issues/51)
