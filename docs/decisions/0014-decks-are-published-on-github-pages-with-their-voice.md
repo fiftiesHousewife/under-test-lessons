@@ -31,7 +31,7 @@ video is made, or where videos can't be made.
 
 Chosen: Pages, with the voice made by `buildLessonDeckVoice` and committed. The
 [Slide decks workflow](../../.github/workflows/decks.yml) gathers every deck, its voice and an index page
-([tools/publish-decks.py](../../tools/publish-decks.py)). Each clip is one slide's narration in AAC at 48 kbit/s, named
+(the video tools' `publishDecks` task). Each clip is one slide's narration in AAC at 48 kbit/s, named
 by the start of the SHA-256 of what it says, in `<id>.deck-voice/`: changed narration gets a new clip and the old one
 is removed, unchanged narration is never read again, and a deck plays only clips that match it. The deck's Listen
 button (or V) plays each slide and moves on when it ends. `-PlessonDeckPdf=true` also prints a deck to PDF with the

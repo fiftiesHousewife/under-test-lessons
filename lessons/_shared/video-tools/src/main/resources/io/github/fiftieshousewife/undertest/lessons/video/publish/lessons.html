@@ -1,0 +1,39 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1"><title>Every lesson, in one table</title>
+<style>
+body{font:15px/1.5 Georgia,serif;background:#f3efe4;color:#111;margin:2rem auto;padding:0 16px;max-width:110rem}
+h1{font-family:Helvetica,Arial,sans-serif;text-transform:uppercase;font-size:1.4rem}
+a{color:#111}.bar{font:14px Helvetica,Arial,sans-serif;margin:1rem 0;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
+select,input{font:inherit;padding:.2rem .4rem;background:#fff;border:1px solid #999}
+table{border-collapse:collapse;width:100%;background:#fbf9f3}
+th{font:13px Helvetica,Arial,sans-serif;text-transform:uppercase;text-align:left;padding:.5rem;border-bottom:2px solid #111;
+cursor:pointer;white-space:nowrap;position:sticky;top:0;background:#f3efe4}
+th:hover{text-decoration:underline}td{padding:.5rem;border-bottom:1px solid #ddd6c4;vertical-align:top}
+td:first-child{font-weight:bold;min-width:12rem}td:nth-child(2){white-space:nowrap}
+.level{font:12px Helvetica,Arial,sans-serif;padding:.1rem .45rem;border:1px solid #111;border-radius:3px;white-space:nowrap}
+.level.intermediate{background:#e2dccb}.level.advanced{background:#111;color:#f3efe4}
+.count{color:#555}
+</style></head><body>
+<h1>Every lesson, in one table</h1>
+<p class="bar"><a href="index.html">The lessons in order</a>
+<label>Stage <select id="stage"><option value="">all</option>__STAGES__</select></label>
+<label>Level <select id="level"><option value="">all</option><option value="0">beginner</option>
+<option value="1">intermediate</option><option value="2">advanced</option></select></label>
+<label>Find <input id="find" placeholder="a tool, a word"></label>
+<span class="count"><span id="shown">__COUNT__</span> of __COUNT__ lessons</span></p>
+<p class="bar" style="margin-top:-.5rem;color:#555">Click a heading to sort by it. The level is the technique's, whatever the
+library: beginner is one idea you can use the same day; intermediate needs a judgement about what to check, or changes
+how code is built; advanced changes how you think about correctness, or spans teams and systems.</p>
+<table><thead><tr><th>Lesson</th><th>Stage</th><th>Its question</th><th>What it does</th><th>Tools</th><th>Level</th>
+<th>What the lesson shows</th><th>Do first</th><th></th></tr></thead><tbody id="rows">__ROWS__</tbody></table>
+<script>
+const rows=[...document.querySelectorAll("#rows tr")],stage=document.getElementById("stage"),
+  level=document.getElementById("level"),find=document.getElementById("find");
+function filter(){const s=stage.value,l=level.value,q=find.value.toLowerCase();let n=0;
+  rows.forEach(r=>{const show=(!s||r.dataset.stage===s)&&(!l||r.dataset.level===l)&&(!q||r.textContent.toLowerCase().includes(q));
+    r.hidden=!show;if(show)n++;});document.getElementById("shown").textContent=n;}
+[stage,level].forEach(e=>e.onchange=filter);find.oninput=filter;
+document.querySelectorAll("th").forEach((th,i)=>th.onclick=()=>{const up=th.dataset.dir!=="up";th.dataset.dir=up?"up":"down";
+  const key=r=>{const c=r.children[i];return c.dataset.sort??c.textContent.trim().toLowerCase();};
+  rows.sort((a,b)=>(key(a)>key(b)?1:key(a)<key(b)?-1:0)*(up?1:-1)).forEach(r=>document.getElementById("rows").appendChild(r));});
+</script></body></html>

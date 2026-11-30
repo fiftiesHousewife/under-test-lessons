@@ -17,7 +17,7 @@ lives in that repo; link to it by full URL.
 | Path | What |
 |---|---|
 | [`lessons/`](lessons/README.md) | One folder per lesson; [the catalogue](lessons/CATALOGUE.md) is the plan |
-| `lessons/_shared/` | Slide styles, themes and pictures, and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, slide pictures and decks, which run anywhere, inside a company included |
+| `lessons/_shared/` | Slide styles, themes and pictures, and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, slide pictures and decks, and publishing the decks, which run anywhere, inside a company included |
 | `production/deck-voice/` | The deck's voice: reads narration aloud into each deck's clips (Python, the Kokoro voice, ffmpeg); run only on the machine that voices the decks, never inside a company; the build works without this folder |
 | [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration; production only, like deck-voice |
 | [`docs/decisions/`](docs/decisions/README.md) | This repo's decisions, in MADR form |
@@ -26,7 +26,7 @@ lives in that repo; link to it by full URL.
 | [`docs/research/`](docs/research/technology-gap-review.md) | Research behind the lesson plan |
 | [`GLOSSARY.md`](GLOSSARY.md) | The words lessons use, on top of the toolkit's word list |
 | `gradle/libs.versions.toml`, `gradle.properties` | Every library's version, and the settings of [java-conventions](https://github.com/fiftiesHousewife/under-test-java-conventions), the published plugin every project applies for its quality checks and test summaries |
-| `tools/` | Helpers: publishing the decks, installing external skills, and the lesson checks |
+| `tools/` | Helpers: installing external skills, and the lesson checks |
 | [`.github/skills/`](.github/skills/) | This repo's own skills, listed below |
 
 ## Which group each step is in
@@ -43,6 +43,7 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 | Draw one lesson's slides as pictures, for a quick look (starts Chrome once per deck) | `./gradlew :lessons:video-tools:drawLessonSlides -Plesson=<id>` | Inside |
 | A script for a person to record the voice | `./gradlew :lessons:video-tools:recordingScript -Plesson=<id>` | Inside |
 | Keep what live commands print, and their casts the decks play (`-Plist` lists them; `-PfromKept` makes casts from kept output, for runs that can't be repeated) | `./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=<id>` | Inside |
+| Gather every deck, its voice, an index page and the lessons table, as GitHub Pages publishes them | `./gradlew :lessons:video-tools:publishDecks -Pout=<folder>` | Inside |
 | Voice a deck | `./gradlew :production:deck-voice:buildLessonDeckVoice -Plesson=<id>` | Production |
 | Set up the voice | `./gradlew :production:deck-voice:setUpLessonVoice` | Production |
 | Hear and fix what the voice says, by clicking | `./gradlew :production:voice-review:reviewVoice`, then http://localhost:8765/ ([how](production/voice-review/README.md)) | Production |

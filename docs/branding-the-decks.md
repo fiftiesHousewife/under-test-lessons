@@ -100,7 +100,8 @@ and every deck plays the same recording.
 2. **Every release:** take the new release of the lessons, then rebuild every deck in your CI:
    `./gradlew :lessons:video-tools:buildLessonDecks`. The build needs only the JDK, Gradle and your Maven repository,
    as every step that runs inside a company does.
-3. **Publish** the decks, with their clips, to your internal site, as `tools/publish-decks.py` does for the public one.
+3. **Publish** the decks, with their clips, to your internal site:
+   `./gradlew :lessons:video-tools:publishDecks -Pout=<folder>` gathers them as the public site has them.
 4. **Check** before publishing: `./gradlew :lessons:video-tools:checkLessonDecks` checks your slides as it checks the
    lessons' own: the same words and rules.
 

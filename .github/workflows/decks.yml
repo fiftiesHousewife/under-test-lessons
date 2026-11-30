@@ -5,7 +5,8 @@ name: Slide decks
 on:
   push:
     branches: [main]
-    paths: ["lessons/*/media/*.deck.html", "lessons/*/media/*.deck-voice/**", "tools/publish-decks.py",
+    paths: ["lessons/*/media/*.deck.html", "lessons/*/media/*.deck-voice/**", "lessons/CATALOGUE.md",
+            "lessons/_shared/video-tools/src/main/**/publish/**", "lessons/_shared/video-tools/build.gradle.kts",
             ".github/workflows/decks.yml"]
   workflow_dispatch:
 
@@ -25,8 +26,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v5
-      - name: Gather the decks and an index page
-        run: python3 tools/publish-decks.py _site
+      # The video tools' publishDecks task, as the Build workflow runs the video tools: the JDK the build is set to use.
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "25"
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Gather the decks, an index page and the lessons table
+        run: ./gradlew :lessons:video-tools:publishDecks -Pout=_site
       - uses: actions/upload-pages-artifact@v5
         with:
           path: _site

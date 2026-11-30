@@ -10,6 +10,7 @@ plugins {
 //                       screen, slides without sources or repository links, and slides without a voice clip.
 //   buildLessonDecks:   rebuilds every deck from its scene file, slides, narration and kept outputs.
 //   buildLessonSlides:  rebuilds every deck and slide image from the current stylesheets and pictures.
+//   publishDecks:       gathers every deck, with its voice, an index page and the lessons table, for GitHub Pages.
 
 dependencies {
     compileOnly(libs.spotbugs.annotations)
@@ -100,6 +101,20 @@ tasks.register<JavaExec>("captureLessonOutputs") {
         val mode = if (listOnly.get()) "list" else if (fromKept.get()) "from-kept" else "capture"
         listOf(root, mode, lessonId.getOrElse("all"))
     })
+}
+
+// The published decks (docs/decisions/0014): every deck with its series links, voice clips and the asciinema player,
+// an index page in the catalogue's order, and lessons.html, every lesson in one table. The Slide decks workflow
+// publishes the folder on GitHub Pages. -Pout=<folder>, relative to the repository (by default build/published-decks);
+// files already in the folder are kept, or replaced where the site has its own.
+tasks.register<JavaExec>("publishDecks") {
+    group = "documentation"
+    description = "Gathers every deck, its voice, an index page and the lessons table into one folder (-Pout=<folder>)."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "io.github.fiftieshousewife.undertest.lessons.video.publish.PublishDecks"
+    val root = repoRoot
+    val out = providers.gradleProperty("out").orElse("build/published-decks")
+    argumentProviders.add(CommandLineArgumentProvider { listOf(root, File(root).resolve(out.get()).absolutePath) })
 }
 
 // One command to pick up revised stylesheets and pictures: rebuilds every lesson's deck and slide images (or one
