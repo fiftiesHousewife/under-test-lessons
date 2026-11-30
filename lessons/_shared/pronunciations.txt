@@ -235,6 +235,13 @@ order screen = /ˈɔːdəskɹiːn/
 Robert C. Martin = Robert C Martin
 first kind = /fˈɜːstkaɪnd/
 # Contrasts: the stress falls on the word that differs. Old code and new code stress code too, or it sounds like "cd".
+# Old and new set against each other: the contrast takes the stress ("remove the OLD code once the NEW code...")
+the old code = /ði ˈəʊldkəʊd/
+The old code = /ði ˈəʊldkəʊd/
+the new code = /ðə njˈuːkəʊd/
+The new code = /ðə njˈuːkəʊd/
+For old code = /fɔːɹ ˈəʊldkəʊd/
+from new code = /fɹɒm njˈuːkəʊd/
 old code = /əʊld kˈəʊd/
 Old code = /əʊld kˈəʊd/
 new code = /njˈuː kˈəʊd/

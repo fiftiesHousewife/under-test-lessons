@@ -153,7 +153,14 @@ body.show-notes .series-place, body.show-notes .series-links { display: none; }
   .deck-slide.current li:nth-child(3) { animation-delay: 1600ms; }
   .deck-slide.current li:nth-child(4) { animation-delay: 2200ms; }
   .deck-slide.current li:nth-child(5) { animation-delay: 2800ms; }
-  .deck-slide.current li:nth-child(n+6) { animation-delay: 3400ms; }
+  .deck-slide.current li:nth-child(6) { animation-delay: 3400ms; }
+  .deck-slide.current li:nth-child(7) { animation-delay: 4000ms; }
+  .deck-slide.current li:nth-child(8) { animation-delay: 4600ms; }
+  .deck-slide.current li:nth-child(9) { animation-delay: 5200ms; }
+  .deck-slide.current li:nth-child(10) { animation-delay: 5800ms; }
+  .deck-slide.current li:nth-child(11) { animation-delay: 6400ms; }
+  .deck-slide.current li:nth-child(12) { animation-delay: 7000ms; }
+  .deck-slide.current li:nth-child(n+13) { animation-delay: 7600ms; }
   .deck-slide.current .callout { animation-delay: 2400ms; }
 }
 
@@ -222,9 +229,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  45  gradle-pitest-plugin = &quot;1.19.0&quot;
    ⋮
- 77  [libraries]
+ 79  [libraries]
    ⋮
-114  gradle-pitest-plugin = { module = &quot;info.solidsoft.gradle.pitest:gradle-pitest-plugin&quot;, version.ref = &quot;gradle-pitest-plugin&quot; }</pre></figure></main><aside class="notes">Step one. PIT is open source. The version catalogue holds its version, and its support for JUnit 5. Below them is the Gradle PIT plugin, the usual way to add PIT to a Gradle build: its version, and where it comes from. On Maven, PIT has a plugin of its own.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/262fdda8b11a0d9d.m4a"></audio></section>
+116  gradle-pitest-plugin = { module = &quot;info.solidsoft.gradle.pitest:gradle-pitest-plugin&quot;, version.ref = &quot;gradle-pitest-plugin&quot; }</pre></figure></main><aside class="notes">Step one. PIT is open source. The version catalogue holds its version, and its support for JUnit 5. Below them is the Gradle PIT plugin, the usual way to add PIT to a Gradle build: its version, and where it comes from. On Maven, PIT has a plugin of its own.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/262fdda8b11a0d9d.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, PIT's own options</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">In your own build, the Gradle PIT plugin, or PIT's Maven plugin, adds the pitest task</li><li class="point">The lesson's build has the task already</li><li class="point">One of PIT's options chooses the weak tests or the strong tests</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre> 11  val code = providers.gradleProperty(&quot;code&quot;).getOrElse(&quot;fixed&quot;)
 <mark> 12  val unusedTests = when (code) {</mark>
 <mark> 13      &quot;today&quot; -&gt; listOf(&quot;*StrongTest&quot;, &quot;*AnswerTest&quot;)</mark>

@@ -153,7 +153,14 @@ body.show-notes .series-place, body.show-notes .series-links { display: none; }
   .deck-slide.current li:nth-child(3) { animation-delay: 1600ms; }
   .deck-slide.current li:nth-child(4) { animation-delay: 2200ms; }
   .deck-slide.current li:nth-child(5) { animation-delay: 2800ms; }
-  .deck-slide.current li:nth-child(n+6) { animation-delay: 3400ms; }
+  .deck-slide.current li:nth-child(6) { animation-delay: 3400ms; }
+  .deck-slide.current li:nth-child(7) { animation-delay: 4000ms; }
+  .deck-slide.current li:nth-child(8) { animation-delay: 4600ms; }
+  .deck-slide.current li:nth-child(9) { animation-delay: 5200ms; }
+  .deck-slide.current li:nth-child(10) { animation-delay: 5800ms; }
+  .deck-slide.current li:nth-child(11) { animation-delay: 6400ms; }
+  .deck-slide.current li:nth-child(12) { animation-delay: 7000ms; }
+  .deck-slide.current li:nth-child(n+13) { animation-delay: 7600ms; }
   .deck-slide.current .callout { animation-delay: 2400ms; }
 }
 
@@ -222,11 +229,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  17  weld = &quot;7.0.0.Final&quot;
  18  jakarta-cdi = &quot;5.0.0&quot;
    ⋮
- 77  [libraries]
+ 79  [libraries]
    ⋮
- 85  weld-junit5 = { module = &quot;org.jboss.weld:weld-junit5&quot;, version.ref = &quot;weld-junit&quot; }
- 86  weld-core-bom = { module = &quot;org.jboss.weld:weld-core-bom&quot;, version.ref = &quot;weld&quot; }
- 87  jakarta-cdi-api = { module = &quot;jakarta.cdi:jakarta.cdi-api&quot;, version.ref = &quot;jakarta-cdi&quot; }</pre></figure></main><aside class="notes">Step one. Add Weld's JUnit support to the version catalogue, with the programming interface for CDI. CDI is short for Contexts and Dependency Injection: the part of Jakarta EE that wires objects together.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/f1466e9c6290104b.m4a"></audio></section>
+ 87  weld-junit5 = { module = &quot;org.jboss.weld:weld-junit5&quot;, version.ref = &quot;weld-junit&quot; }
+ 88  weld-core-bom = { module = &quot;org.jboss.weld:weld-core-bom&quot;, version.ref = &quot;weld&quot; }
+ 89  jakarta-cdi-api = { module = &quot;jakarta.cdi:jakarta.cdi-api&quot;, version.ref = &quot;jakarta-cdi&quot; }</pre></figure></main><aside class="notes">Step one. Add Weld's JUnit support to the version catalogue, with the programming interface for CDI. CDI is short for Contexts and Dependency Injection: the part of Jakarta EE that wires objects together.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/f1466e9c6290104b.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">The CDI API to compile against (the server provides it), and Weld for the tests</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>lesson build file</figcaption><pre>  9  dependencies {
 <mark> 10      compileOnly(libs.jakarta.cdi.api) // the application server provides it in production</mark>
 <mark> 11      testImplementation(platform(libs.weld.core.bom)) // Weld 7, the CDI 5 container</mark>

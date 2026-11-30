@@ -153,7 +153,14 @@ body.show-notes .series-place, body.show-notes .series-links { display: none; }
   .deck-slide.current li:nth-child(3) { animation-delay: 1600ms; }
   .deck-slide.current li:nth-child(4) { animation-delay: 2200ms; }
   .deck-slide.current li:nth-child(5) { animation-delay: 2800ms; }
-  .deck-slide.current li:nth-child(n+6) { animation-delay: 3400ms; }
+  .deck-slide.current li:nth-child(6) { animation-delay: 3400ms; }
+  .deck-slide.current li:nth-child(7) { animation-delay: 4000ms; }
+  .deck-slide.current li:nth-child(8) { animation-delay: 4600ms; }
+  .deck-slide.current li:nth-child(9) { animation-delay: 5200ms; }
+  .deck-slide.current li:nth-child(10) { animation-delay: 5800ms; }
+  .deck-slide.current li:nth-child(11) { animation-delay: 6400ms; }
+  .deck-slide.current li:nth-child(12) { animation-delay: 7000ms; }
+  .deck-slide.current li:nth-child(n+13) { animation-delay: 7600ms; }
   .deck-slide.current .callout { animation-delay: 2400ms; }
 }
 
@@ -220,11 +227,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  51  spring-batch = &quot;6.1.0&quot;
  52  datafaker = &quot;2.7.0&quot;
    ⋮
- 77  [libraries]
+ 79  [libraries]
    ⋮
-109  spring-batch-core = { module = &quot;org.springframework.batch:spring-batch-core&quot;, version.ref = &quot;spring-batch&quot; }
-110  spring-batch-test = { module = &quot;org.springframework.batch:spring-batch-test&quot;, version.ref = &quot;spring-batch&quot; }
-111  datafaker = { module = &quot;net.datafaker:datafaker&quot;, version.ref = &quot;datafaker&quot; }</pre></figure></main><aside class="notes">Step one. We add two libraries to the version catalogue: Spring Batch, with its test library, and Datafaker, which makes up realistic test data.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/f1f362e98b578d63.m4a"></audio></section>
+111  spring-batch-core = { module = &quot;org.springframework.batch:spring-batch-core&quot;, version.ref = &quot;spring-batch&quot; }
+112  spring-batch-test = { module = &quot;org.springframework.batch:spring-batch-test&quot;, version.ref = &quot;spring-batch&quot; }
+113  datafaker = { module = &quot;net.datafaker:datafaker&quot;, version.ref = &quot;datafaker&quot; }</pre></figure></main><aside class="notes">Step one. We add two libraries to the version catalogue: Spring Batch, with its test library, and Datafaker, which makes up realistic test data.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/f1f362e98b578d63.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">The job uses Spring Batch; the tests use its test library and Datafaker</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
 <mark>  9      implementation(libs.spring.batch.core)</mark>
  10      testImplementation(libs.spring.batch.test)

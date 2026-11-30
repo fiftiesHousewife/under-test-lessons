@@ -14,7 +14,7 @@ them "coming".
 - Old code usually has no tests, or none it can trust
 Picture: road
 Say: Welcome to this series on testing old Java code. [pause 800ms] Over these lessons, we'll take a journey, from code
-  a team is afraid to change, [pause 300ms] to code a team can change safely. [pause 1s] Old code works, and people rely
+  a team is afraid to change, to code a team can change safely. [pause 1s] Old code works, and people rely
   on it every day. [pause 600ms] But it's hard to know what a change will break. [pause 600ms] And old code usually has
   no tests, or tests that can't be trusted.
 
@@ -39,48 +39,52 @@ Say: Tests do two different jobs. Some record what the code does today, right or
   kind before the second, because you can't safely fix a rule until you know what the code does now.
 
 ## intro: The journey in nine stages
-- Plug the leaks
-- Take stock
-- Pin it down
-- Dig deeper
-- Unplug it
-- Open it up
-- Change with a safety net
-- Stop the rot
-- Hone the tests
+- Plug the leaks: keep secrets and personal data in
+- Take stock: find which tests we can trust
+- Pin it down: record what the code does now
+- Dig deeper: find what the code is meant to do
+- Unplug it: test without the real systems around it
+- Open it up: let a test get inside the code
+- Change with a safety net: change it, and catch any slip
+- Stop the rot: hold new work to a higher standard
+- Hone the tests: keep them few, quick and useful
 Picture: map
-Say: The journey has nine stages. [pause 600ms] Plug the leaks, [pause 300ms] take stock, [pause 300ms] pin it down,
-  [pause 300ms] dig deeper, [pause 300ms] unplug it, [pause 300ms] open it up, [pause 300ms] change with a safety net,
-  [pause 300ms] stop the rot, [pause 300ms] and hone the tests. [pause 600ms] Each stage asks one question, and the
-  lessons answer it.
+Say: The journey has nine stages, and each name is a short picture of a job. [pause 600ms] Plugging the leaks means
+  stopping secrets and personal data getting out of the old system. Taking stock means finding out which of the tests
+  we have can be trusted. Pinning it down means recording what the code does today, right or wrong. Digging deeper
+  means looking past what the code does, to what it was meant to do. Unplugging it means cutting the code off from the
+  real databases and services around it, so a test can run it on its own. Opening it up means changing the code just
+  enough that a test can get inside. Changing with a safety net means making the change, with tests that catch any
+  slip. Stopping the rot means holding every new change to a higher standard than the code around it. And honing the
+  tests means keeping them few, quick and useful.
 
 ## intro: Before you change anything
 - Plug the leaks: what secrets or personal data could leak?
 - Take stock: can the tests we have now be trusted?
 - Pin it down: what does the code do now, right or wrong?
 Picture: door
-Say: The first three stages come before any change. Plug the leaks, so no secret or personal data gets out.
-  [pause 400ms] Take stock: can the tests we have now [pause 400ms] be trusted? [pause 400ms] And pin it down: what does
-  the code do now, right or wrong?
+Say: The first three stages come before any change at all. [pause 600ms] First we plug the leaks, because a test run
+  on old code can copy real customers' data, or reach a real system. Then we take stock: can the tests we have now be
+  trusted? And then we pin the code down, recording what it does today, so that any change we make later shows up.
 
 ## intro: Getting ready to change
 - Dig deeper: what is the code really for?
 - Unplug it: how do we test it without the real systems around it?
 - Open it up: how do we test code that won't let us in?
 Picture: road
-Say: The next three get the code ready to change. Dig deeper: what is the code really for? [pause 400ms] Unplug it, so
-  it can be tested without the real systems around it. [pause 400ms] And open it up, so code that won't let a test in
-  can be tested at all. [pause 600ms] In practice, taking stock, pinning it down and digging deeper often happen side
-  by side.
+Say: The next three get the code ready to change. [pause 600ms] Digging deeper asks what the code is really for, so we
+  can tell a bug from a rule the business wants. Unplugging it means a test no longer needs the real databases and
+  services the code talks to. And opening it up means that code which reaches out for what it needs can be handed a
+  stand-in instead. In practice, taking stock, pinning it down and digging deeper often happen side by side.
 
 ## intro: Changing, and staying changed
 - Change with a safety net: how do we change it without breaking it?
 - Stop the rot: how do we keep it from getting worse?
 - Hone the tests: how do we write tests that stay useful?
 Picture: checklist
-Say: The last three are the change itself, and what keeps it good. Change with a safety net: compare old and new, and
-  put new code behind a switch. [pause 400ms] Stop the rot, so every change is held to a higher standard than the old
-  code. [pause 400ms] And hone the tests: fewer tests that check more, and fail for a reason.
+Say: The last three are the change itself, and what keeps it good. [pause 600ms] With a safety net, we compare the old
+  code and the new, and put the new code behind a switch. Stopping the rot holds every change to a higher standard
+  than the old code. And honing the tests leaves fewer tests that check more, and fail for a reason.
 
 ## intro: From small to large
 - A unit test checks one class
@@ -89,11 +93,11 @@ Say: The last three are the change itself, and what keeps it good. Change with a
 - An outside-in test drives a running service through its edges
 - An end-to-end test follows a whole journey
 Picture: layers
-Say: Tests come in sizes. [pause 600ms] A unit test [pause 400ms] checks one class on its own. [pause 600ms] A slice
-  test [pause 400ms] checks one layer, with the framework around it. [pause 600ms] An integration test [pause 400ms]
-  uses something real, such as a database in a container. [pause 600ms] An outside-in test [pause 400ms] drives a
-  running service through its edges. [pause 600ms] And an end-to-end test [pause 400ms] follows a whole journey.
-  [pause 800ms] Smaller tests are faster and more exact. Larger ones catch the wiring between the parts.
+Say: Tests come in sizes. [pause 600ms] A unit test checks one class on its own. [pause 600ms] A slice test checks one
+  layer, with the framework around it. [pause 600ms] An integration test uses something real, such as a database in a
+  container. [pause 600ms] An outside-in test drives a running service through its edges. [pause 600ms] And an
+  end-to-end test follows a whole journey. [pause 800ms] Smaller tests are faster and more exact. Larger ones catch the
+  wiring between the parts.
 
 ## intro: The mix for old code starts with large tests
 - At first, a few large tests protect the most for the least effort
