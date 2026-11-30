@@ -60,15 +60,26 @@ final class SlideHtml {
     @SuppressFBWarnings(value = "POTENTIAL_XML_INJECTION",
             justification = "Pictures are this repo's own files, placed as is; slide text is escaped")
     static String body(final Slide slide, final List<Path> pictures, final String paragraph) {
-        final StringBuilder html = new StringBuilder("<main class=\"slide\"><section class=\"text\"><h1>")
+        final boolean diagram = !slide.heading().diagram().view().isEmpty();
+        final StringBuilder html = new StringBuilder("<main class=\"slide" + (diagram ? " with-map" : "")
+                + "\"><section class=\"text\"><h1>")
                 .append(escape(slide.title())).append("</h1><div class=\"rule\"></div><ul>");
         slide.points().forEach(point -> html.append(item(point)));
         html.append("</ul>").append(paragraph).append("</section>");
-        if (!slide.heading().picture().isEmpty()) {
+        if (diagram) {
+            html.append(drawing(slide.heading().diagram()));
+        } else if (!slide.heading().picture().isEmpty()) {
             html.append("<figure class=\"picture\">")
                     .append(read(picture(pictures, slide.heading().picture()))).append("</figure>");
         }
         return html.append("</main>").toString();
+    }
+
+    private static String drawing(final Slide.Diagram diagram) {
+        if (diagram.drawing().isEmpty()) {
+            throw new IllegalStateException("Diagram: " + diagram.view() + " was never drawn from the lesson's map");
+        }
+        return diagram.drawing();
     }
 
     /* One point as a list item: a link to another lesson's deck, an address as a link, or plain text. */

@@ -7,11 +7,14 @@ import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Stream;
+import io.github.fiftieshousewife.undertest.lessons.video.maps.TestMap;
+import io.github.fiftieshousewife.undertest.lessons.video.maps.TestMaps;
 
 /* Where a lesson's deck and the files it is built from live: lessons/<id>/media/<id>.*. */
 record Media(Path root, String lesson) {
 
     static final String SCENES = ".scenes";
+    static final String MAP = ".map";
 
     /* The lesson named, or every lesson with a slides file when the name is "all". */
     static List<Media> lessons(final Path root, final String lesson) {
@@ -47,6 +50,21 @@ record Media(Path root, String lesson) {
     /* The lesson's slides, with shared slides from lessons/_shared/slides. */
     Slides slides() {
         return Slides.read(file(".slides.md"), sharedSlides());
+    }
+
+    /* The lesson's slides, each diagram drawn from the lesson's test map; with no diagrams, the map isn't read. */
+    Slides drawnSlides() {
+        final Slides slides = slides();
+        if (slides.diagramViews().isEmpty()) {
+            return slides;
+        }
+        final TestMap map = TestMaps.read(file(MAP));
+        return new Slides(drawn(slides.intro(), map), drawn(slides.closing(), map));
+    }
+
+    private static List<Slide> drawn(final List<Slide> slides, final TestMap map) {
+        return slides.stream().map(slide -> slide.heading().diagram().view().isEmpty() ? slide
+                : slide.drawn(TestMaps.figure(map, slide.heading().diagram().view()))).toList();
     }
 
     /* Where pictures come from: the branding folder's, else those in {@code video.pictures}, then the shared ones. */

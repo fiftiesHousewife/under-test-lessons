@@ -1,0 +1,15 @@
+/* Test maps (docs/decisions/0042-test-maps-are-generated-from-a-text-file.md). Added after slides.css and deck.css only
+   to a lesson whose slides show a map, so other decks stay as they were. A slide that shows a map stacks its title and
+   points above the drawing, which keeps its own size, so every map is drawn at the same scale. The lines and words
+   take the slide's text colour, and the paper under each part takes the picture disc's, so a theme restyles both. */
+.slide.with-map { display: flex; flex-direction: column; justify-content: center; align-items: flex-start; gap: 0; }
+.slide.with-map .rule { margin: 26px 0 30px; }
+.slide.with-map li { font-size: 36px; margin-bottom: 14px; }
+.slide.with-map li.point::before { top: 16px; }
+.map { margin: 22px 0 0; max-width: 100%; color: var(--text); }
+.map svg { display: block; max-width: 100%; height: auto; }
+.map figcaption { margin: 4px 0 0; font: italic 28px var(--font); color: var(--text); }
+.test-map .map-paper { fill: var(--disc); }
+@media screen and (prefers-reduced-motion: no-preference) {
+  .deck-slide.current figure.map { animation: deck-fade-in 700ms ease-out both; animation-delay: 300ms; }
+}

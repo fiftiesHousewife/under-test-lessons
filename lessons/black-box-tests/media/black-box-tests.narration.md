@@ -3,28 +3,40 @@
 One item per scene of [black-box-tests.scenes](black-box-tests.scenes). The intro and closing slides have their own
 narration, in [black-box-tests.slides.md](black-box-tests.slides.md). Written to be spoken.
 
-1. Step one. The lesson needs 3 libraries, all already in the version catalogue. H2 is the order service's own
-   database. REST Assured, a test library, sends the test's requests. And WireMock stands in for the warehouse.
-2. This is the order service as it ships. Its main method reads a settings file, and starts the service. Starting it
-   creates the database tables, the warehouse client and the web server, each from the settings: the database's
-   address, the warehouse's address, and the port. The test starts it the same way, with its own settings.
-3. Here is the code under test, the code that saves orders today. It saves each order as 2 rows, the order and its
-   line, in one transaction, so both are kept or neither is. It turns off automatic commits, and inserts the rows.
-   And then it never commits. Committing is the step that makes a change permanent. So when the connection closes, the
-   database throws both rows away.
-4. These are the unit tests. They check the order rules, with a stand-in warehouse, and a list in place
-   of the database. An order with stock is placed and kept. An order without stock is refused. They pass, and they
-   never run the web server, the warehouse call, or the database.
-5. Next, the black-box test. At the top, it makes WireMock the warehouse, on any free port. Before each test, it
-   starts WireMock, and writes a settings file: an H2 database in a temporary folder, the warehouse's address, and
-   port 0, so the service takes any free port. Then it starts the service through its entry point, as it ships.
-6. The test itself knows nothing about the classes inside. First, WireMock answers as the warehouse would, and puts the
-   stock aside. Then REST Assured posts an order for 3 pens. The test checks the answer: 201 [pause 400ms] Created, with
-   the order's address and id. WireMock keeps every request it receives, so the test checks the call the warehouse got.
-   Below, plain database code reads the rows the service wrote, straight from its database. The requests can be examples
-   that the people who run the service know well. Or they can be real ones, recorded, with their personal data masked.
-7. We run the tests against today's code. The unit tests pass. The refused order passes too, because nothing should be
-   written. But the placed order fails. The answer was right, and the warehouse put the stock aside. Yet the service
-   wrote no rows. The order is lost.
-8. Now the fixed code, which commits the transaction, so the database keeps both rows. We run the same tests.
-   [pause 1s] Every test passes. The answer, the warehouse call and the rows are all what the shop expects.
+1. Step one. Every library's version lives in the version catalogue, and these are already there. H2 is the
+   database. REST Assured sends the test's requests. WireMock stands in for the warehouse. And Jackson reads and
+   writes the JSON the service sends and receives.
+2. Step two, the lesson's own build file. H2 and Jackson are part of the service, so they ship with it. REST Assured
+   and WireMock are test dependencies only, so they never reach production.
+3. Before we test the service from outside, let's see how it starts. Its main method reads a settings file, and starts
+   the service from it. [pause 600ms] Starting it connects to the database at the address in the settings, and
+   creates the warehouse client with the warehouse's address. [pause 600ms] Then it opens the web server on the port
+   the settings give. Those three settings are the edges a black-box test can move.
+4. Here is the code under test, the code that saves orders today. It turns off automatic commits, so the two inserts
+   form one transaction. [pause 600ms] Then it inserts the order and its line. [pause 600ms] And then the method ends,
+   with no commit. When the connection closes, the database throws both rows away.
+5. These are the unit tests. They build the order-taking class themselves. [pause 600ms] A lambda stands in for the
+   warehouse, and always has stock. A list stands in for the code that saves orders. [pause 600ms] The first test
+   checks the order is placed, and that the list kept it. The second checks an order without stock is refused. They
+   pass, because a list keeps whatever it's given. The code with the missing commit never runs.
+6. Now the black-box test, starting with WireMock. At the top, the test makes a WireMock server, on any free port, so
+   tests never clash over a port. [pause 600ms] Before each test, it starts WireMock. After each test, it stops it, so
+   every test starts with a warehouse that has no requests recorded.
+7. Next, H2. Each test gets a temporary folder from JUnit, and the database's address points into it. H2 creates the
+   database the first time anything connects. [pause 600ms] The test creates no tables itself. The service creates
+   them when it starts, as it does in production. So the test also checks that the service's own SQL works.
+8. Then the settings file. The test writes one just like the file the service ships with. Port zero, so the service
+   takes any free port. The H2 address. And WireMock's address, in place of the real warehouse. [pause 600ms] Below,
+   the service reads that file the same way it reads its real one. Then the test starts the service through its entry
+   point, exactly as it ships.
+9. The test itself knows nothing about the classes inside. First, it tells WireMock to answer as the warehouse would,
+   putting the stock aside. [pause 600ms] Then REST Assured posts an order for 3 pens, to the port the service took.
+   [pause 600ms] The test checks the answer: 201 [pause 400ms] Created, with the order's address and id. And WireMock
+   has recorded every request, so the test checks the call the warehouse got.
+10. The third check reads the rows the service wrote. Plain database code connects to the same H2 database, and joins
+    the order to its line, one row a line. The order the customer was told about must be there.
+11. We run the tests against today's code. The unit tests pass. The refused order passes too, because nothing should be
+    written. But the placed order fails. The answer was right, and the warehouse put the stock aside. Yet the service
+    wrote no rows. The order is lost.
+12. Now the fixed code, which commits the transaction, so the database keeps both rows. We run the same tests.
+    [pause 1s] Every test passes. The answer, the warehouse call and the rows are all what the shop expects.

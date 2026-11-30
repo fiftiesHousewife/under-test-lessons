@@ -26,6 +26,7 @@ the words the lessons themselves use.
 | **kept output** | What a live run printed, saved as text in `media/<id>.outputs/` so the deck can show it and the checks can hold the README to it. | log, snapshot |
 | **live run** | A command a scene runs, whose real output the deck plays from its cast. | demo |
 | **look** | The stylesheet and picture set that slides and decks share. | theme (except for the files in `themes/`), skin |
+| **test map** | A lesson's drawing of its system, `media/<id>.map`: the parts and the calls between them, and for each test a frame around what it treats as its subject, stand-ins dashed. A slide shows one view with `Diagram:`. | architecture diagram, flow chart |
 | **picture set** | A folder of SVG pictures, found by name; the ink set is drawn for black and white. | icon set |
 | **container tests** | Tests that need a container runtime, kept in the `integrationTest` suite, skipped where there is none (as in the toolkit's glossary). | integration tests (in prose) |
 

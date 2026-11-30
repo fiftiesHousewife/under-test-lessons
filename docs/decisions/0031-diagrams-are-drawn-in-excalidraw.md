@@ -1,12 +1,12 @@
 ---
-status: accepted
+status: superseded by 0042
 decision-makers: Lessons maintainers
 group: Videos and slides
 ---
 
 # Diagrams are drawn in Excalidraw and exported in the build
 
-**Decided by:** Lessons maintainers · **Status:** accepted
+**Decided by:** Lessons maintainers · **Status:** superseded by [Test maps are generated from a text file, and drawn to look hand-drawn](0042-test-maps-are-generated-from-a-text-file.md)
 
 ## Context and Problem Statement
 

@@ -86,6 +86,43 @@ Every slide gets a picture (`Picture: <name>`) that says the same thing at a gla
 comparing, a map for when to use it. Three or four short points per slide; the narration says more than the slide shows. A point that is a URL is drawn as
 a link and never spoken.
 
+## Test maps
+
+When the lesson contrasts two tests of one system (a unit test and a black-box test, a slice test and an end-to-end
+test), draw the system once as a test map and show each test's view on its own intro slide, before the code:
+`Diagram: <view name>` in place of `Picture:`. A map shows the system's parts and calls, with a frame around what each
+test treats as its subject, real code solid and stand-ins dashed. The map is drawn for you, by hand in look, the same
+way in every lesson ([why](../../../docs/decisions/0042-test-maps-are-generated-from-a-text-file.md)).
+
+Write it in `media/<id>.map`; the header of
+[the black-box tests map](../../../lessons/black-box-tests/media/black-box-tests.map) lists every line:
+
+```text
+map The order service
+caller   customer  "A customer"
+code     taking    "OrderTaking"        "the order rules"
+code     tables    "TodaysOrderTables"  "saves orders"
+store    database  "Order database"
+arrow customer -> taking
+arrow taking -> tables
+arrow tables -> database
+
+view The unit test
+caption The unit test builds the order rules itself. A list stands in for the code that saves orders.
+stand-in test "Test code" for customer
+stand-in list "A list" "keeps every order" for tables database
+frame "Unit test" taking
+```
+
+- **Parts** are the classes a learner meets in the scenes, by their class names, each with a few words saying what it
+  does; the kinds are caller, code, store, external, file and clock. Five or six parts at most, or the map gets small.
+- **One view per test,** named as a slide says it ("The unit test"). The frame is named for the test; a stand-in
+  replaces the parts the test never runs, so the bug sits inside one frame and outside the other. A
+  `note` under a part marks the bug ("never commits").
+- **The slide** around a map has two or three short points; the narration says what is inside the frame and what
+  isn't, and why that decides which test finds the bug. The caption is one or two sentences of plain English.
+- `checkLessonDecks` fails a map it can't read and a `Diagram:` naming a view the map doesn't have.
+
 ## Writing for the voice
 
 Every language rule is in [GLOSSARY.md](../../../GLOSSARY.md): its words, its "Writing for the voice" rules and its

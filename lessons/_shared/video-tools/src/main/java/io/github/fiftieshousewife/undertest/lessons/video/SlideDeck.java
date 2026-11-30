@@ -74,7 +74,7 @@ final class SlideDeck {
 
     /* Every slide's section, in order: the intro slides, one per scene, and the closing slides. */
     private static List<String> sections(final Media media) {
-        final Slides slides = media.slides();
+        final Slides slides = media.drawnSlides();
         final List<Path> pictures = media.pictureFolders();
         final List<String> sections = new ArrayList<>();
         slides.intro().forEach(slide -> sections.add(section(slide, pictures, "deck-slide")));

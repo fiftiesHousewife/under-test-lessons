@@ -5,39 +5,57 @@
 #   run_live "<command>"  a live run, played from its cast in black-box-tests.outputs/
 #   callout "<text>"      a boxed sentence saying what a result means
 
-## Scene 1: the lesson's libraries
-note "Step 1: the lesson's libraries: a database, a client for its web requests, and a stand-in warehouse."
-show lessons/black-box-tests/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 10-12
+## Scene 1: step 1, the version catalogue
+note "Step 1: the libraries' versions, already in the version catalogue."
+show libs.versions.toml "/^(h2|rest-assured|wiremock|jackson3|jackson3-databind) =/" gradle/libs.versions.toml
 
-## Scene 2: the application as it ships
-note "The order service as it ships: started from a *settings file*."
-show OrderService 13 20 "the entry point"
-show ShopApplication 21 31 "starting the service" --zoom 22-28
+## Scene 2: step 2, the lesson's dependencies
+note "Step 2: H2 and Jackson ship with the service. REST Assured and WireMock are for the tests only."
+show lessons/black-box-tests/example/build.gradle.kts "/^dependencies/" "lesson build file" --mark 8-11
 
-## Scene 3: the code under test
-note "The code under test: the code that saves orders today. Two rows in one transaction, and *no commit*."
-show TodaysOrderTables 19 27 "today's code that saves orders" --zoom 21-23
+## Scene 3: the application as it ships
+note "The order service as it ships: its entry point reads a *settings file*, then starts the service from it."
+show OrderService 13 20 "the entry point" --mark 15
+show ShopApplication 21 31 "starting the service from its settings" --mark 22,24,27
 
-## Scene 4: the unit tests
-note "The *unit tests*: the order rules, with a stand-in warehouse and a list for a database."
-show OrderTakingTest 19 34 "the unit tests" --zoom 21-22
+## Scene 4: the code under test
+note "The code that saves orders today: two rows in one transaction, and *no commit*."
+show TodaysOrderTables 19 27 "today's code that saves orders" --mark 22-23
 
-## Scene 5: starting the application
-note "The *black-box test* starts WireMock, writes a settings file, and starts the service as it ships."
-show OrderServiceTest 38 55 "starting the service for each test" --zoom 44-48 --mark 38
+## Scene 5: the unit tests
+note "The *unit tests*: the order rules, with a lambda for the warehouse and a list for the database."
+show OrderTakingTest 17 34 "the unit tests" --mark 17,21
 
-## Scene 6: the black-box test
-note "It checks only what comes out: the *answer*, the *warehouse call*, and the *rows written*."
-show OrderServiceTest 57 69 "the black-box test" --zoom 59-63 --mark 65-68
+## Scene 6: setting up WireMock
+note "WireMock stands in for the warehouse, on any free port, started and stopped around each test."
+show OrderServiceTest 38 55 "WireMock, set up for each test" --mark 38,44,54
+
+## Scene 7: setting up H2
+note "H2 keeps the service's database in a temporary folder. The service creates its own tables, as it ships."
+show OrderServiceTest 42 45 "the database's address" --mark 43,45
+show OrderDatabase 21 31 "the service creating its tables" --mark 24,26
+
+## Scene 8: starting the service from its settings
+note "The test writes a *settings file*, as the service expects one, and starts the service from it."
+show OrderServiceTest 42 49 "writing the settings and starting the service" --mark 46-48
+show Settings 15 26 "the service reading its settings" --mark 23-25
+
+## Scene 9: the request and the checks
+note "The black-box test sends an order and checks what comes out: the *answer* and the *warehouse call*."
+show OrderServiceTest 57 69 "the black-box test" --mark 59-60,61-63,65-67
+
+## Scene 10: reading the rows written
+note "Last, the *rows written*: read straight from the service's database."
+show OrderServiceTest 64 69 "the third check" --mark 68
 show OrderServiceTest 81 94 "reading the rows written" --mark 84-87
 
-## Scene 7: the order is lost
+## Scene 11: the order is lost
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:black-box-tests:test -Pcode=today"
 callout "The answer said 201 Created and the stock was put aside, but no rows were written: the order is lost."
 
-## Scene 8: the fixed code that saves orders
+## Scene 12: the fixed code that saves orders
 note "The fixed code commits the transaction:"
-show OrderTables 19 28 "the fixed code that saves orders" --zoom 24
+show OrderTables 19 28 "the fixed code that saves orders" --mark 24
 run_live "./gradlew :lessons:black-box-tests:test"
 callout "The answer, the warehouse call and the rows written are all what the shop expects."

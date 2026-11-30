@@ -6,12 +6,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Stream;
 
 /**
  * A lesson's slides, from {@code <id>.slides.md}: intro slides come before the scenes, closing slides
  * after them. Each slide is a heading {@code ## intro: Title} or {@code ## closing: Title}, then {@code - } lines for
  * the points on screen (a point that is a URL is drawn as a link, and never spoken), an optional {@code Picture:}
- * line naming a picture in {@code lessons/_shared/slides/pictures}, then a {@code Say:} line (continued on indented
+ * line naming a picture in {@code lessons/_shared/slides/pictures} (or a {@code Diagram:} line naming a view of the
+ * lesson's test map, {@code <id>.map}, drawn in its place), then a {@code Say:} line (continued on indented
  * lines) for the narration. A line {@code Include: <name>} brings in the slides from
  * {@code lessons/_shared/slides/<name>.md}, so slides every lesson shares are written once.
  */
@@ -41,6 +43,12 @@ public record Slides(List<Slide> intro, List<Slide> closing) {
         }
         add(current, intro, closing);
         return new Slides(intro, closing);
+    }
+
+    /** The views of the lesson's test map its slides show, in order. */
+    public List<String> diagramViews() {
+        return Stream.concat(intro.stream(), closing.stream())
+                .map(slide -> slide.heading().diagram().view()).filter(view -> !view.isEmpty()).toList();
     }
 
     /* The file's lines, with each {@code Include: <name>} line replaced by that shared file's lines. */
@@ -76,6 +84,7 @@ public record Slides(List<Slide> intro, List<Slide> closing) {
         private final List<String> points = new ArrayList<>();
         private final StringBuilder narration = new StringBuilder();
         private String picture = "";
+        private String diagram = "";
         private boolean saying;
 
         private Builder(final boolean closing, final String title) {
@@ -96,25 +105,36 @@ public record Slides(List<Slide> intro, List<Slide> closing) {
             if (line.startsWith("- ")) {
                 points.add(RepoLinks.fill(line.substring(2).strip()));
                 saying = false;
-            } else if (line.startsWith("Picture:")) {
-                picture = line.substring("Picture:".length()).strip();
-            } else if (line.startsWith("Say:")) {
+            } else if (!takesArt(line)) {
+                takeSaying(line);
+            }
+        }
+
+        private void takeSaying(final String line) {
+            if (line.startsWith("Say:")) {
                 narration.append(line.substring(4).strip());
                 saying = true;
-            } else if (continuesSaying(line)) {
+            } else if (saying && line.startsWith(" ") && !line.isBlank()) {
                 narration.append(' ').append(line.strip());
             }
         }
 
-        private boolean continuesSaying(final String line) {
-            return saying && line.startsWith(" ") && !line.isBlank();
+        /* A Picture: or Diagram: line, taken if it is one. */
+        private boolean takesArt(final String line) {
+            if (line.startsWith("Picture:")) {
+                picture = line.substring("Picture:".length()).strip();
+            } else if (line.startsWith("Diagram:")) {
+                diagram = line.substring("Diagram:".length()).strip();
+            }
+            return line.startsWith("Picture:") || line.startsWith("Diagram:");
         }
 
         Slide build() {
             if (narration.isEmpty()) {
                 throw new IllegalArgumentException("slide \"" + title + "\" has no Say: line");
             }
-            return new Slide(new Slide.Heading(title, picture), points, narration.toString());
+            return new Slide(new Slide.Heading(title, picture, new Slide.Diagram(diagram, "")), points,
+                    narration.toString());
         }
     }
 

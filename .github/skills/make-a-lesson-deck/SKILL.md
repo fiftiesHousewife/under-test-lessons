@@ -102,6 +102,9 @@ the closing slides after them.
 - **Pictures:** `Picture: <name>` on a slide places `lessons/_shared/slides/pictures/<name>.svg` beside the points.
   Pictures are flat cartoon SVGs coloured by CSS classes (`teal`, `pink`, `yellow`, `green`, `red`, `ink`, `paper`,
   `grey`, `line`), so they follow the stylesheet. Add a picture when no existing one fits; keep the same style.
+- **Test maps:** `Diagram: <view name>` on a slide draws that view of the lesson's test map, `media/<id>.map`, in place
+  of a picture, below the points; decks with a map also get `lessons/_shared/slides/maps.css`. How to write a map is
+  in [write-lesson-slides-and-narration](../write-lesson-slides-and-narration/SKILL.md#test-maps).
 - **Shared slides:** `Include: <name>` brings in `lessons/_shared/slides/<name>.md`, written once for every lesson
   (for example `Include: how-we-build`).
 - **Themes:** `lessons/_shared/slides/themes/` holds whole looks, such as `newspaper.css` (black ink on newsprint,

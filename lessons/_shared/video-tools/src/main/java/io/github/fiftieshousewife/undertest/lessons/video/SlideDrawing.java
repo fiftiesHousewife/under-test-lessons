@@ -9,7 +9,8 @@ import java.util.List;
 
 /*
  * Draws a lesson's slides as images: each slide's HTML page, styled by the shared stylesheet and then any user
- * stylesheet (the system property {@code video.slideCss}), screenshotted by the browser into the voice folder.
+ * stylesheet (the system property {@code video.slideCss}), screenshotted by the browser into the voice folder. A
+ * lesson whose slides show test maps gets their stylesheet, {@code maps.css}, after the shared one.
  */
 final class SlideDrawing {
 
@@ -34,7 +35,7 @@ final class SlideDrawing {
 
     /* Draws every intro and closing slide of a lesson as a picture, for a quick look. */
     static List<Path> drawAll(final Media media) {
-        final Slides slides = media.slides();
+        final Slides slides = media.drawnSlides();
         final List<Path> images = new ArrayList<>();
         for (int i = 0; i < slides.intro().size(); i++) {
             images.add(draw(media, "intro-" + (i + 1), slides.intro().get(i)));
@@ -47,6 +48,9 @@ final class SlideDrawing {
 
     static List<Path> stylesheets(final Media media) {
         final List<Path> sheets = new ArrayList<>(List.of(media.sharedSlides().resolve("slides.css")));
+        if (!media.slides().diagramViews().isEmpty()) {
+            sheets.add(media.sharedSlides().resolve("maps.css"));
+        }
         final String user = CompanyDeck.userStylesheet();
         if (!user.isEmpty()) {
             sheets.add(Path.of(user));
