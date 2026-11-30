@@ -20,7 +20,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #115 | [Lesson: checks after release](https://github.com/fiftiesHousewife/under-test-lessons/issues/115) | deliverable | Lessons Owner | ai | – |
-| #108 | [Lesson: AI-drafted tests, judged by mutation testing](https://github.com/fiftiesHousewife/under-test-lessons/issues/108) | deliverable | Lessons Owner | ai | – |
 | #110 | [Lesson: load tests](https://github.com/fiftiesHousewife/under-test-lessons/issues/110) | deliverable | Lessons Owner | ai | – |
 | #111 | [Decide whether to teach formal verification](https://github.com/fiftiesHousewife/under-test-lessons/issues/111) | deliverable | Lessons Owner | ai | – |
 | #58 | [Lesson: recording current behaviour from real traffic, with Keploy](https://github.com/fiftiesHousewife/under-test-lessons/issues/58) | deliverable | Lessons Owner | ai | – |
@@ -69,6 +68,7 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 Work decided against, kept in the backlog file as a record.
 
 - [Deck clips record only the scenes that changed, in one session per lesson](https://github.com/fiftiesHousewife/under-test-lessons/issues/113): Dropped: decks play live runs from casts, kept by the capture step, not recorded clips (decision 0035).
+- [Lesson: AI-drafted tests, judged by mutation testing](https://github.com/fiftiesHousewife/under-test-lessons/issues/108): Dropped: judging tests from any source, AI included, is what the mutation testing lesson already teaches, and AI-drafted tests aren't a testing technique of their own.
 - [Render every lesson's video in the black-and-white look](https://github.com/fiftiesHousewife/under-test-lessons/issues/3): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
 - [Render videos in CI and publish them with each release](https://github.com/fiftiesHousewife/under-test-lessons/issues/12): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
 - [Lesson: the overview's video, from its slides](https://github.com/fiftiesHousewife/under-test-lessons/issues/15): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
