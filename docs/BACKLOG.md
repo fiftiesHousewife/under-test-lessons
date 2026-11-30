@@ -20,7 +20,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #115 | [Lesson: checks after release](https://github.com/fiftiesHousewife/under-test-lessons/issues/115) | deliverable | Lessons Owner | ai | – |
-| #111 | [Decide whether to teach formal verification](https://github.com/fiftiesHousewife/under-test-lessons/issues/111) | deliverable | Lessons Owner | ai | – |
 | #58 | [Lesson: recording current behaviour from real traffic, with Keploy](https://github.com/fiftiesHousewife/under-test-lessons/issues/58) | deliverable | Lessons Owner | ai | – |
 | #32 | [Lesson: AI-written tests that pass the acceptance check](https://github.com/fiftiesHousewife/under-test-lessons/issues/32) | deliverable | Lessons Owner | ai | – |
 | #33 | [Lesson: stand-in commands for shell scripts](https://github.com/fiftiesHousewife/under-test-lessons/issues/33) | deliverable | Lessons Owner | ai | – |
