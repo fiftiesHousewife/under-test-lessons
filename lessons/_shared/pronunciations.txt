@@ -22,6 +22,7 @@ JSON = /dʒˈeɪsən/
 # Years, said the way people say them
 1978 = nineteen seventy-eight
 1998 = nineteen ninety-eight
+1990 = nineteen ninety
 2000 = two thousand
 2001 = two thousand and one
 2004 = two thousand and four
@@ -37,6 +38,7 @@ JSON = /dʒˈeɪsən/
 2019 = twenty nineteen
 2020 = twenty twenty
 2022 = twenty twenty-two
+2023 = twenty twenty-three
 # Phrases the voice should say as one term, stressed on the first word (written as one word, the voice stresses it
 # like "PULL request"; with a hyphen or a space it stresses the second word)
 pull requests = pullrequests
@@ -115,6 +117,9 @@ version catalogue = /vˈɜːʃənkatəlɒɡ/
 label file = /lˈeɪbəlfaɪl/
 fuzz test = /fˈʌztɛst/
 fuzz tests = /fˈʌztɛsts/
+box office = /bˈɒksɒfɪs/
+Lincheck test = /lˈɪntʃɛktɛst/
+model checking = /mˈɒdəltʃɛkɪŋ/
 integration tests = /ˌɪntɪɡɹˈeɪʃəntɛsts/
 container tests = /kəntˈeɪnətɛsts/
 container test = /kəntˈeɪnətɛst/
@@ -467,6 +472,7 @@ JetBrains = /dʒˈɛtbɹeɪnz/
 JetBrains's = /dʒˈɛtbɹeɪnzɪz/
 libFuzzer = /lˈɪbfʌzə/
 libFuzzer's = /lˈɪbfʌzəz/
+Devexperts = /dˈɛvɛkspɜːts/
 EasyMock = /ˈiːzimɒk/
 EasyMock's = /ˈiːzimɒks/
 SpotBugs = /spˈɒtbʌɡz/

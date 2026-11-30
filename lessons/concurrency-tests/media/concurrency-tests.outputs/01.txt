@@ -1,0 +1,28 @@
+$ ./gradlew :lessons:concurrency-tests:test -Pcode=today
+BoxOfficeLincheckTest > customersBookingTogetherNeverShareASeat() FAILED
+    java.lang.AssertionError:
+    = Invalid execution results =
+    | --------------------------------- |
+    |    Thread 1     |    Thread 2     |
+    | --------------------------------- |
+    | reserve(): true | reserve(): true |
+    | --------------------------------- |
+    The following interleaving leads to the error:
+    | ---------------------------------------------- |
+    |    Thread 1     |           Thread 2           |
+    | ---------------------------------------------- |
+    |                 | reserve(): true              |
+    |                 |   office.reserve(): true     |
+    |                 |     seats ➜ 1                |
+    |                 |     switch                   |
+    | reserve(): true |                              |
+    |                 |     seats ➜ 0                |
+    |                 |     seats = -1               |
+    |                 |     BooleanArray#1[1] = true |
+    |                 |   BooleanArray#2[2] = true   |
+    |                 |   result: true               |
+    | ---------------------------------------------- |
+BoxOfficeExamplesTest > theLastSeatGoesToOneCustomer() PASSED
+BoxOfficeExamplesTest > aCancelledSeatIsForSaleAgain() PASSED
+BoxOfficeThreadsTest > twoCustomersBookingAtOnceGetOneSeat() PASSED
+4 tests completed, 1 failed

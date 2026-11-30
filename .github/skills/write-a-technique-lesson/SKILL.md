@@ -103,7 +103,7 @@ Every lesson has one exercise whose answer the build checks
    ([make-a-lesson-deck](../make-a-lesson-deck/SKILL.md#write-the-scene-file)).
 4. Keep what the live runs print: `python3 tools/capture-lesson-outputs.py <id>`.
 5. `./gradlew :lessons:video-tools:checkLessonDecks` (scene and narration counts, code panels, kept outputs), then
-   `./gradlew :lessons:video-tools:buildLessonSlides -Plesson=<id>` and commit the deck.
+   `./gradlew :lessons:video-tools:buildLessonDecks -Plesson=<id>` and commit the deck.
 6. Voice the deck with [make-a-lesson-deck](../make-a-lesson-deck/SKILL.md#the-decks-voice).
 
 ## Checklist

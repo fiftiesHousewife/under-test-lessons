@@ -1,0 +1,7 @@
+$ ./gradlew :lessons:concurrency-tests:test
+BoxOfficeLincheckTest > customersBookingTogetherNeverShareASeat() PASSED
+BoxOfficeExamplesTest > theLastSeatGoesToOneCustomer() PASSED
+BoxOfficeExamplesTest > aCancelledSeatIsForSaleAgain() PASSED
+BoxOfficeThreadsTest > twoCustomersBookingAtOnceGetOneSeat() PASSED
+CancelAnswerTest > customersCancellingTogetherPutEverySeatBack() PASSED
+All 5 tests passed.

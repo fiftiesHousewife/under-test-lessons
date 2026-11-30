@@ -40,7 +40,7 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 | Check everything | `./gradlew check` | Inside |
 | Check scene files, slides, narration and deck voices | `./gradlew :lessons:video-tools:checkLessonDecks` | Inside |
 | Rebuild decks (no browser needed) | `./gradlew :lessons:video-tools:buildLessonDecks` | Inside |
-| Rebuild decks and slide pictures | `./gradlew :lessons:video-tools:buildLessonSlides` | Inside |
+| Draw one lesson's slides as pictures, for a quick look (starts Chrome once per deck) | `./gradlew :lessons:video-tools:drawLessonSlides -Plesson=<id>` | Inside |
 | A script for a person to record the voice | `./gradlew :lessons:video-tools:recordingScript -Plesson=<id>` | Inside |
 | Keep what live commands print, and their casts the decks play | `python3 tools/capture-lesson-outputs.py <id>` | Inside |
 | Voice a deck | `./gradlew :production:deck-voice:buildLessonDeckVoice -Plesson=<id>` | Production |
@@ -96,8 +96,7 @@ Tests that need a container go in the `integrationTest` source set, and skip the
 Check every slide and narration you changed against [GLOSSARY.md](GLOSSARY.md), its word list and its "Writing
 for the voice" rules. Run `./gradlew check`. It must pass. In a Claude Code sandbox, run it as a bare command (`./gradlew check --no-daemon`,
 with no `cd` before it or pipe after it), so it runs outside the sandbox and PMD and Checkstyle can start their
-workers. Rebuild the decks (`./gradlew :lessons:video-tools:buildLessonSlides`, or `buildLessonDecks` where no
-browser can start) when slides, narration, a scene file or a lesson's code change; after a change to a live run or the
+workers. Rebuild the decks (`./gradlew :lessons:video-tools:buildLessonDecks`; it needs no browser) when slides, narration, a scene file or a lesson's code change; after a change to a live run or the
 code it runs, keep its output again first (`python3 tools/capture-lesson-outputs.py <id>`). Then commit, and push with a plain `git push` when the person says. After a push that changes
 `plan/lessons-backlog.yaml`, the Backlog sync workflow updates the issues and commits `docs/BACKLOG.md`, so pull before
 the next change.

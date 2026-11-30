@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../schema/lesson.schema.json
+id: concurrency-tests
+title: Concurrency tests
+techniques: [property-based-testing]
+level: advanced
+buildsOn: [property-based-testing, finding-flaky-tests]

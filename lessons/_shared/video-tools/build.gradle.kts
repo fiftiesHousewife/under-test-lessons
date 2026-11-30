@@ -74,10 +74,12 @@ tasks.register<JavaExec>("recordingScript") {
 
 // One command to pick up revised stylesheets and pictures: rebuilds every lesson's deck and slide images (or one
 // lesson's, with -Plesson=<id>). It always reruns, so edits are never missed.
+// The decks need no slide images, so rebuilding them starts no browser; drawLessonSlides draws the images, one Chrome
+// run per deck, for a quick look at one lesson (-Plesson=<id>).
 tasks.register("buildLessonSlides") {
     group = "documentation"
-    description = "Rebuilds slide decks and slide images from the current stylesheets and pictures."
-    dependsOn("buildLessonDecks", drawLessonSlides)
+    description = "Rebuilds the slide decks from the current stylesheets and pictures (no browser needed)."
+    dependsOn("buildLessonDecks")
 }
 
 tasks.check {

@@ -1,0 +1,57 @@
+$ ./gradlew :lessons:concurrency-tests:test -Pcode=answer
+BoxOfficeExamplesTest > theLastSeatGoesToOneCustomer() PASSED
+BoxOfficeExamplesTest > aCancelledSeatIsForSaleAgain() PASSED
+BoxOfficeLincheckTest > customersBookingTogetherNeverShareASeat() FAILED
+    java.lang.AssertionError:
+    = Invalid execution results =
+    | --------------------------------- |
+    |    Thread 1     |    Thread 2     |
+    | --------------------------------- |
+    | reserve(): true | reserve(): true |
+    | --------------------------------- |
+    The following interleaving leads to the error:
+    | ---------------------------------------------- |
+    |    Thread 1     |           Thread 2           |
+    | ---------------------------------------------- |
+    |                 | reserve(): true              |
+    |                 |   office.reserve(): true     |
+    |                 |     seats ➜ 1                |
+    |                 |     switch                   |
+    | reserve(): true |                              |
+    |                 |     seats ➜ 0                |
+    |                 |     seats = -1               |
+    |                 |     BooleanArray#1[1] = true |
+    |                 |   BooleanArray#2[2] = true   |
+    |                 |   result: true               |
+    | ---------------------------------------------- |
+BoxOfficeThreadsTest > twoCustomersBookingAtOnceGetOneSeat() PASSED
+CancelAnswerTest > customersCancellingTogetherPutEverySeatBack() FAILED
+    java.lang.AssertionError:
+    = Invalid execution results =
+    | ------------------------------- |
+    |    Thread 1    |    Thread 2    |
+    | ------------------------------- |
+    | cancel(): void | cancel(): void |
+    | ------------------------------- |
+    | seatsLeft(): 1 |                |
+    | ------------------------------- |
+    ---
+    All operations above the horizontal line | ----- | happen before those below the line
+    ---
+    The following interleaving leads to the error:
+    | --------------------------------------------- |
+    |    Thread 1    |           Thread 2           |
+    | --------------------------------------------- |
+    |                | cancel()                     |
+    |                |   office.cancel()            |
+    |                |     seats ➜ 0                |
+    |                |     switch                   |
+    | cancel()       |                              |
+    |                |     seats = 1                |
+    |                |     BooleanArray#1[3] = true |
+    |                |   BooleanArray#2[2] = true   |
+    |                |   result: void               |
+    | --------------------------------------------- |
+    | seatsLeft(): 1 |                              |
+    | --------------------------------------------- |
+5 tests completed, 2 failed

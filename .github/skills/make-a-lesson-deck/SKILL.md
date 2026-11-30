@@ -119,9 +119,9 @@ What goes on the slides is in [write-lesson-slides-and-narration](../write-lesso
   (commit it), or one with `-Plesson=<id>`: intro slides, one slide per scene with its narration, code panels (marked
   lines highlighted), live runs played from their casts, and callouts, then the closing slides. It needs no browser.
   Rebuild decks whenever the scene file, slides or narration change; `-PlessonDeckPdf=true` adds a PDF (with Chrome).
-- **[inside] Decks and slide pictures:** `./gradlew :lessons:video-tools:buildLessonSlides` rebuilds every deck and
-  draws each intro and closing slide as a picture with the installed Chrome (into `media/<id>.voice/`), for a quick
-  look; settings can live in `gradle.properties`.
+- **[inside] Slide pictures:** `./gradlew :lessons:video-tools:drawLessonSlides -Plesson=<id>` draws each intro and
+  closing slide as a picture with the installed Chrome (into `media/<id>.voice/`), for a quick look; it starts Chrome
+  once per deck, so name a lesson. Nothing else uses the pictures. `buildLessonSlides` now only rebuilds the decks.
 - CI rebuilds every deck and fails if one differs from the committed copy.
 
 ## The deck's voice

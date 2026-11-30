@@ -1,0 +1,45 @@
+# The scenes of the concurrency tests deck, in order. Each "## Scene N: title" is one slide, spoken with item N of
+# concurrency-tests.narration.md. Each line under a heading puts one thing on the slide:
+#   note "<text>"         a line of text
+#   show <file> ...       a code panel: <from> <to> or /pattern/, then a label; --mark and --zoom mark lines
+#   run_live "<command>"  a live run, played from its cast in concurrency-tests.outputs/
+#   callout "<text>"      a boxed sentence saying what a result means
+
+## Scene 1: step 1, the version catalogue
+note "Step 1: add *Lincheck* to the version catalogue."
+show libs.versions.toml "/lincheck/" gradle/libs.versions.toml
+
+## Scene 2: step 2, the dependency
+note "Step 2: add it to the lesson, for the tests."
+show lessons/concurrency-tests/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 10
+
+## Scene 3: step 3, the agent at start-up
+note "Step 3: start the tests with Lincheck's agent already in place."
+show lessons/concurrency-tests/example/build.gradle.kts 22 31 "lesson build file" --mark 22-23,28
+
+## Scene 4: the code under test
+note "The code under test: *today's* box office."
+show TodaysBoxOffice 10 36 "today's box office" --mark 12,20-22,29
+
+## Scene 5: the ordinary tests
+note "The *ordinary* tests: one customer at a time."
+show BoxOfficeExamplesTest 12 31 "the ordinary tests" --mark 18-19
+
+## Scene 6: a test that starts threads
+note "A test that starts *two threads* itself, and leaves the order to luck."
+show BoxOfficeThreadsTest 16 33 "the hand-threaded test" --mark 21-29,32
+
+## Scene 7: the Lincheck test
+note "The *Lincheck* test: the operations, and nothing else."
+show BoxOfficeLincheckTest 19 44 "the Lincheck test" --mark 22,24-32,36,40-43
+
+## Scene 8: today's box office
+note "Run the tests on today's box office:"
+run_live "./gradlew :lessons:concurrency-tests:test -Pcode=today"
+callout "The ordinary tests pass. Lincheck finds the interleaving where both customers get the last seat."
+
+## Scene 9: the fixed box office
+note "The *fixed* box office: check and take the seat in one atomic step."
+show FixedBoxOffice 10 31 "the fixed box office" --zoom 20,25
+run_live "./gradlew :lessons:concurrency-tests:test"
+callout "No interleaving gives a result that one-at-a-time calls couldn't, and every test passes."

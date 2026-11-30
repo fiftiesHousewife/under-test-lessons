@@ -24,7 +24,7 @@ decks, and it needs no AI tool: every lesson works deterministically.
 | **Maintainer** | GitHub's API and a token | This repository's own upkeep: the backlog and its issues, installing skills, the Pages workflow | No |
 
 The deck tools are in two Gradle modules. `lessons/_shared/video-tools` is everything a company runs: the checks,
-deck building, slide pictures and the recording script (`./gradlew check`, `buildLessonSlides`, `recordingScript`).
+deck building and the recording script (`./gradlew check`, `buildLessonDecks`, `recordingScript`).
 `production/deck-voice` reads narration aloud (`buildLessonDeckVoice`, `setUpLessonVoice`), and is never run in a
 company: leave the `production/` folder out of the
 company's copy, and the build includes it only where the folder is there. The inside module doesn't depend on it, so

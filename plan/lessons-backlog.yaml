@@ -434,6 +434,7 @@ items:
       - "It follows the write-a-technique-lesson checklist"
       - "Its facts are checked at their sources, named in its slides file"
     notes: "Lincheck (JetBrains) or jcstress (OpenJDK): run a class from many threads and find its unsafe shared state. Choose the tool after checking both."
+    status: "done"
   - key: "lesson-ai-drafted-tests-judged-by-mutation-testing"
     type: "deliverable"
     title: "Lesson: AI-drafted tests, judged by mutation testing"
