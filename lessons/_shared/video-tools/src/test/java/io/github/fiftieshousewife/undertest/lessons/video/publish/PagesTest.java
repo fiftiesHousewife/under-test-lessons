@@ -36,12 +36,15 @@ class PagesTest {
         final String page = IndexPage.page(CatalogueGroups.of(SiteFixture.CATALOGUE, repo::hasDeck));
 
         assertAll(
-                () -> assertThat(page).startsWith("<!doctype html>").endsWith("</ol></body></html>\n"),
-                () -> assertThat(page).contains("<h2>Start here</h2><ol><li><a href=\"characterisation-tests.html#1\">"
-                        + "Characterisation tests</a></li></ol>"),
-                () -> assertThat(page).contains("<h2>1. Plug the leaks</h2><p class=\"question\"><b>What could leak?"
-                        + "</b> Find it.</p><p class=\"kit\"><b>Techniques:</b> masking."),
-                () -> assertThat(page).contains("<h2>2. Take stock</h2>"));
+                () -> assertThat(page).startsWith("<!doctype html>").contains("A journey in 2 stages"),
+                () -> assertThat(page).contains("<a href=\"characterisation-tests.html#1\">Start here: "
+                        + "Characterisation tests</a>"),
+                () -> assertThat(page).contains("<button class=\"stage\" data-open=\"stage-1\"><span class=\"number\">1"
+                        + "</span><span class=\"name\">Plug the leaks</span><span class=\"question\">What could leak?"),
+                () -> assertThat(page).contains("<h2>1. Plug the leaks</h2><p class=\"question\">What could leak?</p>"
+                        + "<p>Find it.</p><ul>"),
+                () -> assertThat(page).contains("<p class=\"kit\"><b>Techniques:</b> masking."),
+                () -> assertThat(page).contains("<h2>2. Take stock</h2>").doesNotContain("__"));
     }
 
     @Test

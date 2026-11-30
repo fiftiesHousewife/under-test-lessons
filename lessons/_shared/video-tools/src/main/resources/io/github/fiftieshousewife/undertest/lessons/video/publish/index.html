@@ -1,1 +1,66 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Lesson slide decks</title><style>body{font:18px/1.6 Georgia,serif;background:#f3efe4;color:#111;max-width:44rem;margin:2rem auto;padding:0 16px}h1,h2{font-family:Helvetica,Arial,sans-serif;text-transform:uppercase}h2{font-size:1rem;margin-top:2rem}a{color:#111}a.listen{font:14px Helvetica,Arial,sans-serif;margin-left:.5rem}.start{font:16px Helvetica,Arial,sans-serif}.question{margin:.4rem 0}.kit{font:14px/1.55 Helvetica,Arial,sans-serif;color:#333;margin:.4rem 0 .8rem}.kit a{color:#333}</style></head><body><h1>Lesson slide decks</h1><p class="start"><a href="lessons.html">Every lesson in one table: by stage, reason, tools and level</a></p>__SECTIONS__</body></html>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Testing old Java code: the lessons</title>
+<style>
+  :root { --paper: #f3efe4; --ink: #111; --soft: #5a564d; --rule: #c9c2b0; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; }
+  body { font: 16px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; background: var(--paper);
+    color: var(--ink); display: flex; flex-direction: column; padding: 2.2vh 3vw; gap: 1.6vh; }
+  a { color: var(--ink); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem;
+    border-bottom: 2px solid var(--ink); padding-bottom: 1vh; }
+  h1 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); margin: 0; letter-spacing: -.01em; }
+  header p { margin: .2rem 0 0; color: var(--soft); }
+  nav { display: flex; gap: 1.4rem; font-weight: 600; }
+  ol.stages { list-style: none; margin: 0; padding: 0; flex: 1; display: grid; gap: 1.2vw;
+    grid-template-columns: repeat(5, 1fr); grid-auto-rows: 1fr; min-height: 0; }
+  .stage { width: 100%; height: 100%; text-align: left; font: inherit; color: inherit; cursor: pointer;
+    background: #fbf9f3; border: 1px solid var(--rule); border-top: 6px solid var(--ink); border-radius: 4px;
+    padding: 1.2vh 1vw; display: flex; flex-direction: column; gap: .5vh; }
+  .stage:hover, .stage:focus-visible { background: #fff; outline: 2px solid var(--ink); outline-offset: 2px; }
+  .stage .number { font-size: clamp(1.8rem, 3.4vw, 3rem); font-weight: 800; line-height: 1; }
+  .stage .name { font-size: clamp(1rem, 1.35vw, 1.25rem); font-weight: 700; }
+  .stage .question { color: var(--soft); flex: 1; font-size: clamp(.95rem, 1.25vw, 1.2rem); }
+  .stage .count { font-size: .85rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+  .stage.ahead { border-style: dashed; border-top-style: solid; background: transparent; }
+  dialog { max-width: min(46rem, 92vw); max-height: 86vh; border: 0; border-top: 6px solid var(--ink);
+    border-radius: 4px; padding: 1.6rem 1.8rem; background: #fbf9f3; color: var(--ink); }
+  dialog::backdrop { background: rgba(17, 17, 17, .55); }
+  dialog h2 { margin: 0 2rem .4rem 0; font-size: 1.5rem; }
+  dialog .question { font-weight: 600; margin: 0 0 .6rem; }
+  dialog ul { padding-left: 1.2rem; margin: .4rem 0 1rem; }
+  dialog li { margin: .3rem 0; }
+  dialog .kit { font-size: .9rem; color: var(--soft); border-top: 1px solid var(--rule); padding-top: .7rem; }
+  dialog .kit a { color: var(--soft); }
+  dialog .close { position: absolute; top: .8rem; right: 1rem; font: 700 1.6rem/1 inherit; background: none;
+    border: 0; cursor: pointer; color: var(--ink); }
+  @media (max-width: 900px) {
+    body { height: auto; }
+    ol.stages { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Testing old Java code</h1>
+    <p>A journey in __STAGE_COUNT__ stages, from code a team is afraid to change to code it can change safely. Pick a stage to see its lessons.</p>
+  </div>
+  <nav>__START__<a href="lessons.html">Every lesson in one table</a></nav>
+</header>
+<ol class="stages">__CARDS__</ol>
+__DIALOGS__
+<script>
+  document.querySelectorAll('[data-open]').forEach(function (card) {
+    card.addEventListener('click', function () { document.getElementById(card.dataset.open).showModal(); });
+  });
+  document.querySelectorAll('dialog').forEach(function (box) {
+    box.addEventListener('click', function (event) { if (event.target === box) { box.close(); } });
+  });
+</script>
+</body>
+</html>
