@@ -95,6 +95,12 @@ Everything the lessons use is under the Apache, MIT, BSD or Eclipse licences, ex
 Functional Source License (FSL-1.1-ALv2), becoming Apache 2.0 after two years; check your company accepts it. See
 [Liquibase 5 is used under the Functional Source License](decisions/0006-liquibase-5-is-used-under-the-functional-source-license.md).
 
+KeY, the verifier in [formal verification](../lessons/formal-verification/README.md), is under the GNU General Public
+License, version 2 (GPL-2.0). The lesson uses it only as a test dependency, to prove code in its tests, and ships
+nothing built with it, so its terms on distributing software don't apply. Some companies still restrict GPL tools on
+their machines or in their repository managers; check yours allows it. Princess and Ostrich, the solvers its exercise uses, are
+under BSD-3-Clause, and JavaSMT under Apache 2.0.
+
 ## The decks and their voice
 
 Each lesson's **voiced deck** is the lesson: its slides with the narration read aloud (Listen, or V), and its live runs

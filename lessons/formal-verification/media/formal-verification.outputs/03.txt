@@ -1,0 +1,8 @@
+$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest
+MidpointTest > theMidpointOfTwoLargeIndexesLiesBetweenThem() FAILED
+    java.lang.AssertionError: [the midpoint of 1,200,000,000 and 1,500,000,000]
+    Expecting actual:
+      -797483648
+    to be between:
+      [1200000000, 1500000000]
+1 test completed, 1 failed

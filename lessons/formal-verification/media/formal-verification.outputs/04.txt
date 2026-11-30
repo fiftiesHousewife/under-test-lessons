@@ -1,0 +1,10 @@
+$ ./gradlew :lessons:formal-verification:test
+MidpointTest > theMidpointOfTwoLargeIndexesLiesBetweenThem() PASSED
+BinarySearchExamplesTest > saysMinusOneForANumberThatIsNotThere() PASSED
+BinarySearchExamplesTest > findsTheFirstNumber() PASSED
+BinarySearchExamplesTest > findsTheMiddleAndTheLastNumbers() PASSED
+DefaultRulesProofTest > keyProvesEveryContractWithItsDefaultRules() PASSED
+JavaRulesProofTest > keyProvesEveryContractWithJavasIntegerRules() PASSED
+MidpointCounterexampleAnswerTest > theFixedFormulaHasNoCounterexample() PASSED
+MidpointCounterexampleAnswerTest > theMidpointLiesBetweenTheSolversIndexes() PASSED
+All 8 tests passed.

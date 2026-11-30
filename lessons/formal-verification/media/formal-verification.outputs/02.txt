@@ -1,0 +1,5 @@
+$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests JavaRulesProofTest
+JavaRulesProofTest > keyProvesEveryContractWithJavasIntegerRules() FAILED
+    java.lang.AssertionError: [proofs KeY couldn't close]
+    Expecting empty but was: ["TodaysBinarySearch.midpoint"]
+1 test completed, 1 failed

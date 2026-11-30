@@ -238,9 +238,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  79  gatling-gradle = &quot;3.16.1&quot;
    ⋮
-159  [plugins]
+171  [plugins]
    ⋮
-161  gatling = { id = &quot;io.gatling.gradle&quot;, version.ref = &quot;gatling-gradle&quot; }</pre></figure></main><aside class="notes">Step one. Add Gatling's Gradle plugin to the version catalogue. The plugin brings Gatling itself, at the same version.</aside><audio class="voice" preload="none" src="load-tests.deck-voice/64538f97f528a87a.m4a"></audio></section>
+173  gatling = { id = &quot;io.gatling.gradle&quot;, version.ref = &quot;gatling-gradle&quot; }</pre></figure></main><aside class="notes">Step one. Add Gatling's Gradle plugin to the version catalogue. The plugin brings Gatling itself, at the same version.</aside><audio class="voice" preload="none" src="load-tests.deck-voice/64538f97f528a87a.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the plugin</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Apply the plugin</li><li class="point">Simulations go in its own folder, src/gatling/java</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  1  plugins {
   2      alias(libs.plugins.java.conventions)
 <mark>  3      alias(libs.plugins.gatling)</mark>

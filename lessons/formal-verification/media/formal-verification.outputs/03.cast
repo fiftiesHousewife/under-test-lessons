@@ -1,0 +1,9 @@
+{"version": 2, "width": 81, "height": 10, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest"}
+[0.0, "o", "$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest\r\n"]
+[11.661, "o", "MidpointTest > theMidpointOfTwoLargeIndexesLiesBetweenThem() \u001b[31mFAILED\u001b[0m\r\n"]
+[11.671, "o", "    java.lang.AssertionError: [the midpoint of 1,200,000,000 and 1,500,000,000]\r\n"]
+[11.681, "o", "    Expecting actual:\r\n"]
+[11.691, "o", "      -797483648\r\n"]
+[11.701, "o", "    to be between:\r\n"]
+[11.711, "o", "      [1200000000, 1500000000]\r\n"]
+[11.821, "o", "\u001b[1m1 test completed, 1 failed\u001b[0m\r\n"]

@@ -37,6 +37,7 @@ The lessons follow the stages a team goes through with old code. Each stage answ
 | **Change with a safety net** | How do we change it without breaking it? | Compare the old code and its rewrite on thousands of inputs, put new code behind a switch, try each database change before production, and load-test the service before and after. Each difference is caught while it's cheap to fix. | differential testing, feature flags, database migration testing, load testing | JUnit, OpenFeature, Liquibase, Testcontainers, Gatling | McKeeman, *Differential Testing for Software* (1998); Hodgson, [*Feature Toggles*](https://martinfowler.com/articles/feature-toggles.html) (2016); Sadalage and Ambler, *Refactoring Databases* (2006); Beyer, Jones, Petoff and Murphy, [*Site Reliability Engineering*](https://sre.google/sre-book/service-level-objectives/) (2016) |
 | **Stop the rot** | How do we keep it from getting worse? | Add checks every build runs: rules for how the code is built, and gates that hold each change to full coverage, whatever the old code around it. Without them, each change quietly undoes the work. | architecture fitness functions, quality gates on changed code, ratchets | ArchUnit, JaCoCo, PIT | Ford, Parsons and Kua, *Building Evolutionary Architectures* (2017); Petrović, Ivanković, Fraser and Just, [*Practical Mutation Testing at Scale*](https://arxiv.org/abs/2102.11378) (2021) |
 | **Hone the tests** | How do we write tests that stay useful? | Write fewer tests that check more, with tables of cases, generated inputs and tests grouped by situation, set up cleanly and fast to run. Tests people trust get run, read and kept. | parameterised tests, property-based testing, test fixtures, test tagging | JUnit, jetCheck, Jazzer, Lincheck, Gradle | the [JUnit User Guide](https://docs.junit.org/current/user-guide/); Claessen and Hughes, [*QuickCheck*](https://doi.org/10.1145/351240.351266) (2000); Meszaros, [*xUnit Test Patterns*](http://xunitpatterns.com) (2007) |
+| **Looking ahead** | Can we prove the code is right, for every input? | A look ahead, not a step most teams need yet: write down what a function needs and guarantees, and have a verifier prove the code keeps it for every input. Interesting, and on Maven Central now, but it reads only part of Java, takes expert effort, and is only as good as its assumptions. | formal verification, design by contract, loop invariants | KeY, JavaSMT | Floyd, *Assigning Meanings to Programs* (1967); Hoare, [*An Axiomatic Basis for Computer Programming*](https://doi.org/10.1145/363235.363259) (1969); Ahrendt and others (editors), *Deductive Software Verification: The KeY Book* (2016) |
 
 Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 
@@ -145,11 +146,20 @@ Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 | [Temporary folders](lessons/junit-temporary-folders/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/junit-temporary-folders.html) | [JUnit](https://junit.org/) | A file left in a shared folder hides an export that writes nothing; @TempDir gives each test its own folder, and the test fails |
 | [Tags: fast tests first, slow tests apart](lessons/junit-tags/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/junit-tags.html) | [JUnit](https://junit.org/), [Gradle](https://gradle.org/) | Every change runs the slow warehouse tests too; tagged, the quick task runs 4 and continuous integration runs the 2 slow ones |
 
+### 10. Looking ahead
+
+**Can we prove the code is right, for every input?** A look ahead, not a step most teams need yet: write down what a function needs and guarantees, and have a verifier prove the code keeps it for every input. Interesting, and on Maven Central now, but it reads only part of Java, takes expert effort, and is only as good as its assumptions.
+
+| Lesson | Tools | What you'll see |
+|---|---|---|
+| [Formal verification](lessons/formal-verification/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/formal-verification.html) | [KeY](https://www.key-project.org/) | KeY "proves" an old binary search with its default rules, where an int never overflows; with Java's rules the proof of its midpoint stays open, a plain test shows the overflow, and the fix is proved for every input |
+
 ## Coming next
 
 In the order they will be made, from [the catalogue](lessons/CATALOGUE.md#next-lessons):
 
-1. **Message consumers on Kafka**, then a decision on formal verification.
+1. **Message consumers on Kafka.** The rest of the plan is built, ending with
+   [formal verification](lessons/formal-verification/README.md), a look ahead.
 
 Some built lessons also have fixes to come; they are listed in [the backlog](docs/BACKLOG.md).
 

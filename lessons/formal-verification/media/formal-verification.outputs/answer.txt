@@ -1,0 +1,9 @@
+$ ./gradlew :lessons:formal-verification:test -Pcode=answer
+MidpointCounterexampleAnswerTest > theFixedFormulaHasNoCounterexample() PASSED
+MidpointCounterexampleAnswerTest > theMidpointLiesBetweenTheSolversIndexes() FAILED
+    java.lang.AssertionError: [the midpoint of 2,147,483,647 and 2,147,483,647]
+    Expecting actual:
+      -1
+    to be between:
+      [2147483647, 2147483647]
+2 tests completed, 1 failed

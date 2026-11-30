@@ -1,0 +1,11 @@
+{"version": 2, "width": 85, "height": 12, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test"}
+[0.0, "o", "$ ./gradlew :lessons:formal-verification:test\r\n"]
+[8.367, "o", "MidpointTest > theMidpointOfTwoLargeIndexesLiesBetweenThem() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.377, "o", "BinarySearchExamplesTest > saysMinusOneForANumberThatIsNotThere() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.387, "o", "BinarySearchExamplesTest > findsTheFirstNumber() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.398, "o", "BinarySearchExamplesTest > findsTheMiddleAndTheLastNumbers() \u001b[32mPASSED\u001b[0m\r\n"]
+[18.106, "o", "DefaultRulesProofTest > keyProvesEveryContractWithItsDefaultRules() \u001b[32mPASSED\u001b[0m\r\n"]
+[21.014, "o", "JavaRulesProofTest > keyProvesEveryContractWithJavasIntegerRules() \u001b[32mPASSED\u001b[0m\r\n"]
+[22.625, "o", "MidpointCounterexampleAnswerTest > theFixedFormulaHasNoCounterexample() \u001b[32mPASSED\u001b[0m\r\n"]
+[22.735, "o", "MidpointCounterexampleAnswerTest > theMidpointLiesBetweenTheSolversIndexes() \u001b[32mPASSED\u001b[0m\r\n"]
+[22.847, "o", "\u001b[1mAll 8 tests passed.\u001b[0m\r\n"]

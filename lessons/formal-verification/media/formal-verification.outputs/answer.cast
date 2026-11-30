@@ -1,0 +1,10 @@
+{"version": 2, "width": 85, "height": 11, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test -Pcode=answer"}
+[0.0, "o", "$ ./gradlew :lessons:formal-verification:test -Pcode=answer\r\n"]
+[19.72, "o", "MidpointCounterexampleAnswerTest > theFixedFormulaHasNoCounterexample() \u001b[32mPASSED\u001b[0m\r\n"]
+[20.426, "o", "MidpointCounterexampleAnswerTest > theMidpointLiesBetweenTheSolversIndexes() \u001b[31mFAILED\u001b[0m\r\n"]
+[20.436, "o", "    java.lang.AssertionError: [the midpoint of 2,147,483,647 and 2,147,483,647]\r\n"]
+[20.446, "o", "    Expecting actual:\r\n"]
+[20.456, "o", "      -1\r\n"]
+[20.466, "o", "    to be between:\r\n"]
+[20.476, "o", "      [2147483647, 2147483647]\r\n"]
+[20.587, "o", "\u001b[1m2 tests completed, 1 failed\u001b[0m\r\n"]

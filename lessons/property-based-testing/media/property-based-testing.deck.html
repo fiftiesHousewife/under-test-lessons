@@ -226,8 +226,8 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
   6  jetcheck = &quot;0.3.0&quot;
    ⋮
- 81  [libraries]
- 82  jetcheck = { module = &quot;org.jetbrains:jetCheck&quot;, version.ref = &quot;jetcheck&quot; }</pre></figure></main><aside class="notes">Step one. Add jetCheck to the version catalogue.</aside><audio class="voice" preload="none" src="property-based-testing.deck-voice/aa006d71b7c76138.m4a"></audio></section>
+ 88  [libraries]
+ 89  jetcheck = { module = &quot;org.jetbrains:jetCheck&quot;, version.ref = &quot;jetcheck&quot; }</pre></figure></main><aside class="notes">Step one. Add jetCheck to the version catalogue.</aside><audio class="voice" preload="none" src="property-based-testing.deck-voice/aa006d71b7c76138.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency</li><li class="point">A switch chooses which splitter the tests run against</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>lesson build file: dependencies</figcaption><pre>  8  dependencies {
 <mark>  9      testImplementation(libs.jetcheck)</mark>
  10  }</pre><figcaption>lesson build file: tests</figcaption><pre> 12  tasks.test {

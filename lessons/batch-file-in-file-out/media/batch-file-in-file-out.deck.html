@@ -227,11 +227,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  51  spring-batch = &quot;6.1.0&quot;
  52  datafaker = &quot;2.7.0&quot;
    ⋮
- 81  [libraries]
+ 88  [libraries]
    ⋮
-113  spring-batch-core = { module = &quot;org.springframework.batch:spring-batch-core&quot;, version.ref = &quot;spring-batch&quot; }
-114  spring-batch-test = { module = &quot;org.springframework.batch:spring-batch-test&quot;, version.ref = &quot;spring-batch&quot; }
-115  datafaker = { module = &quot;net.datafaker:datafaker&quot;, version.ref = &quot;datafaker&quot; }</pre></figure></main><aside class="notes">Step one. We add two libraries to the version catalogue: Spring Batch, with its test library, and Datafaker, which makes up realistic test data.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/f1f362e98b578d63.m4a"></audio></section>
+120  spring-batch-core = { module = &quot;org.springframework.batch:spring-batch-core&quot;, version.ref = &quot;spring-batch&quot; }
+121  spring-batch-test = { module = &quot;org.springframework.batch:spring-batch-test&quot;, version.ref = &quot;spring-batch&quot; }
+122  datafaker = { module = &quot;net.datafaker:datafaker&quot;, version.ref = &quot;datafaker&quot; }</pre></figure></main><aside class="notes">Step one. We add two libraries to the version catalogue: Spring Batch, with its test library, and Datafaker, which makes up realistic test data.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/f1f362e98b578d63.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">The job uses Spring Batch; the tests use its test library and Datafaker</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
 <mark>  9      implementation(libs.spring.batch.core)</mark>
  10      testImplementation(libs.spring.batch.test)

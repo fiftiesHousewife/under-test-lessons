@@ -230,10 +230,10 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  69  artemis = &quot;2.57.0&quot;
  70  jakarta-jms = &quot;3.1.0&quot;
    ⋮
- 81  [libraries]
+ 88  [libraries]
    ⋮
-141  artemis-jakarta-server = { module = &quot;org.apache.artemis:artemis-jakarta-server&quot;, version.ref = &quot;artemis&quot; }
-142  jakarta-jms-api = { module = &quot;jakarta.jms:jakarta.jms-api&quot;, version.ref = &quot;jakarta-jms&quot; }</pre></figure></main><aside class="notes">Step one. Add 2 things to the version catalogue: Apache Artemis, a message broker, and the programming interface for JMS, the Java standard for sending and receiving messages.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/a766a36cd132dcec.m4a"></audio></section>
+148  artemis-jakarta-server = { module = &quot;org.apache.artemis:artemis-jakarta-server&quot;, version.ref = &quot;artemis&quot; }
+149  jakarta-jms-api = { module = &quot;jakarta.jms:jakarta.jms-api&quot;, version.ref = &quot;jakarta-jms&quot; }</pre></figure></main><aside class="notes">Step one. Add 2 things to the version catalogue: Apache Artemis, a message broker, and the programming interface for JMS, the Java standard for sending and receiving messages.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/a766a36cd132dcec.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">The shop's code needs only the JMS API; the tests get the whole broker</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>lesson build file</figcaption><pre>  9  dependencies {
 <mark> 10      compileOnly(libs.jakarta.jms.api) // the application server or the client library provides it in production</mark>
 <mark> 11      testImplementation(libs.artemis.jakarta.server) // the broker, and its JMS client, run inside the test</mark>

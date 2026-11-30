@@ -142,7 +142,16 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Property-based testing](property-based-testing/README.md): state a rule and let a tool try many inputs | jetCheck | Java only | built |
 | [Fuzzing](fuzzing/README.md): a coverage-guided fuzzer feeds an old parser inputs nobody wrote a test for, and finds the one that crashes it | Jazzer | Java only | built |
 | [Concurrency tests](concurrency-tests/README.md): run an old class from many threads at once, and find the state it shares unsafely | Lincheck | Java only | built |
-| Proving one function correct: a specification of a pure function, checked by a verifier | OpenJML or KeY, once their support for current Java is checked | Java only | later: to decide |
+
+## Looking ahead
+
+**Can we prove the code is right, for every input?** A look ahead, beyond what most teams need today: write down what a function needs and guarantees, and have a verifier prove that the code keeps it, for every possible input. Interesting, and on Maven Central now, but not ready for most teams yet: it reads only part of Java, takes expert effort, and is only as good as its assumptions.
+
+**Techniques:** formal verification, design by contract, loop invariants. **Tools:** KeY, JavaSMT. **References:** Floyd, *Assigning Meanings to Programs* (1967); Hoare, [*An Axiomatic Basis for Computer Programming*](https://doi.org/10.1145/363235.363259) (1969); Ahrendt, Beckert, Bubel, Hähnle, Schmitt and Ulbrich (editors), *Deductive Software Verification: The KeY Book* (2016).
+
+| Lesson | Tools | Needs | Status |
+|---|---|---|---|
+| [Formal verification](formal-verification/README.md): prove one small function correct for every input against its written contract, and find that a verifier's default assumptions can prove a real bug | KeY, JavaSMT | Java only | built |
 
 ## Every toolkit technique, and its lesson
 
@@ -156,7 +165,7 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 |---|---|---|
 | mutation-testing | [Mutation testing](mutation-testing/README.md), [Coverage of changed code](coverage-of-changed-code/README.md) | built |
 | characterisation-tests | [Characterisation tests](characterisation-tests/README.md), [Black-box tests of a whole application](black-box-tests/README.md), [Masking captured data so tests still work](masking-captured-data/README.md), [Capturing what an old service receives and sends](capturing-with-logbook/README.md) | built |
-| property-based-testing | [Property-based testing](property-based-testing/README.md), [Fuzzing](fuzzing/README.md), [Metamorphic tests](metamorphic-tests/README.md), [Concurrency tests](concurrency-tests/README.md) | built |
+| property-based-testing | [Property-based testing](property-based-testing/README.md), [Fuzzing](fuzzing/README.md), [Metamorphic tests](metamorphic-tests/README.md), [Concurrency tests](concurrency-tests/README.md), [Formal verification](formal-verification/README.md) | built |
 | architecture-rules | [Architecture rules](architecture-rules/README.md), [Anti-patterns in existing tests](anti-patterns-in-existing-tests/README.md) | built |
 | refactoring-for-testability | [Replacing hard-wired dependencies](replacing-hard-wired-dependencies/README.md), [Old command-line programs](old-command-line-programs/README.md) | built |
 | structured-output-comparison | [Comparing structured output](structured-output-comparison/README.md) | built |
@@ -207,6 +216,7 @@ adding its row first.
 | Metamorphic tests (`metamorphic-tests`) | An old pricing of a shop's basket in whole yen: spend ¥10,000 or more and get 20% off, with no record of how the discount should work | Example tests of an empty, an everyday and a big basket, each total worked out by hand, pass; none is near ¥10,000, where today's code gives 20% off every line, so 3 bags of rice plus a green tea cost less than the rice alone | Two metamorphic relations checked on all 3,125 baskets of up to 4 each of 5 products: one more item never costs less (broken 501 times today), and the order of the lines never changes the total; the fix never takes a basket below ¥10,000 | `-Pcode=today` |
 | Concurrency tests (`concurrency-tests`) | An old box office selling the last seats of a show: reserve a seat, cancel one, count the seats left, from many threads at once | Single-threaded tests pass, and so does a test that starts two threads by hand, almost every run; today's code checks for a seat and then takes it in two steps, so two customers can both get the last one | A Lincheck test names the operations; its model checking finds the interleaving in which both customers get the last seat and the seats left fall to minus one, and prints it; the fix takes the seat in one atomic step | `-Pcode=today` |
 | Load tests (`load-tests`) | An old shop's price service, answering each price in Canadian cents on the JDK's web server with 50 worker threads | Ordinary tests of one request at a time pass; today's handler reads the price list again for every request into a shared map, inside a `synchronized` method, so requests take turns, 20 ms each | A Gatling simulation of 30 shoppers at once, ramped over 5 seconds and held for 10, asserts that the 95th percentile is under 200 ms; today's is over 700 ms and the build fails, the fix, which reads the list once, answers in about 1 ms | `-Pcode=today` |
+| Formal verification (`formal-verification`) | An old shared library's binary search over a sorted array of numbers, with its contract and loop invariants written in JML | Example tests of small arrays pass, and so does KeY's proof with its default rules, under which an `int` never overflows; today's midpoint, `(low + high) / 2`, goes negative once low and high pass about a billion each | KeY's proof with Java's rules for `int` stays open on today's midpoint, and a plain test of indexes 1.2 and 1.5 billion gets -797,483,648; the fix, `low + (high - low) / 2`, is proved for every input | `-Pcode=today` |
 | Parameterised tests (`parameterised-tests`) | VAT at 20% in pence | Copy-pasted tests on round numbers | A table of cases, each named, finds the rounding bug | `-Pcode=today` |
 | Differential testing (`differential-testing`) | Postage by weight, old and rewritten | The rewrite's own examples | Old against new on every weight finds a mistyped price | `-Pcode=today` |
 | Feature flags (`feature-flags`) | Shipping costs, old and new rules behind a flag | Tests with the flag at its default | The same checks with the flag off and on | `-Pcode=today` |
@@ -237,9 +247,10 @@ adding its row first.
 
 ## Next lessons
 
-The series is about Java; TypeScript, front-end and browser-only testing are out of its scope. In order:
+The series is about Java; TypeScript, front-end and browser-only testing are out of its scope.
 
-1. **A decision on formal verification:** still to decide.
+The plan is complete: every lesson in it is built, ending with [formal verification](formal-verification/README.md),
+a look ahead. What could follow is listed in [the backlog](../docs/BACKLOG.md) as fixes to built lessons.
 
 ## Plan
 

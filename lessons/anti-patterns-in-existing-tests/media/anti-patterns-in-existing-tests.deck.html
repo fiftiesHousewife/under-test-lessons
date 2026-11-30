@@ -226,9 +226,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
   9  archunit = &quot;1.5.1&quot;
    ⋮
- 81  [libraries]
+ 88  [libraries]
    ⋮
- 85  archunit = { module = &quot;com.tngtech.archunit:archunit&quot;, version.ref = &quot;archunit&quot; }</pre></figure></main><aside class="notes">Step one. ArchUnit is already in the version catalogue, from the lesson on architecture rules. It comes from the binary repository you use: Maven Central, or your company's own, such as Artifactory or Nexus.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/33cd23e9d31807ab.m4a"></audio></section>
+ 92  archunit = { module = &quot;com.tngtech.archunit:archunit&quot;, version.ref = &quot;archunit&quot; }</pre></figure></main><aside class="notes">Step one. ArchUnit is already in the version catalogue, from the lesson on architecture rules. It comes from the binary repository you use: Maven Central, or your company's own, such as Artifactory or Nexus.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/33cd23e9d31807ab.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the old online shop beside the checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">ArchUnit for the checks, and the old online shop in a source set of its own, compiled but never run</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>lesson build file</figcaption><pre> 10  dependencies {
  11      testImplementation(libs.archunit) // reads the old tests' compiled classes
  12      testImplementation(libs.mockito.core) // for the names of Mockito's annotations and methods, which the checks look for

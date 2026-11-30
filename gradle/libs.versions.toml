@@ -77,6 +77,13 @@ spring-boot = "4.2.0"
 lincheck = "4.0"
 # The load tests lesson. The Gradle plugin brings Gatling of the same version (its first three numbers).
 gatling-gradle = "3.16.1"
+# The formal verification lesson. KeY 3.0 needs Java 21 or later and is under GPL-2.0: a test dependency, never shipped.
+key = "3.0.0"
+# JavaSMT marks its solvers optional, so the exercise names Princess, a solver written in Scala that needs no native
+# code, and Ostrich, which JavaSMT loads with it even when no strings are used, at the versions JavaSMT 7.0 was built with.
+java-smt = "7.0.0"
+princess = "2025-11-17"
+ostrich = "2.0"
 
 [libraries]
 jetcheck = { module = "org.jetbrains:jetCheck", version.ref = "jetcheck" }
@@ -155,6 +162,11 @@ spring-boot-starter-data-jpa-test = { module = "org.springframework.boot:spring-
 wiremock-standalone = { module = "org.wiremock:wiremock-standalone", version.ref = "wiremock" }
 # The concurrency tests lesson
 lincheck = { module = "org.jetbrains.lincheck:lincheck", version.ref = "lincheck" }
+# The formal verification lesson
+key-core = { module = "org.key-project:key.core", version.ref = "key" }
+java-smt = { module = "org.sosy-lab:java-smt", version.ref = "java-smt" }
+princess = { module = "io.github.uuverifiers:princess_2.13", version.ref = "princess" }
+ostrich = { module = "io.github.uuverifiers:ostrich_2.13", version.ref = "ostrich" }
 
 [plugins]
 java-conventions = { id = "io.github.fiftieshousewife.java-conventions", version.ref = "java-conventions" }

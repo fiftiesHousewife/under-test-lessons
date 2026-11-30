@@ -1,0 +1,3 @@
+$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest
+DefaultRulesProofTest > keyProvesEveryContractWithItsDefaultRules() PASSED
+1 test passed.

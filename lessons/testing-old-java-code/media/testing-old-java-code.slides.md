@@ -38,7 +38,7 @@ Say: Tests do two different jobs. Some record what the code does today, right or
   noticed. Others check what the code should do, as agreed with the people who know the rules. Old code needs the first
   kind before the second, because you can't safely fix a rule until you know what the code does now.
 
-## intro: The journey in nine stages
+## intro: The journey in ten stages
 - Plug the leaks: keep secrets and personal data in
 - Take stock: find which tests we can trust
 - Pin it down: record what the code does now
@@ -48,15 +48,17 @@ Say: Tests do two different jobs. Some record what the code does today, right or
 - Change with a safety net: change it, and catch any slip
 - Stop the rot: hold new work to a higher standard
 - Hone the tests: keep them few, quick and useful
+- Looking ahead: proving code correct, coming for most teams
 Picture: map
-Say: The journey has nine stages, and each name is a short picture of a job. [pause 600ms] Plugging the leaks means
+Say: The journey has ten stages, and each name is a short picture of a job. [pause 600ms] Plugging the leaks means
   stopping secrets and personal data getting out of the old system. Taking stock means finding out which of the tests
   we have can be trusted. Pinning it down means recording what the code does today, right or wrong. Digging deeper
   means looking past what the code does, to what it was meant to do. Unplugging it means cutting the code off from the
   real databases and services around it, so a test can run it on its own. Opening it up means changing the code just
   enough that a test can get inside. Changing with a safety net means making the change, with tests that catch any
-  slip. Stopping the rot means holding every new change to a higher standard than the code around it. And honing the
-  tests means keeping them few, quick and useful.
+  slip. Stopping the rot means holding every new change to a higher standard than the code around it. Honing the tests
+  means keeping them few, quick and useful. And looking ahead means proving code correct for every input, an idea
+  that's coming, but isn't ready for most teams yet.
 
 ## intro: Before you change anything
 - Plug the leaks: what secrets or personal data could leak?
@@ -85,6 +87,15 @@ Picture: checklist
 Say: The last three are the change itself, and what keeps it good. [pause 600ms] With a safety net, we compare the old
   code and the new, and put the new code behind a switch. Stopping the rot holds every change to a higher standard
   than the old code. And honing the tests leaves fewer tests that check more, and fail for a reason.
+
+## intro: A look ahead
+- Looking ahead: can we prove the code is right, for every input?
+- Interesting, and the tools are here
+- Not ready for most teams yet
+Picture: boundary
+Say: The journey ends with a look ahead. [pause 600ms] A test tries some inputs. A proof covers every one. Looking
+  ahead asks whether we can prove the code is right, for every input. The tools exist today, and they're
+  interesting. But they read only part of Java, and take real expertise, so they aren't ready for most teams yet.
 
 ## intro: From small to large
 - A unit test checks one class
@@ -252,6 +263,17 @@ Picture: checklist
 Say: Three more lessons stop tests tripping over each other. [pause 600ms] JUnit extensions put shared settings back
   after every test, so one test can't break another. Temporary folders give each test its own empty folder. And tags
   keep the quick tests quick: they run on every change, and the slow ones run apart.
+
+## intro: Looking ahead: formal verification
+- Write down what a function needs, and what it guarantees
+- A verifier proves the code keeps it, for every input
+- A proof is only as good as its assumptions
+- lesson: Formal verification (formal-verification)
+Picture: statement
+Say: Last of all, a look ahead: formal verification. [pause 600ms] We write down what a function needs, and what it
+  guarantees. Then a program called a verifier proves that the code keeps it, for every possible input. [pause 600ms]
+  The lesson proves an old binary search with KeY, and finds that a proof is only as good as its assumptions. With
+  its default settings, KeY proves a real bug correct.
 
 ## intro: Choosing where to start
 - Personal data or secrets could get out: plug the leaks
