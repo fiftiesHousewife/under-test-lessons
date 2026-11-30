@@ -226,15 +226,15 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  75  spring-boot = &quot;4.2.0&quot;
    ⋮
- 79  [libraries]
+ 81  [libraries]
    ⋮
-145  spring-boot-dependencies = { module = &quot;org.springframework.boot:spring-boot-dependencies&quot;, version.ref = &quot;spring-boot&quot; }
-146  spring-boot-starter-webmvc = { module = &quot;org.springframework.boot:spring-boot-starter-webmvc&quot; }
-147  spring-boot-starter-data-jpa = { module = &quot;org.springframework.boot:spring-boot-starter-data-jpa&quot; }
-148  spring-boot-starter-restclient = { module = &quot;org.springframework.boot:spring-boot-starter-restclient&quot; }
-149  spring-boot-starter-test = { module = &quot;org.springframework.boot:spring-boot-starter-test&quot; }
-150  spring-boot-starter-webmvc-test = { module = &quot;org.springframework.boot:spring-boot-starter-webmvc-test&quot; }
-151  spring-boot-starter-data-jpa-test = { module = &quot;org.springframework.boot:spring-boot-starter-data-jpa-test&quot; }</pre></figure></main><aside class="notes">Step one. Spring Boot's list of versions goes in the version catalogue, with the test starters whose versions it sets. Every slice comes from those starters.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/65b16dd1158d52dd.m4a"></audio></section>
+147  spring-boot-dependencies = { module = &quot;org.springframework.boot:spring-boot-dependencies&quot;, version.ref = &quot;spring-boot&quot; }
+148  spring-boot-starter-webmvc = { module = &quot;org.springframework.boot:spring-boot-starter-webmvc&quot; }
+149  spring-boot-starter-data-jpa = { module = &quot;org.springframework.boot:spring-boot-starter-data-jpa&quot; }
+150  spring-boot-starter-restclient = { module = &quot;org.springframework.boot:spring-boot-starter-restclient&quot; }
+151  spring-boot-starter-test = { module = &quot;org.springframework.boot:spring-boot-starter-test&quot; }
+152  spring-boot-starter-webmvc-test = { module = &quot;org.springframework.boot:spring-boot-starter-webmvc-test&quot; }
+153  spring-boot-starter-data-jpa-test = { module = &quot;org.springframework.boot:spring-boot-starter-data-jpa-test&quot; }</pre></figure></main><aside class="notes">Step one. Spring Boot's list of versions goes in the version catalogue, with the test starters whose versions it sets. Every slice comes from those starters.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/65b16dd1158d52dd.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">The test starters for each slice, and WireMock's standalone jar for the courier</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>lesson build file</figcaption><pre>  9  dependencies {
  10      implementation(platform(libs.spring.boot.dependencies)) // Spring Boot's BOM sets the starters' versions
  11      implementation(libs.spring.boot.starter.webmvc)

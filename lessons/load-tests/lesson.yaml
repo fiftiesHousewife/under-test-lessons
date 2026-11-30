@@ -1,0 +1,6 @@
+# yaml-language-server: $schema=../../schema/lesson.schema.json
+id: load-tests
+title: Load tests
+techniques: [differential-testing]
+level: advanced
+buildsOn: [outside-in-http-tests]

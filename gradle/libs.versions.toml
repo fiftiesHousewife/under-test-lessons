@@ -75,6 +75,8 @@ pact-jvm = "4.7.7"
 spring-boot = "4.2.0"
 # The concurrency tests lesson. Lincheck 3.0 moved from org.jetbrains.kotlinx to the org.jetbrains.lincheck group.
 lincheck = "4.0"
+# The load tests lesson. The Gradle plugin brings Gatling of the same version (its first three numbers).
+gatling-gradle = "3.16.1"
 
 [libraries]
 jetcheck = { module = "org.jetbrains:jetCheck", version.ref = "jetcheck" }
@@ -156,3 +158,4 @@ lincheck = { module = "org.jetbrains.lincheck:lincheck", version.ref = "lincheck
 
 [plugins]
 java-conventions = { id = "io.github.fiftieshousewife.java-conventions", version.ref = "java-conventions" }
+gatling = { id = "io.gatling.gradle", version.ref = "gatling-gradle" }

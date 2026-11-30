@@ -459,7 +459,8 @@ items:
     done_when:
       - "It follows the write-a-technique-lesson checklist"
       - "Its facts are checked at their sources, named in its slides file"
-    notes: "Gatling or JMeter, against an old service."
+    notes: "Built with Gatling: an old price service under 30 shoppers at once, in the change with a safety net stage."
+    status: "done"
   - key: "decide-a-formal-verification-lesson"
     type: "deliverable"
     title: "Decide whether to teach formal verification"

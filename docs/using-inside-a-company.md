@@ -40,8 +40,9 @@ the compiler keeps the two apart.
 | Container images | Docker Hub, by default | The company's own registry: see [Container images](#container-images) |
 | Browser for slides and decks | Nothing: uses the installed Google Chrome | Name another approved browser with `lessonBrowser=<program>` |
 | Browser for browser tests (Playwright, planned) | Playwright downloads its own browsers on first use | Set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` and launch the installed Chrome (`setChannel("chrome")`) |
+| Gatling's check for a newer version (the load tests lesson) | At the start of a run, Gatling asks Maven Central for its latest version number, to print a notice if there is one; it gives up after a second and carries on. Its warm-up request to its own website is switched off in the lesson's `gatling.conf` | Nothing to do: the run doesn't need the answer, and downloads nothing |
 
-Nothing else is fetched inside a company: the voice is never run there.
+Nothing else is fetched inside a company: the voice is never run there. Gatling's version check, above, only asks.
 
 ## Container images
 

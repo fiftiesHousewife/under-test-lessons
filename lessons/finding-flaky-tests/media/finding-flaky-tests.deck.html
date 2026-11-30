@@ -226,9 +226,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  58  awaitility = &quot;4.3.0&quot;
    ⋮
- 79  [libraries]
+ 81  [libraries]
    ⋮
-125  awaitility = { module = &quot;org.awaitility:awaitility&quot;, version.ref = &quot;awaitility&quot; }</pre></figure></main><aside class="notes">Step one. Add Awaitility to the version catalogue.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/8fd30c57a54200c4.m4a"></audio></section>
+127  awaitility = { module = &quot;org.awaitility:awaitility&quot;, version.ref = &quot;awaitility&quot; }</pre></figure></main><aside class="notes">Step one. Add Awaitility to the version catalogue.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/8fd30c57a54200c4.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it to the lesson</li><li class="point">Only the tests wait, so it is a test dependency</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
 <mark>  9      testImplementation(libs.awaitility)</mark>
  10  }</pre></figure></main><aside class="notes">Step two. Add it to the lesson. Only the tests need to wait, so it is a test dependency.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/f5c0d20e9d091e4b.m4a"></audio></section>

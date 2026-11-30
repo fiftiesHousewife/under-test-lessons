@@ -226,11 +226,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  12  wiremock = &quot;3.13.2&quot;
    ⋮
- 79  [libraries]
+ 81  [libraries]
    ⋮
- 86  wiremock = { module = &quot;org.wiremock:wiremock&quot;, version.ref = &quot;wiremock&quot; }
+ 88  wiremock = { module = &quot;org.wiremock:wiremock&quot;, version.ref = &quot;wiremock&quot; }
    ⋮
-153  wiremock-standalone = { module = &quot;org.wiremock:wiremock-standalone&quot;, version.ref = &quot;wiremock&quot; }</pre></figure></main><aside class="notes">Step one. Add WireMock to the version catalogue.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/669ecf8cdfb0e504.m4a"></audio></section>
+155  wiremock-standalone = { module = &quot;org.wiremock:wiremock-standalone&quot;, version.ref = &quot;wiremock&quot; }</pre></figure></main><aside class="notes">Step one. Add WireMock to the version catalogue.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/669ecf8cdfb0e504.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency of the lesson</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
   9      testImplementation(libs.awaitility)
  10      implementation(libs.jackson3.databind)

@@ -38,7 +38,6 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Mutation testing](mutation-testing/README.md) | PIT | Java only | built |
 | [Finding flaky tests](finding-flaky-tests/README.md): wait with Awaitility instead of sleeping, and five clean runs as a gate | Awaitility, JUnit 6 | Java only | built |
 | The test mix: why old code starts with mostly broad, slow tests, and how the mix changes as its tests mature (asked for by the toolkit's guide to the target test mix): a slide of [Testing old Java code: a journey](testing-old-java-code/README.md), "The mix for old code starts with large tests" | none | slides only | built, in the overview |
-| Load tests: how an old service behaves under many callers at once | Gatling or JMeter | Java only | later |
 
 ## Pin it down
 
@@ -104,15 +103,16 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 
 ## Change with a safety net
 
-**How do we change it without breaking it?** Compare the old code and its rewrite on thousands of inputs, put new code behind a switch, and try each database change before production. Each difference is caught while it's cheap to fix.
+**How do we change it without breaking it?** Compare the old code and its rewrite on thousands of inputs, put new code behind a switch, try each database change before production, and load-test the service before and after. Each difference is caught while it's cheap to fix.
 
-**Techniques:** differential testing, feature flags, database migration testing. **Tools:** JUnit, OpenFeature, Liquibase, Testcontainers. **References:** McKeeman, *Differential Testing for Software* (1998); Hodgson, [*Feature Toggles*](https://martinfowler.com/articles/feature-toggles.html) (2016); Sadalage and Ambler, *Refactoring Databases* (2006).
+**Techniques:** differential testing, feature flags, database migration testing, load testing. **Tools:** JUnit, OpenFeature, Liquibase, Testcontainers, Gatling. **References:** McKeeman, *Differential Testing for Software* (1998); Hodgson, [*Feature Toggles*](https://martinfowler.com/articles/feature-toggles.html) (2016); Sadalage and Ambler, *Refactoring Databases* (2006); Beyer, Jones, Petoff and Murphy, [*Site Reliability Engineering*](https://sre.google/sre-book/service-level-objectives/) (2016).
 
 | Lesson | Tools | Needs | Status |
 |---|---|---|---|
 | [Differential testing](differential-testing/README.md): the old code and its rewrite, compared on every input | none | Java only | built |
 | [Feature flags](feature-flags/README.md): old and new code behind a flag, tested both ways | OpenFeature | Java only | built |
 | [Database changes with Liquibase](database-changes-with-liquibase/README.md): every change applied to real PostgreSQL in a test, before production | Liquibase 5 (Functional Source License), Testcontainers | Docker | built |
+| [Load tests](load-tests/README.md): an old price service's requests from 30 shoppers at once, before and after a change; ordinary tests pass, and an agreed limit on the 95th percentile of response times fails the build | Gatling | Java only | built |
 
 ## Stop the rot
 
@@ -163,7 +163,7 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 | recorded-http-responses | [Recorded HTTP responses](recorded-http-responses/README.md), [Checking the requests your code sends](checking-outgoing-requests/README.md), [Slow and failing dependencies](slow-and-failing-dependencies/README.md) | built |
 | business-rule-tests | [Behaviour written down as examples](behaviour-as-examples/README.md), [Outside-in HTTP tests](outside-in-http-tests/README.md) | built |
 | fake-behind-an-interface | [Fake behind an interface](fake-behind-an-interface/README.md) | built |
-| differential-testing | [Differential testing](differential-testing/README.md) | built |
+| differential-testing | [Differential testing](differential-testing/README.md), [Load tests](load-tests/README.md) | built |
 | automatic-test-generation | Generated tests: Randoop writes tests that record what the code does | later |
 | feature-flags | [Feature flags](feature-flags/README.md) | built |
 | embedded-jakarta-ee-tests | [Embedded Jakarta EE tests](embedded-jakarta-ee-tests/README.md), [Message consumers](message-consumers/README.md) | built |
@@ -206,6 +206,7 @@ adding its row first.
 | Fuzzing (`fuzzing`) | An old reader of a courier's parcel labels: name, postcode and weight, separated by semicolons; it must read a line or refuse it with an `IllegalArgumentException` | Example tests of a good label and the two mistakes someone thought of pass; a line with an empty postcode crashes the reader with `StringIndexOutOfBoundsException` | Jazzer's `@FuzzTest` states the contract, read or refuse; the fuzz task finds the crashing line in seconds, and the kept input replays as a regression test in every build | `-Pcode=today` |
 | Metamorphic tests (`metamorphic-tests`) | An old pricing of a shop's basket in whole yen: spend ¥10,000 or more and get 20% off, with no record of how the discount should work | Example tests of an empty, an everyday and a big basket, each total worked out by hand, pass; none is near ¥10,000, where today's code gives 20% off every line, so 3 bags of rice plus a green tea cost less than the rice alone | Two metamorphic relations checked on all 3,125 baskets of up to 4 each of 5 products: one more item never costs less (broken 501 times today), and the order of the lines never changes the total; the fix never takes a basket below ¥10,000 | `-Pcode=today` |
 | Concurrency tests (`concurrency-tests`) | An old box office selling the last seats of a show: reserve a seat, cancel one, count the seats left, from many threads at once | Single-threaded tests pass, and so does a test that starts two threads by hand, almost every run; today's code checks for a seat and then takes it in two steps, so two customers can both get the last one | A Lincheck test names the operations; its model checking finds the interleaving in which both customers get the last seat and the seats left fall to minus one, and prints it; the fix takes the seat in one atomic step | `-Pcode=today` |
+| Load tests (`load-tests`) | An old shop's price service, answering each price in Canadian cents on the JDK's web server with 50 worker threads | Ordinary tests of one request at a time pass; today's handler reads the price list again for every request into a shared map, inside a `synchronized` method, so requests take turns, 20 ms each | A Gatling simulation of 30 shoppers at once, ramped over 5 seconds and held for 10, asserts that the 95th percentile is under 200 ms; today's is over 700 ms and the build fails, the fix, which reads the list once, answers in about 1 ms | `-Pcode=today` |
 | Parameterised tests (`parameterised-tests`) | VAT at 20% in pence | Copy-pasted tests on round numbers | A table of cases, each named, finds the rounding bug | `-Pcode=today` |
 | Differential testing (`differential-testing`) | Postage by weight, old and rewritten | The rewrite's own examples | Old against new on every weight finds a mistyped price | `-Pcode=today` |
 | Feature flags (`feature-flags`) | Shipping costs, old and new rules behind a flag | Tests with the flag at its default | The same checks with the flag off and on | `-Pcode=today` |
@@ -238,7 +239,7 @@ adding its row first.
 
 The series is about Java; TypeScript, front-end and browser-only testing are out of its scope. In order:
 
-1. **Load tests,** then a decision on formal verification.
+1. **A decision on formal verification:** still to decide.
 
 ## Plan
 

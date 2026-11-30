@@ -226,9 +226,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  61  openapi-request-validator = &quot;3.0.0&quot;
    ⋮
- 79  [libraries]
+ 81  [libraries]
    ⋮
-128  openapi-request-validator-restassured = { module = &quot;com.atlassian.oai:openapi-request-validator-restassured&quot;, version.ref = &quot;openapi-request-validator&quot; }</pre></figure></main><aside class="notes">Step one. Add Atlassian's OpenAPI request validator to the version catalogue. It used to be called the Swagger request validator.</aside><audio class="voice" preload="none" src="openapi-response-checks.deck-voice/e9b13e6418ef710f.m4a"></audio></section>
+130  openapi-request-validator-restassured = { module = &quot;com.atlassian.oai:openapi-request-validator-restassured&quot;, version.ref = &quot;openapi-request-validator&quot; }</pre></figure></main><aside class="notes">Step one. Add Atlassian's OpenAPI request validator to the version catalogue. It used to be called the Swagger request validator.</aside><audio class="voice" preload="none" src="openapi-response-checks.deck-voice/e9b13e6418ef710f.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency, beside REST Assured</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
   9      implementation(libs.jackson3.databind)
  10      testImplementation(libs.rest.assured)

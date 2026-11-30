@@ -1,0 +1,28 @@
+$ ./gradlew :lessons:load-tests:loadTest -Pcode=answer
+Parsing log file(s)...
+Parsing log file(s) done in 0s.
+Generating reports...
+========================================================================================================================
+---- Global Information -------------------------------------------------------------|---Total---|-----OK----|----KO----
+> request count                                                                      |       642 |       642 |         -
+> min response time (ms)                                                             |        24 |        24 |         -
+> max response time (ms)                                                             |       629 |       629 |         -
+> mean response time (ms)                                                            |       503 |       503 |         -
+> response time std deviation (ms)                                                   |       185 |       185 |         -
+> response time 50th percentile (ms)                                                 |       605 |       605 |         -
+> response time 75th percentile (ms)                                                 |       614 |       614 |         -
+> response time 95th percentile (ms)                                                 |       622 |       622 |         -
+> response time 99th percentile (ms)                                                 |       625 |       625 |         -
+> mean throughput (rps)                                                              |     40.12 |     40.12 |         -
+---- Response Time Distribution ----------------------------------------------------------------------------------------
+> OK: t < 800 ms                                                                                            642   (100%)
+> OK: 800 ms <= t < 1200 ms                                                                                   0     (0%)
+> OK: t >= 1200 ms                                                                                            0     (0%)
+> KO                                                                                                          0     (0%)
+========================================================================================================================
+Reports generated, please open the following file: file://lessons/load-tests/example/build/reports/gatling/priceanswersimulation-20261130132815984/index.html
+Global: 95th percentile of response time is less than 200.0 : false (actual : 622.0)
+Global: mean requests per second is greater than or equal to 150.0 : false (actual : 40.125)
+* What went wrong:
+Execution failed for task ':lessons:load-tests:loadTest' (registered in build file 'lessons/load-tests/example/build.gradle.kts').
+> The load test broke an agreed limit.

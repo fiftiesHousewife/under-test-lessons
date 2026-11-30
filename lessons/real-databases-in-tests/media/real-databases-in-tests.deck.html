@@ -228,13 +228,13 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  20  postgresql = &quot;42.7.14&quot;
  21  h2 = &quot;2.5.252&quot;
    ⋮
- 79  [libraries]
+ 81  [libraries]
    ⋮
- 90  testcontainers-postgresql = { module = &quot;org.testcontainers:testcontainers-postgresql&quot;, version.ref = &quot;testcontainers&quot; }
- 91  testcontainers-junit-jupiter = { module = &quot;org.testcontainers:testcontainers-junit-jupiter&quot;, version.ref = &quot;testcontainers&quot; }
- 92  postgresql = { module = &quot;org.postgresql:postgresql&quot;, version.ref = &quot;postgresql&quot; }
+ 92  testcontainers-postgresql = { module = &quot;org.testcontainers:testcontainers-postgresql&quot;, version.ref = &quot;testcontainers&quot; }
+ 93  testcontainers-junit-jupiter = { module = &quot;org.testcontainers:testcontainers-junit-jupiter&quot;, version.ref = &quot;testcontainers&quot; }
+ 94  postgresql = { module = &quot;org.postgresql:postgresql&quot;, version.ref = &quot;postgresql&quot; }
    ⋮
- 94  h2 = { module = &quot;com.h2database:h2&quot;, version.ref = &quot;h2&quot; }</pre></figure></main><aside class="notes">Step one. Add Testcontainers, the PostgreSQL driver, and the H2 database, to the version catalogue.</aside><audio class="voice" preload="none" src="real-databases-in-tests.deck-voice/741076efa099452c.m4a"></audio></section>
+ 96  h2 = { module = &quot;com.h2database:h2&quot;, version.ref = &quot;h2&quot; }</pre></figure></main><aside class="notes">Step one. Add Testcontainers, the PostgreSQL driver, and the H2 database, to the version catalogue.</aside><audio class="voice" preload="none" src="real-databases-in-tests.deck-voice/741076efa099452c.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, a suite for container tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Container tests get their own suite, so tests that need no containers stay quick</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>lesson build file</figcaption><pre>  9  testing {
  10      suites {
  11          named&lt;JvmTestSuite&gt;(&quot;test&quot;) {

@@ -230,16 +230,16 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  65  jetty = &quot;12.1.15&quot;
  66  httpclient5 = &quot;5.6.5&quot;
    ⋮
- 79  [libraries]
+ 81  [libraries]
    ⋮
- 82  approvaltests = { module = &quot;com.approvaltests:approvaltests&quot;, version.ref = &quot;approvaltests&quot; }
+ 84  approvaltests = { module = &quot;com.approvaltests:approvaltests&quot;, version.ref = &quot;approvaltests&quot; }
    ⋮
-131  logbook-core = { module = &quot;org.zalando:logbook-core&quot;, version.ref = &quot;logbook&quot; }
-132  logbook-json = { module = &quot;org.zalando:logbook-json&quot;, version.ref = &quot;logbook&quot; }
-133  logbook-servlet = { module = &quot;org.zalando:logbook-servlet&quot;, version.ref = &quot;logbook&quot; }
-134  logbook-httpclient5 = { module = &quot;org.zalando:logbook-httpclient5&quot;, version.ref = &quot;logbook&quot; }
-135  jetty-ee11-servlet = { module = &quot;org.eclipse.jetty.ee11:jetty-ee11-servlet&quot;, version.ref = &quot;jetty&quot; }
-136  httpclient5 = { module = &quot;org.apache.httpcomponents.client5:httpclient5&quot;, version.ref = &quot;httpclient5&quot; }</pre></figure></main><aside class="notes">Step one. Add Logbook to the version catalogue, with one version for its 4 modules. The old service runs on Jetty 12, and calls the loyalty provider with Apache's HTTP client, so we add those too. ApprovalTests, which keeps the approved file, is already there.</aside><audio class="voice" preload="none" src="capturing-with-logbook.deck-voice/1fe8918f719c1cff.m4a"></audio></section>
+133  logbook-core = { module = &quot;org.zalando:logbook-core&quot;, version.ref = &quot;logbook&quot; }
+134  logbook-json = { module = &quot;org.zalando:logbook-json&quot;, version.ref = &quot;logbook&quot; }
+135  logbook-servlet = { module = &quot;org.zalando:logbook-servlet&quot;, version.ref = &quot;logbook&quot; }
+136  logbook-httpclient5 = { module = &quot;org.zalando:logbook-httpclient5&quot;, version.ref = &quot;logbook&quot; }
+137  jetty-ee11-servlet = { module = &quot;org.eclipse.jetty.ee11:jetty-ee11-servlet&quot;, version.ref = &quot;jetty&quot; }
+138  httpclient5 = { module = &quot;org.apache.httpcomponents.client5:httpclient5&quot;, version.ref = &quot;httpclient5&quot; }</pre></figure></main><aside class="notes">Step one. Add Logbook to the version catalogue, with one version for its 4 modules. The old service runs on Jetty 12, and calls the loyalty provider with Apache's HTTP client, so we add those too. ApprovalTests, which keeps the approved file, is already there.</aside><audio class="voice" preload="none" src="capturing-with-logbook.deck-voice/1fe8918f719c1cff.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add Logbook's core, its JSON filters, its servlet filter and its HTTP client hook</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  9  dependencies {
 <mark> 10      implementation(libs.logbook.core)</mark>
 <mark> 11      implementation(libs.logbook.json)</mark>

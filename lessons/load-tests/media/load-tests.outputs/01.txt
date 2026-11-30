@@ -1,0 +1,5 @@
+$ ./gradlew :lessons:load-tests:test -Pcode=today
+PriceServiceTest > fivePricesInARowComeBackWithinOneSecond() PASSED
+PriceServiceTest > anUnknownProductIsNotFound() PASSED
+PriceServiceTest > aTentCosts249DollarsAnd99Cents() PASSED
+All 3 tests passed.

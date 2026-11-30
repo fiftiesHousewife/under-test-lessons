@@ -1,0 +1,47 @@
+# The scenes of the load tests deck, in order. Each "## Scene N: title" is one slide, spoken with item N of
+# load-tests.narration.md. Each line under a heading puts one thing on the slide:
+#   note "<text>"         a line of text
+#   show <file> ...       a code panel: <from> <to> or /pattern/, then a label; --mark and --zoom mark lines
+#   run_live "<command>"  a live run, played from its cast in load-tests.outputs/
+#   callout "<text>"      a boxed sentence saying what a result means
+
+## Scene 1: step 1, the version catalogue
+note "Step 1: add *Gatling's* Gradle plugin to the version catalogue."
+show libs.versions.toml "/gatling/" gradle/libs.versions.toml
+
+## Scene 2: step 2, the plugin
+note "Step 2: apply the plugin. Simulations go in its own folder, src/gatling/java."
+show lessons/load-tests/example/build.gradle.kts "/^plugins/" "lesson build file" --zoom 3
+
+## Scene 3: step 3, a task that runs it
+note "Step 3: a task that runs a simulation on the lesson's own Java, with the switch."
+show lessons/load-tests/example/build.gradle.kts 24 37 "lesson build file" --mark 26-28,32,36
+
+## Scene 4: step 4, Gatling's settings
+note "Step 4: no request to the internet, and only the summary on screen."
+show gatling.conf 1 13 "Gatling's settings" --mark 6,11
+
+## Scene 5: the code under test
+note "The code under test: *today's* price service."
+show TodaysPriceHandler 11 37 "today's price service" --mark 19,22-24,32
+
+## Scene 6: the ordinary tests
+note "The *ordinary* tests: one request at a time."
+show PriceServiceTest 26 48 "the ordinary tests" --mark 28,37,41-47
+run_live "./gradlew :lessons:load-tests:test -Pcode=today"
+callout "Every ordinary test passes: no request ever waits for another."
+
+## Scene 7: the simulation
+note "The *simulation*: 30 shoppers at once, and the agreed limit."
+show PriceSimulation 15 39 "the Gatling simulation" --mark 18,24,32-38
+
+## Scene 8: today's price service under load
+note "Run the simulation on today's price service:"
+run_live "./gradlew :lessons:load-tests:loadTest -Pcode=today"
+callout "95 of every 100 prices should take 200 ms or less. Today, they take over three times as long, and the build stops."
+
+## Scene 9: the fixed price service
+note "The *fixed* price service: read the price list once, and share nothing that changes."
+show PriceHandler 10 21 "the fixed price service" --zoom 16
+run_live "./gradlew :lessons:load-tests:loadTest"
+callout "The same 30 shoppers, and 95 of every 100 prices come back within a few milliseconds."
