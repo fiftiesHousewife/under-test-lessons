@@ -28,7 +28,7 @@ kind of slide needs a picture, in every lesson, in one style.
 ## Decision Outcome
 
 Chosen: Open Peeps, because the figures look hand-drawn and consistent, and are public domain.
-[tools/compose-pictures.py](../../tools/compose-pictures.py) makes the ink picture set from the figures in
+The video tools' `composePictures` task makes the ink picture set from the figures in
 `lessons/_shared/slides/figures/`, one for each kind of slide (explaining, an example, comparing, why, how, an idea, how
 we build, when, history, find out more), each with a speech bubble of a few words. `lessonPictureFrame` frames them:
 soft (the default), none, or circle. [NOTICE](../../NOTICE) credits them. The colour set stays, for the colour look.

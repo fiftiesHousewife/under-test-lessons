@@ -109,8 +109,8 @@ the closing slides after them.
   `-PlessonSlideCss`.
 - **Picture sets:** `-PlessonPictures=<folder>` uses pictures from that folder by name before the shared ones.
   `pictures/ink/`, the default, is generated: each picture is a hand-drawn figure from `slides/figures/` (Open Peeps,
-  public domain) chosen by the kind of slide. Adding a picture name to the colour set? Map it to a figure in
-  `tools/compose-pictures.py` and rerun the script.
+  public domain) chosen by the kind of slide. Adding a picture name to the colour set? Map it to a figure and its words
+  in the video tools' `Roles` (package `pictures`) and rerun `./gradlew :lessons:video-tools:composePictures`.
 
 What goes on the slides is in [write-lesson-slides-and-narration](../write-lesson-slides-and-narration/SKILL.md).
 

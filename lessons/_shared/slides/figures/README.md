@@ -19,5 +19,6 @@ They are made from [Open Peeps](https://www.openpeeps.com/) by Pablo Stanley, a 
 released into the public domain (CC0), using the parts in the npm package `@opeepsfun/open-peeps` (MIT licence),
 rendered once to plain SVG in black ink on white. Nothing here downloads at run time.
 
-`tools/compose-pictures.py` writes the ink picture set, `pictures/ink/`: for every picture name a slide can use, the
-figure for that kind of slide. Rerun it after changing a figure, or after adding a picture name to the colour set.
+`./gradlew :lessons:video-tools:composePictures` writes the ink picture set, `pictures/ink/`: for every picture name a
+slide can use, the figure for that kind of slide. Rerun it after changing a figure, or after adding a picture name to
+the colour set.

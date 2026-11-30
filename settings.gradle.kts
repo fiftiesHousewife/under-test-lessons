@@ -38,3 +38,5 @@ if (rootDir.resolve("production/deck-voice").isDirectory) {
 }
 // Checks that lesson.yaml files, the catalogue, the lessons index and the toolkit's techniques agree.
 include(":tools:lesson-checks")
+// Says why a failed build failed, as GitHub annotations; CI runs it after a failed check.
+include(":tools:build-annotations")

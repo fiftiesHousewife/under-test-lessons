@@ -38,11 +38,13 @@ jobs:
       - name: Run all checks
         shell: bash
         run: ./gradlew check --continue -PtoolkitDir=.toolkit 2>&1 | tee check.log; exit "${PIPESTATUS[0]}"
-      # Gradle's "What went wrong" sections as annotations, readable on the run's page and through the API without
-      # downloading the log.
+      # Gradle's "What went wrong" sections, the lesson checks' problems and the failed tests as annotations, readable
+      # on the run's page and through the API without downloading the log. Its own small project
+      # (tools/build-annotations), needing only the JDK and built by the check above, so a broken lesson or deck tool
+      # can't stop it.
       - name: Say why the checks failed
         if: failure()
-        run: python3 tools/build-failure-annotations.py check.log lessons
+        run: ./gradlew :tools:build-annotations:annotateFailedBuild -Plog=check.log -Ptests=lessons --quiet
 
   # The lessons on Windows, run the way a person there runs them: gradlew.bat, with Windows' own line endings in
   # play. Container tests skip themselves (the runner's Docker runs only Windows containers). The deck tools' tests,
@@ -66,4 +68,5 @@ jobs:
         run: .\gradlew.bat check --continue "-PtoolkitDir=.toolkit" "-PunderTest.integrationTestsMaySkip=true" -x :lessons:video-tools:test -x :lessons:video-tools:requireTests -x :lessons:video-tools:jacocoTestCoverageVerification -x :production:deck-voice:check 2>&1 | Tee-Object -FilePath check.log
       - name: Say why the checks failed
         if: failure()
-        run: python tools/build-failure-annotations.py check.log lessons
+        shell: pwsh
+        run: .\gradlew.bat :tools:build-annotations:annotateFailedBuild "-Plog=check.log" "-Ptests=lessons" --quiet

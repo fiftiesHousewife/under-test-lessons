@@ -37,7 +37,7 @@ question keep words only.
   bowing 2, with a fixed seed so rebuilds give identical files. Each SVG names its source and licence in a comment.
 * `tools/roughen-icons.mjs` makes them, with a pinned `@tabler/icons`, on the production side only. The SVGs are
   committed under `lessons/_shared/slides/pictures/objects/`, so nothing inside a company needs Node.
-* `tools/compose-pictures.py` maps picture names to objects, and the bubble grows a little to hold one.
+* The video tools' `composePictures` task maps picture names to objects, and the bubble grows a little to hold one.
 * More people come from Open Doodles (CC0, by the same artist in the same style).
 
 ### Consequences

@@ -123,6 +123,17 @@ tasks.register<JavaExec>("publishDecks") {
     argumentProviders.add(CommandLineArgumentProvider { listOf(root, File(root).resolve(out.get()).absolutePath) })
 }
 
+// The black-and-white picture set the ink look uses (docs/decisions/0015): for every picture name in
+// lessons/_shared/slides/pictures/, a hand-drawn figure from figures/, chosen by the kind of slide, with a speech
+// bubble of a few words, written to pictures/ink/. Rerun after adding a picture or changing a figure or a bubble's words.
+tasks.register<JavaExec>("composePictures") {
+    group = "documentation"
+    description = "Writes the black-and-white picture set, pictures/ink/, from the figures and the colour set's names."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "io.github.fiftieshousewife.undertest.lessons.video.pictures.ComposePictures"
+    args(repoRoot)
+}
+
 // One command to pick up revised stylesheets and pictures: rebuilds every lesson's deck and slide images (or one
 // lesson's, with -Plesson=<id>). It always reruns, so edits are never missed.
 // The decks need no slide images, so rebuilding them starts no browser; drawLessonSlides draws the images, one Chrome
