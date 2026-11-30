@@ -17,7 +17,7 @@ Release It! by Michael Nygard (second edition 2018; its stability patterns inclu
 - The fix: make the supplier fail, on purpose
 - The tool: WireMock
 Picture: road
-Say: Our subject this time is testing against slow and failing dependencies. WireMock is a library that stands in for
+Say: Old code often calls other web services, and they can be slow, or fail. WireMock is a library that stands in for
   another web service. We'll see a slow supplier hold up the whole shop. Then WireMock makes the supplier slow or broken
   on purpose, so the test can check what the shop does.
 

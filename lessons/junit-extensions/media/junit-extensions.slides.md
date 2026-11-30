@@ -9,8 +9,8 @@ release notes for version 4.7 (rules, such as TemporaryFolder and ExternalResour
 - The fix: guard settings around each test
 - The tool: JUnit
 Picture: road
-Say: Our subject this time is JUnit extensions: code that runs around every test, here to put shared settings back
-  afterwards. We'll see one test break another by leaving a setting changed, and an extension that guards the settings.
+Say: A JUnit extension is code that runs around every test, and here it puts shared settings back afterwards. We'll see
+  one test break another by leaving a setting changed, and an extension that guards the settings.
 
 ## intro: Our example: a shop's settings
 - Old systems often keep settings shared by the whole program

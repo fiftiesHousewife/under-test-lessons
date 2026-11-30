@@ -15,8 +15,8 @@ Linux Foundation); docs.pact.io (Pact needs the provider team to verify, and doe
 - The fix: check answers against the schema
 - The tool: Atlassian's OpenAPI validator
 Picture: road
-Say: Our subject this time is checking a service's answers against its published OpenAPI schema. We'll see an answer
-  that changed while every test passed, and how a validator checks each answer against the schema.
+Say: A service's published OpenAPI schema says what its answers look like, and here we check every answer against it.
+  We'll see an answer that changed while every test passed, and how a validator checks each answer against the schema.
 
 ## intro: Our example: a parcel tracking service
 - Callers ask where a parcel is, by its id

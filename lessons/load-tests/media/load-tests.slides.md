@@ -23,10 +23,11 @@ latencies; a high percentile such as the 99th shows a plausible worst case).
 - A load test sends many at once, and measures every answer
 - The tool: Gatling, run from the build
 Picture: queue
-Say: This time, the topic is load tests, with Gatling. [pause 600ms] A service that answers one caller quickly can
-  slow down badly when many call it at once. Requests queue for something they share, and each waits for all those
-  before it. Ordinary tests send one request at a time, so no queue ever forms. [pause 600ms] Gatling is an open-source
-  tool that sends a service the requests of many users at once, and measures every answer.
+Say: Load tests show how a service behaves when many people call it at once, and here the tool is Gatling. [pause 600ms]
+  A service that answers one caller quickly can slow down badly when many call it at once. Requests queue for something
+  they share, and each waits for all those before it. Ordinary tests send one request at a time, so no queue ever forms.
+  [pause 600ms] Gatling is an open-source tool that sends a service the requests of many users at once, and measures
+  every answer.
 
 ## intro: Our example: a shop's price service
 - An old service that tells the shop's pages each price

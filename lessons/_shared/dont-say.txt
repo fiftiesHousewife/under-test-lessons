@@ -19,3 +19,5 @@ it may not be\. = say what may not have happened: "may not have finished yet"
 \bcustomers know\b = say what the business means: "the prices the business means to charge"
 never (reads |checks )?what was written = say what the test ignores: "it never checks what those entries say"
 ([£€$¥₹]|CHF ?)\d = the voice reads "£3.99" as "pound three point nine nine": write the amount as words, "3 pounds 99" or "50 euros"
+\bthe topic is\b = stilted: say what the lesson is about directly ("Flaky tests pass on one run and fail on the next")
+\bOur subject this time\b = stilted: open with the idea itself, in plain words

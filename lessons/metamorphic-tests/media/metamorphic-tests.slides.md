@@ -15,11 +15,10 @@ oracle exists, the oracle problem); the JUnit User Guide (parameterised and plai
 - So example tests check only the few answers worked out by hand
 - The fix: check how the answers relate to each other, with JUnit
 Picture: road
-Say: Our subject this time is metamorphic tests, with plain JUnit. [pause 600ms] They answer a hard question: how do
-  you test old code when you can't say what the right answer is? Old code often has no specification. Its rules
-  live only in the code, and the people who wrote them have moved on. So a test can check only the few answers a
-  developer worked out by hand. [pause 600ms] A metamorphic test checks something else: how the answers relate to
-  each other.
+Say: How do you test old code when you can't say what the right answer is? [pause 600ms] Metamorphic tests, written in
+  plain JUnit, are one answer. Old code often has no specification. Its rules live only in the code, and the people who
+  wrote them have moved on. So a test can check only the few answers a developer worked out by hand. [pause 600ms] A
+  metamorphic test checks something else: how the answers relate to each other.
 
 ## intro: Our example: a shop's basket
 - Old code that prices a shop's basket, in whole yen

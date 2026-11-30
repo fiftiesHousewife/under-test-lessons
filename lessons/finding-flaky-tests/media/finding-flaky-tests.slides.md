@@ -11,9 +11,9 @@ Mitigate Them", Google Testing Blog, May 2016.
 - The fix: wait for the email
 - The tool: Awaitility
 Picture: road
-Say: This time, [pause 400ms] the topic is flaky tests: [pause 400ms] tests that pass on one run [pause 400ms] and fail
-  on the next. Awaitility is a small test library that waits for something to happen. We'll find a flaky test by running
-  it many times. Then Awaitility waits for the slow work, [pause 400ms] instead of sleeping for a fixed time.
+Say: Flaky tests pass on one run and fail on the next. Awaitility is a small test library that waits for something to
+  happen. We'll find a flaky test by running it many times. Then Awaitility waits for the slow work, instead of sleeping
+  for a fixed time.
 
 ## intro: Our example: order confirmations
 - A shop's order desk takes an order and returns at once
