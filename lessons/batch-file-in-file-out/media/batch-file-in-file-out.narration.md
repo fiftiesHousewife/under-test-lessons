@@ -3,31 +3,55 @@
 One item per scene of [batch-file-in-file-out.scenes](batch-file-in-file-out.scenes). The intro and closing slides have
 their own narration, in [batch-file-in-file-out.slides.md](batch-file-in-file-out.slides.md). Written to be spoken.
 
-1. Step one. We add two libraries to the version catalogue: Spring Batch, with its test library, and Datafaker, which
-   makes up realistic test data.
-2. Step two. The job itself uses Spring Batch. The tests use its test library, and Datafaker.
-3. Here is the code under test: the nightly job, written with Spring Batch. Its one step reads each payment, processes
-   it into a settlement line in pounds, and writes the line to the settlement file.
-4. And here is today's writer. It writes a header, then one line for each payment, and nothing after them. It also
-   starts the file over for every chunk, the batch of payments the job writes at once, which the tests here never check.
-5. These are tests of the pieces. They read one line, process it, and check the line it becomes. None of them looks
-   at the whole file.
-6. Next, the input for a test of the whole job. Datafaker makes up a day's payments: realistic account numbers and
-   amounts, never real ones. It starts from a fixed seed, a starting number for its random choices, so it makes the
-   same payments on every run.
-7. Now, a test of the whole job, called a file-in, file-out test. At the top, Spring Batch's test annotation hands
-   the test a helper that starts the real job. JUnit's temporary folder annotation gives each test a fresh folder, and
-   deletes it afterwards, so one run never interferes with the next. The test writes the made-up payments there, and
-   runs the job. Below, the job's settings name the input and output files, and the job must complete. Then the test
-   reads the settlement file back as records, and compares the header, each payment, and the closing line, field by
-   field.
-8. The second test uses a day of real files, masked before we kept them. First the payments, then the settlement file
-   the bank accepted. Below them, the masking code sets up a keyed hash that comes with Java, with a fixed test key.
-   Each account number becomes a keyed substitute, made from the number and the key. The same number always gets the
-   same substitute, so each payment still matches its line in the settlement file.
-9. We run the tests against today's job. The tests of the pieces pass. The whole-job tests fail, and each names the
-   record that is wrong, with both values. For the masked day, the closing line should give 6 payments, and 427 pounds
-   14. Today there is no closing line at all. The bank would reject the file.
-10. The fixed writer joins the file writer with a second writer, which keeps the totals. For each line, the second
-    writer adds 1 to the count, and the amount to the total. At the end of the file, it writes the closing
-    line the bank checks. We run the same tests. [pause 1s] Every record matches.
+1. Step one, the version catalogue. Spring Batch has one version, shared by two libraries: the framework itself, and
+   its test library. Datafaker has a version and an entry of its own.
+2. Step two, the lesson's build file. The job itself needs only Spring Batch. Spring Batch's test library and
+   Datafaker are test dependencies, so they never ship with the job.
+3. Let's start with the job, and its one step, to see the three parts the tests treat so differently. The step works
+   through the payments in chunks of 100. [pause 600ms] Each payment goes through the reader, then the processor, then
+   the writer. The processor is a single method, which turns a payment into its settlement line. The writer comes from
+   each version of the job: today's, or the fix.
+4. Next, the reader and the processor. The reader opens the payments file named when the job starts, and reads it one
+   line at a time. [pause 600ms] Each line becomes a payment: an account number, and an amount in pence.
+   [pause 600ms] Below, the processor turns the pence into pounds, with two decimal places. And each settlement line
+   knows its own text: PAY, the account, and the amount.
+5. Here is today's writer, where the bug is. It writes the header, then the text of each settlement line, one to a
+   line. [pause 600ms] And that's all. Nothing comes after the payment lines, so the bank has no closing line to
+   check.
+6. These are the tests of the pieces, the ones the job has today. The test reads one line, written in the test, into a
+   payment. [pause 600ms] Then it checks the settlement line the payment becomes, as text. A second payment checks the
+   pounds again. [pause 600ms] They pass, because each piece is right. None of them runs the writer, or looks at a
+   whole file.
+7. A test of the whole job needs a whole input file, and Datafaker makes one up. [pause 600ms] It starts from a fixed
+   seed, 42, so it makes the same payments on every run. [pause 600ms] Each payment gets an 8-digit account number,
+   and an amount of up to 2500 pounds. [pause 600ms] Then the payments go into the job's input file, one line each.
+8. Now the whole-job test, starting with its set-up. Spring Batch's test annotation gives the test a helper that
+   starts the real job. The Spring configuration picks which job: today's, or the fix. [pause 600ms] The helper
+   arrives in the field below. [pause 600ms] Then JUnit's temporary folder annotation gives each test a fresh folder,
+   and deletes it afterwards. So one run never leaves files behind for the next.
+9. With the set-up in place, the first test asks Datafaker for 12 payments, and writes them into the test's folder.
+   [pause 600ms] Then it runs the job on that file. Below, the job's parameters, the settings a job starts with, name
+   the payments file and the settlement file, both in the folder. The helper starts the job, and the job must
+   complete.
+10. After the run, the test reads the settlement file back as records. It splits each line at its commas.
+    [pause 600ms] The first line must be the header. Every line that starts with PAY becomes a payment record, with its
+    account and amount. [pause 600ms] And the last line must be the closing line, with its count and total. A header
+    or closing line that's missing, or out of place, reads as empty, so the check names it.
+11. Then the checks. What the bank expects comes from the same payments: each one in pounds, in order, then their
+    count and their total. [pause 600ms] The test compares three things, field by field: the header, the payment
+    records in order, and the closing line. Each check has a name, so a failure says which one is wrong.
+12. Our second test uses a day of real data, masked before we kept it. This is the code that masked it. It sets up
+    HMAC, the keyed hash that comes with Java, with a fixed test key. [pause 600ms] Each account number becomes a
+    keyed substitute: TEST, then twelve characters from the hash of the number and the key. [pause 600ms] Below, the
+    masked payments. The first and third share a substitute, because they came from the same real account. In real
+    use, keep the key apart from the tests.
+13. This test runs the job on the masked payments. It compares the result with the settlement file the bank
+    accepted that day, masked the same way. [pause 600ms] Each number has one substitute, so every payment still
+    matches its line. And the closing line holds the bank's count and total: 6 payments, and 427 pounds 14.
+14. We run the tests against today's job. The tests of the pieces pass. Both whole-job tests fail, on the same check.
+    For the masked day, the closing line should give 6 payments, and 427 pounds 14. Today there is no closing line at
+    all. The bank would reject the file.
+15. The fixed writer joins two writers. The first writes the same file, with a closing line at the end. The second
+    keeps the totals. [pause 600ms] For each line, it adds 1 to the count, and the amount to the total. At the end of
+    the file, it writes the closing line from them. We run the same tests. [pause 1s] Every record matches: the
+    header, each payment, and the closing line.
