@@ -226,9 +226,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  55  system-stubs = &quot;2.1.8&quot;
    ⋮
- 88  [libraries]
+ 90  [libraries]
    ⋮
-131  system-stubs-jupiter = { module = &quot;uk.org.webcompere:system-stubs-jupiter&quot;, version.ref = &quot;system-stubs&quot; }</pre></figure></main><aside class="notes">Step one. Add System Stubs to the version catalogue.</aside><audio class="voice" preload="none" src="old-command-line-programs.deck-voice/a745acc30875574c.m4a"></audio></section>
+133  system-stubs-jupiter = { module = &quot;uk.org.webcompere:system-stubs-jupiter&quot;, version.ref = &quot;system-stubs&quot; }</pre></figure></main><aside class="notes">Step one. Add System Stubs to the version catalogue.</aside><audio class="voice" preload="none" src="old-command-line-programs.deck-voice/a745acc30875574c.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency of the lesson</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
 <mark>  9      testImplementation(libs.system.stubs.jupiter)</mark>
  10      testCompileOnly(libs.spotbugs.annotations) // System Stubs' classes carry SpotBugs annotations

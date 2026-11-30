@@ -1,0 +1,10 @@
+$ ./gradlew :lessons:generated-test-data:test
+GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() PASSED
+GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() PASSED
+GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() PASSED
+HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() PASSED
+HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() PASSED
+HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() PASSED
+HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() PASSED
+LabelAnswerTest > theLabelShowsEveryLineOfTheDeliveryAddress() PASSED
+All 8 tests passed.

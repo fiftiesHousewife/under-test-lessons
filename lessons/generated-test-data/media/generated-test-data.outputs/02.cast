@@ -1,0 +1,11 @@
+{"version": 2, "width": 80, "height": 12, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:generated-test-data:test"}
+[0.0, "o", "$ ./gradlew :lessons:generated-test-data:test\r\n"]
+[9.729, "o", "GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.739, "o", "GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.749, "o", "GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.759, "o", "HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.769, "o", "HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.881, "o", "HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.891, "o", "HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
+[9.901, "o", "LabelAnswerTest > theLabelShowsEveryLineOfTheDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
+[10.012, "o", "\u001b[1mAll 8 tests passed.\u001b[0m\r\n"]

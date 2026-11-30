@@ -226,10 +226,10 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  73  pact-jvm = &quot;4.7.7&quot;
    ⋮
- 88  [libraries]
+ 90  [libraries]
    ⋮
-151  pact-consumer-junit5 = { module = &quot;au.com.dius.pact.consumer:junit5&quot;, version.ref = &quot;pact-jvm&quot; }
-152  pact-provider-junit5 = { module = &quot;au.com.dius.pact.provider:junit5&quot;, version.ref = &quot;pact-jvm&quot; }</pre></figure></main><aside class="notes">Step one. Add Pact JVM to the version catalogue. Version 4.7 runs on Java 17 or later, so it suits the lesson's Java 25 code. Code bases still on Java 8 need the older 4.1 line.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/2d1490e52f92edb7.m4a"></audio></section>
+153  pact-consumer-junit5 = { module = &quot;au.com.dius.pact.consumer:junit5&quot;, version.ref = &quot;pact-jvm&quot; }
+154  pact-provider-junit5 = { module = &quot;au.com.dius.pact.provider:junit5&quot;, version.ref = &quot;pact-jvm&quot; }</pre></figure></main><aside class="notes">Step one. Add Pact JVM to the version catalogue. Version 4.7 runs on Java 17 or later, so it suits the lesson's Java 25 code. Code bases still on Java 8 need the older 4.1 line.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/2d1490e52f92edb7.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependencies</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Pact's JUnit libraries, one for the consumer, one for the provider</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
   9      implementation(libs.jackson3.databind)
 <mark> 10      testImplementation(libs.pact.consumer.junit5)</mark>

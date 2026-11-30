@@ -226,9 +226,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  11  json-unit = &quot;6.4.1&quot;
    ⋮
- 88  [libraries]
+ 90  [libraries]
    ⋮
- 94  json-unit-assertj = { module = &quot;net.javacrumbs.json-unit:json-unit-assertj&quot;, version.ref = &quot;json-unit&quot; }</pre></figure></main><aside class="notes">Step one. Add JSONUnit to the version catalogue.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/95507898c779eabc.m4a"></audio></section>
+ 96  json-unit-assertj = { module = &quot;net.javacrumbs.json-unit:json-unit-assertj&quot;, version.ref = &quot;json-unit&quot; }</pre></figure></main><aside class="notes">Step one. Add JSONUnit to the version catalogue.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/95507898c779eabc.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency</li><li class="point">It reads JSON with Jackson, which the code already uses</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
   9      implementation(libs.jackson3.databind)
 <mark> 10      testImplementation(libs.json.unit.assertj)</mark>

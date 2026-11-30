@@ -272,9 +272,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
    ⋮
  81  key = &quot;3.0.0&quot;
    ⋮
- 88  [libraries]
+ 90  [libraries]
    ⋮
-166  key-core = { module = &quot;org.key-project:key.core&quot;, version.ref = &quot;key&quot; }</pre></figure></main><aside class="notes">Step one. Add KeY to the version catalogue. Version 3.0 is the first on Maven Central, so it comes through a company's repository manager like any other library. It's under the GPL licence, which is why we keep it to the tests.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/72621398b035635d.m4a"></audio></section>
+168  key-core = { module = &quot;org.key-project:key.core&quot;, version.ref = &quot;key&quot; }</pre></figure></main><aside class="notes">Step one. Add KeY to the version catalogue. Version 3.0 is the first on Maven Central, so it comes through a company's repository manager like any other library. It's under the GPL licence, which is why we keep it to the tests.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/72621398b035635d.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, KeY as a test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">KeY goes in as a test dependency only, so it's never shipped</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>lesson build file</figcaption><pre> 13  dependencies {
  14      // KeY is under GPL-2.0, so it stays a test dependency and is never shipped. Gradle reads KeY's module metadata,
  15      // where JUnit, AssertJ, Logback and Jackson belong only to its test fixtures, so nothing needs excluding here. Its

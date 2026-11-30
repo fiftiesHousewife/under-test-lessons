@@ -1,0 +1,8 @@
+# yaml-language-server: $schema=../../schema/lesson.schema.json
+id: generated-test-data
+title: Generated test data
+# The toolkit has no technique for test data; property-based testing is the nearest: generated inputs, repeatable from
+# a seed. Beginner: one idea, used the same day, inside one test.
+techniques: [property-based-testing]
+level: beginner
+buildsOn: [junit-extensions]

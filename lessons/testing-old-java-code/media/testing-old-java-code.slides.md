@@ -164,6 +164,7 @@ Say: Next up, characterisation tests. [pause 600ms] A characterisation test reco
 - lesson: Behaviour written down as examples (behaviour-as-examples)
 - lesson: Responses checked against the OpenAPI schema (openapi-response-checks)
 - lesson: Contract tests between teams (contract-tests-between-teams)
+- lesson: Metamorphic tests (metamorphic-tests)
 Picture: book
 Say: So far, the tests record what the code does. Now we dig deeper: what is it really for? [pause 600ms] The people who
   know the rules write them down as examples, and each example runs as a test. Where the code and an example disagree,
@@ -208,6 +209,7 @@ Say: Stand-ins only help if the code lets you pass them in. That's where opening
 - Run the old code and the new on the same inputs
 - Every difference is either a bug or a decision
 - lesson: Differential testing (differential-testing)
+- lesson: Load tests (load-tests)
 Picture: twins
 Say: With the code open, it can change, with a safety net. [pause 600ms] Differential testing runs the old code and its
   rewrite on the same inputs, thousands of them, and compares the answers. [pause 600ms] Every difference is either a
@@ -247,6 +249,8 @@ Say: Changing the code is half the job. Keeping it from getting worse is the oth
 - lesson: Property-based testing (property-based-testing)
 - lesson: Nested tests (nested-tests)
 - lesson: Dynamic tests (dynamic-tests)
+- lesson: Fuzzing (fuzzing)
+- lesson: Concurrency tests (concurrency-tests)
 Picture: table
 Say: Finally, honing the tests. [pause 600ms] Parameterised tests run one test over a table of test cases.
   Property-based tests make up hundreds of inputs, and check a rule against each. Nested tests group tests by situation.
@@ -259,6 +263,7 @@ Say: Finally, honing the tests. [pause 600ms] Parameterised tests run one test o
 - lesson: JUnit extensions (junit-extensions)
 - lesson: Temporary folders (junit-temporary-folders)
 - lesson: Tags: fast tests first, slow tests apart (junit-tags)
+- lesson: Generated test data (generated-test-data)
 Picture: checklist
 Say: Three more lessons stop tests tripping over each other. [pause 600ms] JUnit extensions put shared settings back
   after every test, so one test can't break another. Temporary folders give each test its own empty folder. And tags

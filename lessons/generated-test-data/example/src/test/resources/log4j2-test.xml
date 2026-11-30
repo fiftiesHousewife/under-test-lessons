@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Instancio's list of failed tests and their seeds, on screen; everything else at errors only. -->
+<Configuration status="WARN">
+    <Appenders>
+        <Console name="Screen" target="SYSTEM_OUT">
+            <PatternLayout pattern="%m%n"/>
+        </Console>
+    </Appenders>
+    <Loggers>
+        <Logger name="org.instancio.log.test.failure.seed" level="warn"/>
+        <Root level="error">
+            <AppenderRef ref="Screen"/>
+        </Root>
+    </Loggers>
+</Configuration>

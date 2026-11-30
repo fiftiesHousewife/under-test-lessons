@@ -1,0 +1,54 @@
+# The scenes of the generated test data deck, in order. Each "## Scene N: title" is one slide, spoken with item N of
+# generated-test-data.narration.md. Each line under a heading puts one thing on the slide:
+#   note "<text>"         a line of text
+#   show <file> ...       a code panel: <from> <to> or /pattern/, then a label; --mark and --zoom mark lines
+#   run_live "<command>"  a live run, played from its cast in generated-test-data.outputs/
+#   callout "<text>"      a boxed sentence saying what a result means
+
+## Scene 1: step 1, the version catalogue
+note "Step 1: add *Instancio's* JUnit library to the version catalogue."
+show libs.versions.toml "/instancio/" gradle/libs.versions.toml
+
+## Scene 2: step 2, the dependency
+note "Step 2: add it to the tests. It brings Instancio itself, and its JUnit extension."
+show lessons/generated-test-data/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 13
+
+## Scene 3: step 3, seeds on screen
+note "Step 3: put Instancio's list of failed tests and their seeds on screen."
+show log4j2-test.xml 3 15 "the tests' logging settings" --mark 10
+show lessons/generated-test-data/example/build.gradle.kts 17 27 "lesson build file" --mark 25
+
+## Scene 4: the model
+note "The model: an order, its customer, and two addresses."
+show Order 7 18 "an order" --mark 13-14
+show Customer 6 15 "a customer" --mark 14
+
+## Scene 5: the code under test
+note "The code under test: *today's* delivery charge."
+show DeliveryRates 13 19 "the delivery rates" --mark 15-18
+show TodaysDispatch 9 16 "today's dispatch" --zoom 14
+
+## Scene 6: the hand-built tests
+note "The *hand-built* tests: every field typed out, in every test."
+show HandBuiltDispatchTest 13 33 "the hand-built tests" --mark 15,18-19
+
+## Scene 7: the Instancio tests
+note "The *Instancio* tests: each sets only what its check depends on."
+show GeneratedDispatchTest 13 38 "the Instancio tests" --mark 14,17-18,24-27
+
+## Scene 8: today's dispatch
+note "Run every test on today's dispatch:"
+run_live "./gradlew :lessons:generated-test-data:test -Pcode=today"
+callout "The hand-built tests pass. Instancio bills the customer abroad, and an order to Australia pays the overseas rate."
+
+## Scene 9: the fixed dispatch
+note "The *fixed* dispatch: charge by where the parcel goes."
+show FixedDispatch 13 17 "the fixed dispatch" --zoom 15
+run_live "./gradlew :lessons:generated-test-data:test"
+callout "The same tests, unchanged, now pass, with new values on every run."
+
+## Scene 10: adding a field
+note "A new field: a note for the courier. No test changes."
+show Order 10 18 "an order" --zoom 17
+show GeneratedDispatchTest 22 29 "an Instancio test, unchanged"
+callout "Every Instancio test fills the new field with a new value each run. Every hand-built test leaves it empty."
