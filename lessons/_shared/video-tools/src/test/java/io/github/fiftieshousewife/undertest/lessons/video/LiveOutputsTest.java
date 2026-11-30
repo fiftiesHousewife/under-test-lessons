@@ -35,7 +35,7 @@ class LiveOutputsTest {
         Files.writeString(media.resolve("demo.narration.md"), "1. Line 2 says two.\n2. The run names line 24.\n");
     }
 
-    /* Keeps an output for the lesson's first live command, as tools/capture-lesson-outputs.py does. */
+    /* Keeps an output for the lesson's first live command, as captureLessonOutputs does. */
     private void keep(final String command, final String output) throws IOException {
         final Path outputs = Files.createDirectories(media.resolve("demo.outputs"));
         Files.writeString(outputs.resolve("01.txt"), "$ " + command + "\n" + output + "\n");
@@ -92,7 +92,7 @@ class LiveOutputsTest {
         assertAll(
                 () -> assertThat(problems).hasSize(1),
                 () -> assertThat(problems.getFirst().message()).contains("live command 1 (echo line 24 failed)")
-                        .contains("capture-lesson-outputs.py demo"));
+                        .contains("captureLessonOutputs -Plesson=demo"));
     }
 
     @Test

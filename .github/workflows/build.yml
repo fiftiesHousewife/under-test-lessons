@@ -34,7 +34,7 @@ jobs:
             || { echo "::error::These decks differ from a fresh build: run ./gradlew :lessons:video-tools:buildLessonDecks and commit them"; exit 1; }
       # Every lesson's live commands, run afresh, so the checks hold each README and deck to what the code prints today.
       - name: Run each lesson's live commands
-        run: python3 tools/capture-lesson-outputs.py
+        run: ./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=all
       - name: Run all checks
         shell: bash
         run: ./gradlew check --continue -PtoolkitDir=.toolkit 2>&1 | tee check.log; exit "${PIPESTATUS[0]}"

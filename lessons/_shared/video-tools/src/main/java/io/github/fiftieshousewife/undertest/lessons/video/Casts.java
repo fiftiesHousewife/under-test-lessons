@@ -6,7 +6,7 @@ import java.util.Optional;
 
 /*
  * The live runs a deck plays as casts: each run's output with the time each line appeared, kept by
- * tools/capture-lesson-outputs.py as <id>.outputs/NN.cast and played by the asciinema player (Apache 2.0). The player
+ * captureLessonOutputs as <id>.outputs/NN.cast and played by the asciinema player (Apache 2.0). The player
  * is kept once in the shared slides, in vendor/asciinema-player; PLAYER links its stylesheet and script from a deck's
  * folder, lessons/<id>/media, and publishing copies it beside the decks.
  */

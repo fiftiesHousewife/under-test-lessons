@@ -68,16 +68,17 @@ Arguments with spaces go in double quotes; a pattern's doubled backslash means a
 
 ## Keep what live runs print
 
-**[inside]** `python3 tools/capture-lesson-outputs.py <id>` runs each live command and keeps its output in
-`media/<id>.outputs/` (commit it): `01.txt`, `02.txt` and so on, with a cast of each (`01.cast`) for the deck to play.
-Run it again after changing the lesson's code or its live commands; `./gradlew check` fails a live command without its
-output. A README's exercise answer command (`-Pcode=answer`) is kept as `answer.txt`. A lesson whose run needs a
-container runtime can make its casts from outputs kept elsewhere with `--from-kept <id>`.
+**[inside]** `./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=<id>` runs each live command and keeps
+its output in `media/<id>.outputs/` (commit it): `01.txt`, `02.txt` and so on, with a cast of each (`01.cast`) for the
+deck to play. Run it again after changing the lesson's code or its live commands; `./gradlew check` fails a live
+command without its output. A README's exercise answer command (`-Pcode=answer`) is kept as `answer.txt`. A lesson
+whose run needs a container runtime can make its casts from outputs kept elsewhere with `-PfromKept -Plesson=<id>`;
+`-Plist` prints every lesson's live commands without running them.
 
 - **Each live run fits one screen:** 36 rows of 150 columns, counting its command and the lines that wrap, and the
-  checks fail one that doesn't. Output goes through `lessons/_shared/screen-output.pl`, which takes out Gradle's blank
-  lines and general advice; if a run is still too tall, make it print less: fewer tests in the run, or failure messages
-  that name the difference in a line or two (an `isEqualTo` on a list, rather than a long matcher's report).
+  checks fail one that doesn't. The capture takes out Gradle's blank lines and general advice; if a run is still too
+  tall, make it print less: fewer tests in the run, or failure messages that name the difference in a line or two (an
+  `isEqualTo` on a list, rather than a long matcher's report).
 - **A task whose output a run shows always runs** (`outputs.upToDateWhen { false }`, or `--rerun`): a task skipped as
   up to date prints nothing.
 - **Container lessons** need a container runtime for a true capture; Testcontainers fetches its image itself.

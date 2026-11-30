@@ -12,10 +12,10 @@ import java.util.regex.Pattern;
 /*
  * What each live command in a lesson's scene file printed, kept in {@code <id>.outputs/01.txt}, {@code 02.txt} and so
  * on (one per live command, in scene file order; the first line is the command), so decks can show it.
- * tools/capture-lesson-outputs.py runs the commands and writes the files, with a cast of each for the deck to play. The
- * checks here fail a live command without its output, and a scene that names a line (in its narration, a callout or a
- * live command's output) without showing that line of code marked ({@code show ... --mark N}), and kept output that
- * shows a personal path: a home folder, with a person's name or account, which must never be shown.
+ * captureLessonOutputs (the capture package) runs the commands and writes the files, with a cast of each for the deck
+ * to play. The checks here fail a live command without its output, and a scene that names a line (in its narration, a
+ * callout or a live command's output) without showing that line of code marked ({@code show ... --mark N}), and kept
+ * output that shows a personal path: a home folder, with a person's name or account, which must never be shown.
  * {@code ANSWER_FILE} keeps the output of the lesson's exercise answer, which no scene runs. {@code SCREEN_ROWS} and
  * {@code SCREEN_COLUMNS} are one screen of terminal, which a live run must fit: the casts are at most 36 rows high.
  */
@@ -114,11 +114,11 @@ final class LiveOutputs {
         final List<Problem> problems = new ArrayList<>();
         if (output.stream().anyMatch(line -> PERSONAL_PATH.matcher(line).find())) {
             problems.add(new Problem(sceneFile, "live command " + (index + 1) + "'s kept output shows a personal path;"
-                    + " capture it again with tools/capture-lesson-outputs.py"));
+                    + " capture it again with " + capture(media)));
         }
         if (output.isEmpty()) {
             problems.add(new Problem(sceneFile, "live command " + (index + 1) + " (" + command + ") has no kept"
-                    + " output for decks; run python3 tools/capture-lesson-outputs.py " + media.safeLesson()));
+                    + " output for decks; run " + capture(media)));
         }
         final int rows = rowsOnScreen(output);
         if (rows > SCREEN_ROWS) {
@@ -127,6 +127,11 @@ final class LiveOutputs {
                     + "; make it print less: fewer tests in the run, or shorter failure messages"));
         }
         return problems;
+    }
+
+    /* The command that keeps the lesson's live outputs. */
+    static String capture(final Media media) {
+        return "./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=" + media.safeLesson();
     }
 
     private static List<String> lines(final Path file) {

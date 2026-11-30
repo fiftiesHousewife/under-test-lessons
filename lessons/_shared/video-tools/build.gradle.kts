@@ -72,6 +72,36 @@ tasks.register<JavaExec>("recordingScript") {
     })
 }
 
+// What each live command in a lesson's scene file prints, kept in lessons/<id>/media/<id>.outputs/ (01.txt, 02.txt and
+// so on, and answer.txt for the README's exercise answer), with a cast of each run (01.cast) for the deck to play.
+// Rerun after changing a lesson's live commands or the code they run. -Plesson=<id> (several with commas), or every
+// lesson; -Plist prints the commands without running them; -PfromKept makes casts from the outputs already kept, at an
+// even pace, for a lesson whose runs can't be repeated here (one that needs a container runtime).
+// The live commands are Gradle builds of this same project, started from inside this build, one after another. They
+// don't block on it: each runs in its own process with no daemon (-Dorg.gradle.daemon=false in GRADLE_OPTS, so the
+// commands stay as written), so it never waits for this build's daemon or shares it, and without the configuration
+// cache. This build holds the project's lock files (.gradle/) only while it reads or writes them, not while a task
+// runs, and Gradle hands a held lock to another build that asks for it; so while this task waits for a live command,
+// the command's build takes the locks it needs. (An earlier version of this task, whose live commands used a daemon,
+// failed on the locks; this one keeps the same output as the same commands run from a shell, checked lesson by
+// lesson.) The task declares no inputs or outputs, so it always runs.
+tasks.register<JavaExec>("captureLessonOutputs") {
+    group = "documentation"
+    description = "Runs each live command in a lesson's scene file and keeps its output and cast (-Plesson=<id>)."
+    classpath = sourceSets.main.get().runtimeClasspath
+    mainClass = "io.github.fiftieshousewife.undertest.lessons.video.capture.CaptureLessonOutputs"
+    workingDir = rootDir
+    val root = repoRoot
+    val lessonId = lesson
+    // Given bare (-Plist, -PfromKept) or as true; false turns them off.
+    val listOnly = providers.gradleProperty("list").map { it != "false" }.orElse(false)
+    val fromKept = providers.gradleProperty("fromKept").map { it != "false" }.orElse(false)
+    argumentProviders.add(CommandLineArgumentProvider {
+        val mode = if (listOnly.get()) "list" else if (fromKept.get()) "from-kept" else "capture"
+        listOf(root, mode, lessonId.getOrElse("all"))
+    })
+}
+
 // One command to pick up revised stylesheets and pictures: rebuilds every lesson's deck and slide images (or one
 // lesson's, with -Plesson=<id>). It always reruns, so edits are never missed.
 // The decks need no slide images, so rebuilding them starts no browser; drawLessonSlides draws the images, one Chrome

@@ -78,8 +78,8 @@ final class ReadmeCommands {
     private static List<Problem> answer(final Media media, final Claim claim) {
         final List<String> output = LiveOutputs.readAnswer(media, claim.command());
         if (output.isEmpty()) {
-            return List.of(new Problem(claim.readme(), "`" + claim.command() + "` has no kept output; run python3"
-                    + " tools/capture-lesson-outputs.py " + media.safeLesson()));
+            return List.of(new Problem(claim.readme(), "`" + claim.command() + "` has no kept output; run "
+                    + LiveOutputs.capture(media)));
         }
         return contradictions(claim, output);
     }

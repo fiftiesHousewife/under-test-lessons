@@ -17,7 +17,7 @@ lives in that repo; link to it by full URL.
 | Path | What |
 |---|---|
 | [`lessons/`](lessons/README.md) | One folder per lesson; [the catalogue](lessons/CATALOGUE.md) is the plan |
-| `lessons/_shared/` | Slide styles, themes and pictures, the filter that tidies live runs' output, and `video-tools`: the checks of scene files, slides and narration, slide pictures and decks, which run anywhere, inside a company included |
+| `lessons/_shared/` | Slide styles, themes and pictures, and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, slide pictures and decks, which run anywhere, inside a company included |
 | `production/deck-voice/` | The deck's voice: reads narration aloud into each deck's clips (Python, the Kokoro voice, ffmpeg); run only on the machine that voices the decks, never inside a company; the build works without this folder |
 | [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration; production only, like deck-voice |
 | [`docs/decisions/`](docs/decisions/README.md) | This repo's decisions, in MADR form |
@@ -26,7 +26,7 @@ lives in that repo; link to it by full URL.
 | [`docs/research/`](docs/research/technology-gap-review.md) | Research behind the lesson plan |
 | [`GLOSSARY.md`](GLOSSARY.md) | The words lessons use, on top of the toolkit's word list |
 | `gradle/libs.versions.toml`, `gradle.properties` | Every library's version, and the settings of [java-conventions](https://github.com/fiftiesHousewife/under-test-java-conventions), the published plugin every project applies for its quality checks and test summaries |
-| `tools/` | Helpers: keeping live runs' output, publishing the decks, and PMD and Checkstyle without Gradle worker processes |
+| `tools/` | Helpers: publishing the decks, installing external skills, and the lesson checks |
 | [`.github/skills/`](.github/skills/) | This repo's own skills, listed below |
 
 ## Which group each step is in
@@ -42,7 +42,7 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 | Rebuild decks (no browser needed) | `./gradlew :lessons:video-tools:buildLessonDecks` | Inside |
 | Draw one lesson's slides as pictures, for a quick look (starts Chrome once per deck) | `./gradlew :lessons:video-tools:drawLessonSlides -Plesson=<id>` | Inside |
 | A script for a person to record the voice | `./gradlew :lessons:video-tools:recordingScript -Plesson=<id>` | Inside |
-| Keep what live commands print, and their casts the decks play | `python3 tools/capture-lesson-outputs.py <id>` | Inside |
+| Keep what live commands print, and their casts the decks play (`-Plist` lists them; `-PfromKept` makes casts from kept output, for runs that can't be repeated) | `./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=<id>` | Inside |
 | Voice a deck | `./gradlew :production:deck-voice:buildLessonDeckVoice -Plesson=<id>` | Production |
 | Set up the voice | `./gradlew :production:deck-voice:setUpLessonVoice` | Production |
 | Hear and fix what the voice says, by clicking | `./gradlew :production:voice-review:reviewVoice`, then http://localhost:8765/ ([how](production/voice-review/README.md)) | Production |
@@ -52,9 +52,9 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 ## Adding a lesson
 Follow [write-a-technique-lesson](.github/skills/write-a-technique-lesson/SKILL.md): design the lesson as one row of the
 catalogue, build today's code and the fix behind `-Pcode=today`, write the README, then the slides, narration and
-scene file (`media/<id>.scenes`), keep the live runs' output, and rebuild the deck. The plan of lessons to add is in
-[the catalogue](lessons/CATALOGUE.md); work in hand is in [the backlog](docs/BACKLOG.md), worked with
-[work-on-an-item](.github/skills/work-on-an-item/SKILL.md).
+scene file (`media/<id>.scenes`), keep the live runs' output (`captureLessonOutputs`), and rebuild the deck. The plan
+of lessons to add is in [the catalogue](lessons/CATALOGUE.md); work in hand is in [the backlog](docs/BACKLOG.md),
+worked with [work-on-an-item](.github/skills/work-on-an-item/SKILL.md).
 
 ## Skills
 | Skill | Use it to |
@@ -97,6 +97,6 @@ Check every slide and narration you changed against [GLOSSARY.md](GLOSSARY.md), 
 for the voice" rules. Run `./gradlew check`. It must pass. In a Claude Code sandbox, run it as a bare command (`./gradlew check --no-daemon`,
 with no `cd` before it or pipe after it), so it runs outside the sandbox and PMD and Checkstyle can start their
 workers. Rebuild the decks (`./gradlew :lessons:video-tools:buildLessonDecks`; it needs no browser) when slides, narration, a scene file or a lesson's code change; after a change to a live run or the
-code it runs, keep its output again first (`python3 tools/capture-lesson-outputs.py <id>`). Then commit, and push with a plain `git push` when the person says. After a push that changes
+code it runs, keep its output again first (`./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=<id>`). Then commit, and push with a plain `git push` when the person says. After a push that changes
 `plan/lessons-backlog.yaml`, the Backlog sync workflow updates the issues and commits `docs/BACKLOG.md`, so pull before
 the next change.

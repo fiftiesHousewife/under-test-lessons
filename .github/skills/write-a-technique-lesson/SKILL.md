@@ -87,7 +87,7 @@ Every lesson has one exercise whose answer the build checks
   the bug named). Wire it in the lesson's build file next to `-Pcode=today`.
 - **The README's Exercise section**, before "Present it": what to do, in two or three numbered steps,
   each naming the file to change; then the answer's file and its command in a `bash` block,
-  `./gradlew :lessons:<id>:<task> -Pcode=answer   # what it shows`. `tools/capture-lesson-outputs.py` keeps that
+  `./gradlew :lessons:<id>:<task> -Pcode=answer   # what it shows`. `captureLessonOutputs` keeps that
   command's output as `.outputs/answer.txt`, and `checkLessonDecks` holds the comment to it, as it does the deck's
   live commands.
 - **The deck's last slide** gets one point naming the exercise ("Exercise: ...; the README has the steps and the
@@ -101,7 +101,7 @@ Every lesson has one exercise whose answer the build checks
 3. Write the scene file, `lessons/<id>/media/<id>.scenes`, by hand, copying a model one: one `## Scene N: title`
    heading a scene, then its `note`, `show`, `run_live` and `callout` lines
    ([make-a-lesson-deck](../make-a-lesson-deck/SKILL.md#write-the-scene-file)).
-4. Keep what the live runs print: `python3 tools/capture-lesson-outputs.py <id>`.
+4. Keep what the live runs print: `./gradlew :lessons:video-tools:captureLessonOutputs -Plesson=<id>`.
 5. `./gradlew :lessons:video-tools:checkLessonDecks` (scene and narration counts, code panels, kept outputs), then
    `./gradlew :lessons:video-tools:buildLessonDecks -Plesson=<id>` and commit the deck.
 6. Voice the deck with [make-a-lesson-deck](../make-a-lesson-deck/SKILL.md#the-decks-voice).
