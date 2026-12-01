@@ -19,6 +19,28 @@ Picture: statement
 Say: Our example is a loan. A loan is requested, then approved, then repaid. Each step is allowed only from the state
   just before it, and every other step must be refused.
 
+## intro: What goes wrong with the loan
+- A loan that was never approved can be repaid
+- That's money back that was never lent
+- The tests all pass, in one flat list
+- None of them repays a requested loan
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] A loan that was never approved can still be repaid. That's money paid back
+  that was never lent. The tests all pass. They sit in one flat list, and none of them tries to repay a loan that is
+  only requested.
+
+## intro: JUnit's nested tests
+- @Nested marks an inner class as a group of tests
+- One group for each situation the loan can be in
+- Each group sets the loan up, then asks the same questions
+- Display names make the report read as sentences
+Picture: robot
+Say: JUnit's nested tests group tests by situation. The nested annotation marks an inner class as a group of tests:
+  one group for each state the loan can be in. Each group puts the loan in its state, then asks the same questions.
+  And display names give each group and test a name in words, so the report reads as sentences.
+
+Include: how-we-build
+
 ## closing: When to nest tests
 - For anything with states or situations: workflows, accounts, orders, permissions
 - Ask the same questions in every situation, so gaps show

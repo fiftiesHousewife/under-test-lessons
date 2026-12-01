@@ -223,6 +223,8 @@ piece tests = /pˈiːstɛsts/
 whole-program test = /hˈəʊlpɹəʊɡɹamtɛst/
 inside tests = /ˈɪnsaɪdtɛsts/
 outside tests = /ˈaʊtsaɪdtɛsts/
+test factory = /tˈɛstfaktəɹi/
+file source = /fˈaɪlsɔːs/
 # Testing
 mutation testing = /mjuːtˈeɪʃəntɛstɪŋ/
 Mutation testing = /mjuːtˈeɪʃəntɛstɪŋ/

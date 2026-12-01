@@ -8,6 +8,8 @@ its questions: does "within 30 days" include the 30th day? Written as examples, 
 expected answer, the rules become a table that runs as a test. When today's code disagrees with an example, that is a
 question for the experts, not a test to delete. JUnit's parameterised tests (`@ParameterizedTest` with
 `@CsvFileSource`) come with JUnit itself, so there is nothing to add to the build.
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

@@ -5,28 +5,36 @@
 #   run_live "<command>"  a live run, played from its cast in nested-tests.outputs/
 #   callout "<text>"      a boxed sentence saying what a result means
 
-## Scene 1: the code under test
+## Scene 1: step 1, the version catalogue
+note "Step 1: JUnit in the version catalogue: its bill of materials, and JUnit Jupiter."
+show libs.versions.toml "/^junit/" gradle/libs.versions.toml
+
+## Scene 2: step 2, JUnit in the tests
+note "Step 2: JUnit Jupiter in the tests. Nested tests and display names are part of it."
+show lessons/_shared/junit-in-your-build.gradle.kts 3 15 "JUnit in your own build" --mark 9
+
+## Scene 3: the code under test
 note "The code under test: today's loan. Repaying is refused only when the loan is already repaid."
 show TodaysLoan 23 29 "today's loan" --zoom 25
 
-## Scene 2: the flat tests
+## Scene 4: the flat tests
 note "*Flat* tests: one list, each name packing in a situation and a result."
 show FlatLoanTest 10 37 "flat tests"
 
-## Scene 3: the nested tests
+## Scene 5: the nested tests
 note "*Nested* tests: one class per situation. First, a requested loan."
 show LoanTest 12 33 "nested tests: when requested" --zoom 17-19
 
-## Scene 4: the next situation
+## Scene 6: the next situation
 note "The same two questions for an approved loan, and again for a repaid one. Each group sets itself up first."
 show LoanTest 35 79 "nested tests: when approved, when repaid" --zoom 39-42,62-66
 
-## Scene 5: the gap shows
+## Scene 7: the gap shows
 note "Run the tests against today's loan:"
 run_live "./gradlew :lessons:nested-tests:test -Pcode=today"
 callout "The report reads like a specification. A requested loan can be repaid: money back that was never lent."
 
-## Scene 6: the fixed loan
+## Scene 8: the fixed loan
 note "The loan that allows each step only from the state before it:"
 show FixedLoan 16 31 "the fixed loan" --zoom 26
 run_live "./gradlew :lessons:nested-tests:test"

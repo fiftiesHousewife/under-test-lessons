@@ -21,6 +21,26 @@ Say: Our example works out VAT, at 20 percent, on a price before tax, in pence, 
   percent is a fifth, and a fifth of a price can end in part of a penny, which should round up, or down. So every way
   the rounding can go is a test case worth checking.
 
+## intro: A penny short
+- 3 pence before tax should give 1 penny of VAT, and gives none
+- The calculator drops any part of a penny
+- The tests check only round amounts, such as £1 and £10
+- There, rounding never comes into it
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] On a price of 3 pence before tax, the VAT should be 1 penny, and the
+  calculator gives none. It drops any part of a penny, rather than rounding to the nearest. And the tests check only
+  round amounts, such as 1 pound and 10 pounds, where rounding never comes into it.
+
+## intro: JUnit's parameterised tests
+- @ParameterizedTest runs one test once for each row
+- The rows form a table of test cases, in the test or a file
+- Each run is named, and reported, on its own
+- A new test case costs one more row
+Picture: robot
+Say: JUnit's parameterised tests fix that. A parameterised test runs once for each row of a table of test cases. The
+  table can sit in the test itself, or in a file. Each run is named, and reported, on its own. So a new test case costs
+  one more row, not a whole copied method.
+
 Include: how-we-build
 
 ## closing: When to use parameterised tests

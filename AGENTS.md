@@ -17,7 +17,7 @@ lives in that repo; link to it by full URL.
 | Path | What |
 |---|---|
 | [`lessons/`](lessons/README.md) | One folder per lesson; [the catalogue](lessons/CATALOGUE.md) is the plan |
-| `lessons/_shared/` | Slide styles, themes and pictures, and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, the black-and-white picture set, slide pictures and decks, and publishing the decks, which run anywhere, inside a company included |
+| `lessons/_shared/` | Slide styles, themes and pictures, `junit-in-your-build.gradle.kts` (the JUnit set-up decks show for copying), and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, the black-and-white picture set, slide pictures and decks, and publishing the decks, which run anywhere, inside a company included |
 | `production/deck-voice/` | The deck's voice: reads narration aloud into each deck's clips (Python, the Kokoro voice, ffmpeg); run only on the machine that voices the decks, never inside a company; the build works without this folder |
 | [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration; production only, like deck-voice |
 | [`docs/decisions/`](docs/decisions/README.md) | This repo's decisions, in MADR form |

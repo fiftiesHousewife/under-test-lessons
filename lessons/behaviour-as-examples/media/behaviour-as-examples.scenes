@@ -5,28 +5,36 @@
 #   run_live "<command>"  a live run, played from its cast in behaviour-as-examples.outputs/
 #   callout "<text>"      a boxed sentence saying what a result means
 
-## Scene 1: the code under test
+## Scene 1: step 1, the version catalogue
+note "Step 1: JUnit in the version catalogue: its bill of materials, and JUnit Jupiter."
+show libs.versions.toml "/^junit/" gradle/libs.versions.toml
+
+## Scene 2: step 2, JUnit in the tests
+note "Step 2: JUnit Jupiter in the tests. It brings parameterised tests, which read the team's table."
+show lessons/_shared/junit-in-your-build.gradle.kts 3 15 "JUnit in your own build" --mark 9
+
+## Scene 3: the code under test
 note "The code under test: today's refund rules, as the tills run them."
 show TodaysRefundPolicy 8 21 "today's refunds" --zoom 16
 
-## Scene 2: the weak tests
+## Scene 4: the weak tests
 note "*Weak* tests, written by reading the code: 5 days and 60 days, far from the 30-day boundary."
 show RefundPolicyTest 19 30 "tests written from the code" --zoom 22-25
 
-## Scene 3: the returns team's examples
+## Scene 5: the returns team's examples
 note "The rules as the *returns team* wrote them down: one named example per row, a table they can edit."
 show lessons/behaviour-as-examples/example/src/test/resources/returns-team-examples.csv 1 6 "the returns team's examples" --zoom 3
 
-## Scene 4: the strong test
+## Scene 6: the strong test
 note "The *strong* test reads the team's table: each row is its own test, reported by the team's name for it."
 show ReturnsTeamExamplesTest 19 27 "the returns team's examples, as a test" --zoom 19-21
 
-## Scene 5: the examples and the code disagree
+## Scene 7: the examples and the code disagree
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:behaviour-as-examples:test -Pcode=today"
 callout "The team's example and the code disagree. That is a question for the returns team, not a test to delete."
 
-## Scene 6: the team's answer
+## Scene 8: the team's answer
 note "The returns team confirmed their example: the 30 days include the 30th day."
 show ShopRefundPolicy 8 21 "the refunds the team confirmed" --zoom 16
 run_live "./gradlew :lessons:behaviour-as-examples:test"

@@ -21,6 +21,44 @@ Say: Our example is a small shop, built in three layers. The web layer has the p
   page. The service layer holds the shop's rules, such as: an order can't be free. And the storage layer is where
   the orders are kept. Web may use the service, and only the service may use storage.
 
+## intro: A shortcut to storage
+- The admin page counts orders straight from storage
+- It skips the service layer, and the shop's rules
+- The count is right, so every unit test passes
+- No test checks which layer uses which
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] The admin page counts the orders by going straight to storage. It skips the
+  service layer, and the shop's rules with it. The count is still right, so every unit test passes. And no test checks
+  which layer uses which, so the shortcut stays, and the next change copies it.
+
+## intro: ArchUnit
+- A Java library that reads compiled classes
+- It finds every call, field and parameter between them
+- A rule says which classes may use which
+- The rule runs as an ordinary JUnit test
+Picture: robot
+Say: ArchUnit is a Java library that checks how code is put together. It reads the compiled classes, and finds every
+  call, field and parameter that links one class to another. A rule says which classes may use which. And the rule is
+  an ordinary JUnit test, so it runs with the unit tests in every build.
+
+## intro: The unit test
+- All three layers run, inside the frame
+- The test places two orders, then reads the page
+- It checks the answer, not the way to it
+Diagram: The unit test
+Say: Here's what the unit test covers. All three layers run inside the frame: the admin page, the service and storage.
+  The test places two orders, then reads the page. It checks the answer, and the answer is right. The way the page
+  reached its number never comes into it.
+
+## intro: The architecture rule
+- The same three layers, inside the frame
+- ArchUnit runs none of the code
+- It checks each arrow between the layers
+Diagram: The architecture rule
+Say: The architecture rule has the same three layers inside its frame, but it runs none of the code. ArchUnit reads the
+  compiled classes, and checks each arrow between the layers. The arrow from the admin page straight to storage breaks
+  the rule, so the rule fails.
+
 Include: how-we-build
 
 ## closing: When to use architecture rules

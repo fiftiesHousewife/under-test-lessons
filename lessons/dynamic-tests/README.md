@@ -5,7 +5,9 @@
 Old systems often come with folders of examples: regression packs, sample messages, inputs from old bug reports. One
 test that loops over them stops at the first failure, and never says which example broke. JUnit's `@TestFactory`
 makes one test per example at run time, named after the file, so every example runs and reports on its own. Adding an
-example is adding a file.
+example is adding a file. `@TestFactory` comes with JUnit:
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

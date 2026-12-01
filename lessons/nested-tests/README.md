@@ -5,6 +5,8 @@
 In one flat list of tests, each name packs in a situation and a result, and a missing case is invisible. JUnit's
 `@Nested` classes group tests by situation, each set up once. Asking the same questions in every situation makes gaps
 obvious, and `@DisplayName` turns the report into a specification anyone can read. Both come with JUnit.
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

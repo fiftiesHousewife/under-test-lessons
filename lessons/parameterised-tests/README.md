@@ -5,6 +5,8 @@
 When every new case costs a copied test method, people write few cases, and they pick easy ones. A parameterised test
 turns the cases into a table, so adding a case is adding a row. That makes it cheap to cover every boundary and every
 way a calculation can round. JUnit's parameterised tests (`@ParameterizedTest`) come with JUnit itself.
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

@@ -12,8 +12,7 @@ own narration, in [architecture-rules.slides.md](architecture-rules.slides.md). 
 4. These are ordinary unit tests. They check that the page gives the right answer, both today and after the fix. It
    does, so the tests pass, whichever way the page gets its number.
 5. Next, the architecture rule: a test of how the code is put together, rather than what it does. First, ArchUnit
-   imports the compiled classes of each layer's package. Reading compiled code, it checks every call, field and
-   parameter. The rule names three layers, web, service and storage, each by its package. The web layer may use the
+   imports the compiled classes of each layer's package. The rule names three layers, web, service and storage, each by its package. The web layer may use the
    service. The service may use storage. And nothing else may reach storage. The last line hands the result to a small
    helper of the lesson's own, which only shortens the package names in ArchUnit's report.
 6. We run the tests against the page as it is today. The unit tests pass. The rule fails, and names every place the web

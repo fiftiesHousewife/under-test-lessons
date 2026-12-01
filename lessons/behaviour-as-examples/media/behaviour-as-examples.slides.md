@@ -13,9 +13,9 @@ dannorth.net, first in Better Software magazine, March 2006; Gojko Adzic, "Speci
 - Once more time has gone by: store credit, to spend in the shop
 - Between the two is a boundary: the day the answer changes
 Picture: scales
-Say: We're going to look at writing a business rule down as examples, and running each one as a test. [pause 1s] A
-  returned item can be refunded to the card. [pause 800ms] But if more time has gone by, the customer gets store credit
-  instead, to spend in the shop. [pause 1s] Between the two is a boundary: the day the answer changes.
+Say: We're going to look at writing a business rule down as examples, and running each one as a test, with JUnit.
+  [pause 1s] A returned item can be refunded to the card. [pause 800ms] But if more time has gone by, the customer gets
+  store credit instead, to spend in the shop. [pause 1s] Between the two is a boundary: the day the answer changes.
 
 ## intro: Our example: a shop's refunds
 - Within 30 days, with a receipt: a refund to the card
@@ -35,6 +35,42 @@ Picture: scales
 Say: Let's look at the boundary, day by day. [pause 800ms] On day 29, with a receipt, it's a refund to the card.
   [pause 800ms] On day 31, it's store credit. [pause 800ms] But on day 30? [pause 1600ms] The rule says within 30 days.
   [pause 600ms] It doesn't say whether the 30th day counts. [pause 800ms] Bugs gather at boundaries like this.
+
+## intro: What goes wrong on day 30
+- On day 30, with a receipt, the tills give store credit
+- The returns team means a refund to the card
+- The tests were written from the code, so they agree with it
+- They try 5 days and 60 days, far from day 30
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] On day 30, with a receipt, the tills give store credit. The returns team owns
+  the rules, and it means a refund to the card. The tests can't catch it. They were written by reading the code, so
+  they agree with it, mistakes and all. And they try 5 days and 60 days, far from the boundary.
+
+## intro: JUnit reads the team's table
+- The returns team writes each example as a row of a table
+- A parameterised test runs once for each row
+- A file source reads the rows from the team's file
+- Each run is named in the team's words
+Picture: robot
+Say: The fix is to test the team's own examples, with JUnit. The returns team writes each one as a row of a table, a
+  file of comma-separated values they can open in a spreadsheet. A parameterised test runs once for each row. JUnit's
+  file source reads the rows from the file. And each run is reported by the team's own name for the example.
+
+## intro: The weak tests
+- The refund rules, inside the frame
+- Answers taken from the code itself
+- 5 days and 60 days: day 30 never runs
+Diagram: The weak tests
+Say: Here's what the weak tests cover. The refund rules are inside the frame. The test code takes its answers from
+  the code itself, so it can't disagree with it. And it tries only 5 days and 60 days, so day 30 never runs.
+
+## intro: The strong test
+- The same refund rules, inside the frame
+- The test reads the returns team's table
+- One run for each row, day 30 included
+Diagram: The strong test
+Say: The strong test has the same frame, the refund rules. What changes is where the answers come from. The test reads
+  the returns team's table, and runs once for each row. Day 30 is one of the rows, and its answer comes from the team.
 
 Include: how-we-build
 
