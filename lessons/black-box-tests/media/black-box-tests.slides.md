@@ -13,8 +13,8 @@ changes are kept only when commit is called).
 - The fix: test it whole, from outside
 - The tools: WireMock, REST Assured and H2
 Picture: road
-Say: Our subject this time is black-box tests: the whole application started as it ships, and tested only through its
-  edges. We'll see an order that's confirmed and then lost. Three tools catch it. WireMock stands in for another web
+Say: A black-box test starts the whole application as it ships, and tests it only through its edges.
+  We'll see an order that's confirmed and then lost. Three tools catch it. WireMock stands in for another web
   service. REST Assured sends the test's requests. And H2 is a database that runs in memory.
 
 ## intro: Our example: a shop's order service
