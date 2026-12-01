@@ -32,12 +32,15 @@ note "Run the tests on today's test data:"
 run_live "./gradlew :lessons:masking-captured-data:test -Pcode=today"
 callout "Fixed text merges every customer and account, so both reports' tests fail. And the notes still hold an email and a name."
 
-## Scene 7: keyed substitutes
-note "The fix: *keyed* substitutes. Same value, same key: same substitute."
+## Scene 7: the key
+note "The fix starts with a *key*: fixed for the lesson, kept apart from the data in real use."
 show TestData 18 20 "the test data's key" --mark 18-20
+
+## Scene 8: keyed substitutes
+note "Keyed substitutes, from Java's HMAC. Same value, same key: same substitute."
 show KeyedSubstitutes 17 40 "keyed substitutes" --zoom 27-28,34
 
-## Scene 8: the fixed test data
+## Scene 9: the fixed test data
 note "The fixed test data: keyed substitutes, and fixed text only where nothing joins:"
 show KeyedMasking 22 34 "the fixed test data" --zoom 24-32
 run_live "./gradlew :lessons:masking-captured-data:test"

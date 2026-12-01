@@ -7,13 +7,13 @@ and checks every 100 milliseconds unless told otherwise); the JUnit user guide (
 Mitigate Them", Google Testing Blog, May 2016.
 
 ## intro: Finding flaky tests
-- The problem: passes twice, fails once, passes again
-- The fix: wait for the email
-- The tool: Awaitility
+- A test passes twice
+- It fails on its third run
+- Then it passes again, with nothing changed
 Picture: road
-Say: Flaky tests pass on one run and fail on the next. Awaitility is a small test library that waits for something to
-  happen. We'll find a flaky test by running it many times. Then Awaitility waits for the slow work, instead of sleeping
-  for a fixed time.
+Say: Flaky tests pass on one run and fail on the next. We find them by running a test many times, with JUnit, and fix
+  them by waiting for the result, with Awaitility. [pause 600ms] Here is one. A test passes twice. It fails on its
+  third run. Then it passes again, and nothing changed in between.
 
 ## intro: Our example: order confirmations
 - A shop's order desk takes an order and returns at once
@@ -23,6 +23,53 @@ Picture: queue
 Say: Our example is a shop's order desk. It takes an order and returns at once. The confirmation email goes a moment
   later, on a background thread, so the customer is never kept waiting. In busy continuous integration, the mail server
   is sometimes slow.
+
+## intro: Why the third run fails
+- The test sleeps 200 milliseconds, then checks for the email
+- On a busy machine, every third email waits 600 milliseconds
+- So that run checks too soon
+- On a quiet laptop, every run passes
+Picture: magnifier
+Say: So why does the third run fail? [pause 1600ms] The test places an order, sleeps for 200 milliseconds, and then
+  checks that the email has gone. The sleep is a guess. On a busy machine, every third email waits 600 milliseconds, so
+  that run checks too soon. On the quiet laptop where the team wrote the test, every run passes. So the team merged it.
+
+## intro: Repeated tests find them
+- JUnit's repeated test annotation runs a test many times
+- Each run is reported on its own: run 1 of 5, run 2 of 5
+- Run once, a flaky test usually passes
+Picture: checklist
+Say: To find a flaky test, run it many times. JUnit's repeated test annotation does that in one go. It takes a count,
+  and reports each run on its own: run 1 of 5, run 2 of 5, and so on. Run once, a flaky test usually passes. Run 5
+  times, it shows.
+
+## intro: Awaitility waits for the result
+- A small test library that waits for something to happen
+- It checks again and again, at an interval you choose
+- It goes on the moment the check passes
+- It fails after a time limit
+Picture: switch
+Say: Awaitility is a small test library that waits for something to happen. It checks again and again, at an interval
+  you choose. It goes on the moment the check passes, so a quick day stays quick. And if the check still fails at the
+  time limit, the test fails, with the reason.
+
+## intro: What the sleeping test covers
+- The order desk, the background thread and the mail server
+- The test sleeps for a fixed time at the edge
+- A slow email falls outside the sleep
+Diagram: The sleeping test
+Say: Here's the sleeping test. The order desk, the background thread and the mail server are all inside its frame.
+  At the edge, the test sleeps for 200 milliseconds, then checks the mail server once. When an email takes longer, the
+  check comes too soon, and the test fails.
+
+## intro: What the waiting test covers
+- The same code, inside the same frame
+- At the edge, Awaitility checks every 50 milliseconds
+- It goes on once the email has gone
+Diagram: The waiting test
+Say: The waiting test has the same frame, round the same code. Only the edge differs. Awaitility checks the mail server
+  every 50 milliseconds, for at most 2 seconds, and goes on once the email has gone. A slow email only makes the test
+  wait a little longer.
 
 Include: how-we-build
 

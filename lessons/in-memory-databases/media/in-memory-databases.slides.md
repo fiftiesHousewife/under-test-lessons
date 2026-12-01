@@ -9,13 +9,13 @@ code with it); h2database.com licence page (MPL 2.0 or EPL 1.0); this repository
 inside a company (many company laptops, Windows ones especially, can't run containers).
 
 ## intro: When an in-memory database is enough
-- The problem: the shop's first invoice is number 0
-- The fix: a fresh database per test
-- The tool: H2
+- The shop's first invoice is number 0
+- Every test passes
+- The tests share one old database
 Picture: road
-Say: This lesson covers in-memory databases: when one is enough, and when it isn't. H2 is a database that runs inside
-  the test. We'll see invoice numbers that go wrong between tests. Then H2 gives each test a fresh database. And we'll
-  see the signs that you need the real database instead.
+Say: This lesson covers in-memory databases: when one is enough for a test, and when it isn't. H2 is a database that
+  runs inside the test, in memory. [pause 600ms] Here is what it catches. The shop's very first invoice gets number 0.
+  And every test passes, because the tests share one old database that is never empty.
 
 ## intro: Our example: a shop's invoice numbers
 - Every invoice the shop sends gets its own number
@@ -24,6 +24,44 @@ Say: This lesson covers in-memory databases: when one is enough, and when it isn
 Picture: statement
 Say: Our example is a shop's invoices. Every invoice it sends gets its own number. Each new number is one more than the
   highest so far. And the shop's very first invoice should be number 1.
+
+## intro: Why no test finds invoice 0
+- With no invoices, the highest number is null
+- Null plus one is still null, and Java reads it as 0
+- The shared test database has held 2 invoices for years
+- So no test ever starts from an empty table
+Picture: magnifier
+Say: So why does no test find invoice 0? [pause 1600ms] With no invoices yet, the highest number is null. Null plus one
+  is still null, and Java reads it as 0. But the tests all share one test database, on disk. It has held 2 invoices for
+  years, and the tests add more. So no test ever starts from an empty table.
+
+## intro: H2
+- A SQL database written in Java
+- One library on the test classpath, nothing to install
+- It can keep a whole database in memory
+- A fresh one takes a few milliseconds
+Picture: database
+Say: H2 is a SQL database written in Java. It's one library on the test classpath, so there's no server to install, and
+  no container. It can keep a whole database in memory, gone when its last connection closes. So each test can have a
+  fresh, empty database of its own, in a few milliseconds.
+
+## intro: What the shared-database test covers
+- The invoice book and its SQL, inside the frame
+- A shared database on disk, typed in by hand
+- It is never empty
+Diagram: The shared-database test
+Say: Here are today's tests. The invoice book and its SQL are inside the frame, on a database. But the database is one
+  file on disk, shared by every test. Its table was typed in by hand, and its rows are never cleared. So the bug is in
+  the frame, yet no test can reach the empty table that shows it.
+
+## intro: What the fresh-database test covers
+- The same invoice book and SQL
+- A fresh H2 database for each test, in memory
+- The real schema, the file production uses
+Diagram: The fresh-database test
+Say: And the strong tests. The same invoice book and SQL are inside the frame. Each test gets a fresh H2 database, in
+  memory, with the real schema, the file production uses. It starts empty, so the test can check the very first
+  invoice, and invoice 0 shows.
 
 Include: how-we-build
 

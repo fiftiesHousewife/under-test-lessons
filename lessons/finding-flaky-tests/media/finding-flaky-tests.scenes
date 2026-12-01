@@ -25,14 +25,14 @@ show TodaysBusyMailServer 20 26 "today's busy mail server" --zoom 22-23
 note "The *sleeping* test: place an order, sleep 200 ms, then check. Run 5 times."
 show SleepingTest 14 24 "the sleeping test" --zoom 15-20
 
-## Scene 6: five runs find the flaky test
-note "Run the tests on today's busy machine:"
-run_live "./gradlew :lessons:finding-flaky-tests:test -Pcode=today"
-callout "Nothing changed between runs: run 3 waited 600 ms for the mail queue, longer than the test slept."
-
-## Scene 7: the waiting test
+## Scene 6: the waiting test
 note "The *waiting* test: Awaitility checks every 50 ms, for at most 2 seconds."
 show WaitingTest 15 25 "the waiting test" --zoom 21-24
+
+## Scene 7: five runs find the flaky test
+note "Run both tests on today's busy machine:"
+run_live "./gradlew :lessons:finding-flaky-tests:test -Pcode=today"
+callout "Nothing changed between runs: run 3 waited 600 ms for the mail queue, longer than the test slept. The waiting test passed all 5."
 
 ## Scene 8: a quiet machine
 note "The same tests on a quiet machine, like the laptop they were written on:"

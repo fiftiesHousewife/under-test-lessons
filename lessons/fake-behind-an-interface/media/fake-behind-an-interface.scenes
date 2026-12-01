@@ -5,32 +5,48 @@
 #   run_live "<command>"  a live run, played from its cast in fake-behind-an-interface.outputs/
 #   callout "<text>"      a boxed sentence saying what a result means
 
-## Scene 1: the interface
+## Scene 1: step 1, the version catalogue
+note "Step 1: Mockito, for the mock test, and ArchUnit, for the rule, in the version catalogue."
+show libs.versions.toml "/mockito|archunit/" gradle/libs.versions.toml
+
+## Scene 2: step 2, the test dependencies
+note "Step 2: both are for the tests only. The fake needs no library at all."
+show lessons/fake-behind-an-interface/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
+
+## Scene 3: the interface
 note "The shop talks to its message queue through an *interface*. Messages are delivered on commit."
 show MessageQueue 3 13 "the shop's interface to the queue" --zoom 9-12
 
-## Scene 2: the code under test
+## Scene 4: the connection code
+note "The real connection code: the same interface, over the queue's client library. It needs a running queue."
+show BrokerMessageQueue 11 28 "the real connection code" --mark 11,21,26
+
+## Scene 5: the rule that keeps it there
+note "An ArchUnit rule: only the connection code may use the queue's client library."
+show QueueClientRuleTest 23 30 "the architecture rule" --zoom 25-28
+
+## Scene 6: the code under test
 note "The code under test: today's order placement. Look at where it *commits*."
 show TodaysOrderPlacement 16 22 "today's order placement" --zoom 18-20
 
-## Scene 3: the mock test
-note "A test with a *mock* queue: it checks each call was made."
-show MockedQueueTest 16 23 "the mock test" --zoom 20-22
+## Scene 7: the mock test
+note "A test with a *mock* queue, made by Mockito: it checks each call was made."
+show MockedQueueTest 14 23 "the mock test" --mark 14 --zoom 20-22
 
-## Scene 4: the fake
+## Scene 8: the fake
 note "A *fake* queue: it holds messages until commit, then delivers them, like the real queue."
 show InMemoryMessageQueue 10 29 "the fake queue" --zoom 21-23
 
-## Scene 5: the fake test
+## Scene 9: the fake test
 note "A test with the *fake*: it checks what was *delivered*."
 show FakeQueueTest 13 20 "the fake test" --zoom 18-19
 
-## Scene 6: the fake finds the bug
+## Scene 10: the fake finds the bug
 note "Run the tests against today's order placement:"
 run_live "./gradlew :lessons:fake-behind-an-interface:test -Pcode=today"
 callout "The mock test passes. The fake shows the fraud check never arrives: it was sent after the commit."
 
-## Scene 7: the fixed order placement
+## Scene 11: the fixed order placement
 note "The order placement that commits once, at the end:"
 show FixedOrderPlacement 16 22 "the fixed order placement" --zoom 21
 run_live "./gradlew :lessons:fake-behind-an-interface:test"
