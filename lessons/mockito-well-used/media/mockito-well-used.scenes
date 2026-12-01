@@ -17,24 +17,40 @@ show lessons/mockito-well-used/example/build.gradle.kts 8 11 "lesson build file"
 note "The shop reaches the card provider through an *interface of its own*: the one place money leaves."
 show CardPayments 3 8 "the shop's own interface over the card provider" --zoom 3-4
 
-## Scene 4: the code under test
-note "The code under test: today's refunds. Look at what it *sends* to the card."
+## Scene 4: the code under test works out the refund
+note "The code under test: today's refunds. It works out the price of the items that came back."
+show TodaysRefunds 21 27 "today's refunds" --zoom 23-24,26
+
+## Scene 5: what it sends to the card
+note "Now look at what it *sends* to the card."
 show TodaysRefunds 21 27 "today's refunds" --zoom 25
 
-## Scene 5: the weak test
-note "The *weak* test: everything is a mock, and it checks the calls were made."
-show MockEverythingTest 15 28 "the weak test" --zoom 26-27
+## Scene 6: the weak test's mocks
+note "The *weak* test: everything is a mock, told what to answer."
+show MockEverythingTest 15 28 "the weak test" --zoom 17-18,22
 
-## Scene 6: the strong test
-note "The *strong* test: a fake order book, one mock where money leaves, and an *argument captor*."
-show CapturedRefundTest 17 32 "the strong test" --zoom 21-22,29,31 --mark 19
+## Scene 7: the weak test's checks
+note "Then it checks the calls were made. Any refund will do."
+show MockEverythingTest 15 28 "the weak test" --zoom 24,26-27
 
-## Scene 7: the captor finds the bug
+## Scene 8: a fake order book
+note "The *strong* test: a fake order book, holding one real order."
+show CapturedRefundTest 17 32 "the strong test" --zoom 19
+
+## Scene 9: one mock, and a captor
+note "One mock, where money leaves, and an *argument captor* beside it."
+show CapturedRefundTest 17 32 "the strong test" --zoom 21-22
+
+## Scene 10: the refund the code sent
+note "The captor catches the refund the code sent. Its amount must be the mug's price."
+show CapturedRefundTest 17 32 "the strong test" --zoom 26,29-31
+
+## Scene 11: the captor finds the bug
 note "Run both tests against today's refunds:"
 run_live "./gradlew :lessons:mockito-well-used:test -Pcode=today"
 callout "The weak test passes. The captor shows the card got the whole order back: 3750 cents, not 1250."
 
-## Scene 8: the fixed refunds
+## Scene 12: the fixed refunds
 note "The refunds that send the price of the returned items:"
 show FixedRefunds 21 27 "the fixed refunds" --zoom 25
 run_live "./gradlew :lessons:mockito-well-used:test"

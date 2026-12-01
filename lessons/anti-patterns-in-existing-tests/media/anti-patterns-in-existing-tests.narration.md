@@ -26,19 +26,27 @@ closing slides have their own narration, in
    tests share one counter, so they only pass in the order the annotation sets.
 8. This test class mocks everything. A mock is a stand-in that records how it was called. Five of them here, one for
    each thing the checkout uses, so its tests check the calls the code makes, and little of what it does.
-9. Here are the checks. Each kind of anti-pattern is one ArchUnit rule about a test: disabled, five or more mock
-   fields, no real assertion, a fixed method order, and a sleep in the test or its set-up.
-   A real assertion is a call to AssertJ, to JUnit's assertions, or to Mockito's verify, but not one that checks only
-   that an answer exists. At the bottom, the mock rule counts the fields marked with Mockito's mock annotation.
-10. Two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks out
-    every test among them. No test runs. The first test lists every finding, with its test, file and line, and never
-    fails on an old one. The second is the ratchet, which turns one way only. It compares the findings with the
-    register, and fails on any finding missing from the register, and on any row whose finding has gone.
-11. We run the checks with no register yet. [pause 1s] The list names 9 anti-patterns in 8 of the 13 tests, each with
+9. Now for the checks. Each kind of anti-pattern is one ArchUnit rule about a test, one to a line. Is it disabled?
+   Does its class have five or more mock fields? Does it make no real assertion? Does its class fix the order its
+   tests run in? And does it sleep, in the test or in its set-up?
+10. So what counts as a real assertion? A call to AssertJ, to JUnit's assertions, or to Mockito's verify. The short
+    list above takes out the calls that only check an answer exists. They pass whatever the code does, so a test that
+    makes only those has no real assertion.
+11. At the bottom, the mock rule counts the fields marked with Mockito's mock annotation. The checkout's old test class
+    has five of them, so each of its tests counts as mocking everything.
+12. Next, two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks
+    out every test among them. No test runs. Then the rules turn those tests into findings. And the test reads in the register the
+    build names.
+13. The first test lists every finding, with its test, file and line, and writes them to a report for triage. Its one
+    check is that each rule found at least one test. So it never fails on an old anti-pattern.
+14. The second test is the ratchet, which turns one way only. It compares the findings with the register. It fails on
+    any finding missing from the register. And it fails on any row whose finding has gone, so the register stays
+    true.
+15. We run the checks with no register yet. [pause 1s] The list names 9 anti-patterns in 8 of the 13 tests, each with
     its file and line. None is in the register, so the ratchet fails, and says 9 are missing. The first step is to
     write them down.
-12. Here is the register, written down after triage. One row for each finding, with its decision. The disabled test goes
+16. Here is the register, written down after triage. One row for each finding, with its decision. The disabled test goes
     to the shop's owner. We fix the tests that wait or depend on order with the flaky tests, strengthen the rest, and
     delete none.
-13. We run the same checks with the register. [pause 1s] All 5 tests pass. Every finding has its decision beside it, and
+17. We run the same checks with the register. [pause 1s] All 5 tests pass. Every finding has its decision beside it, and
     a new anti-pattern would now fail the build.

@@ -17,30 +17,53 @@ show lessons/mutation-testing/pit-in-your-build.gradle.kts 3 13 "PIT in your own
 note "Step 3: one of PIT's options chooses the *weak* tests or the *strong* tests."
 show lessons/mutation-testing/example/build.gradle.kts 11 21 "lesson build file" --zoom 12-16,20
 
-## Scene 4: the code under test
-note "The code under test: discountPercent works out the discount, and finalPrice takes it off the total."
-show DiscountCalculator 18 40 --zoom 23-25
+## Scene 4: the code under test, its inputs
+note "The code under test: the discount for an order total, and whether the customer is loyal."
+show DiscountCalculator 18 40 --zoom 18-21
 
-## Scene 5: the weak tests
+## Scene 5: the code under test, the boundaries
+note "From £100, 10% off. From £50, 5%. Below that, nothing."
+show DiscountCalculator 18 40 --zoom 23-29
+
+## Scene 6: the code under test, the bonus and the price
+note "Loyal customers get 2% more, and the final price takes the discount off the total."
+show DiscountCalculator 18 40 --zoom 30-33,37-39
+
+## Scene 7: a weak test checks more than zero
 note "The *weak* tests. Every line of the calculator runs, so line coverage is 100%."
-note "Each comment says what the test fails to check."
+show DiscountCalculatorWeakTest 18 39 --zoom 20-21
+
+## Scene 8: a weak test far from the boundary
+note "Each comment says what the test fails to check. This one is far from both boundaries."
 show DiscountCalculatorWeakTest 18 39 --zoom 26-27
 
-## Scene 6: the weak test that checks a number is not null
+## Scene 9: a weak test that checks nothing
+note "This one calls the code, and checks nothing at all."
+show DiscountCalculatorWeakTest 18 39 --zoom 37-38
+
+## Scene 10: the weak test that checks a number is not null
 note "The last *weak* test checks that the final price is not null. An int never is, so the check can't fail."
 show DiscountCalculatorWeakTest 47 51 --zoom 49-50
 
-## Scene 7: PIT on the weak tests
+## Scene 11: PIT on the weak tests
 note "Run PIT against the *weak* tests. For every planted bug it shows which tests ran, and whether one failed."
 run_live "./gradlew :lessons:mutation-testing:pitest -Pcode=today"
 show DiscountCalculator 18 40 --mark 19,23,25,30,31,33,39 --zoom 25
 callout "Line 25: if >= 5_000 became > 5_000, an order of exactly £50 would lose its discount, and no test checks an order of exactly £50."
 
-## Scene 8: the strong tests
+## Scene 12: both sides of every boundary
 note "The *strong* tests check exact values, on both sides of every boundary."
-show DiscountCalculatorStrongTest 18 40 --zoom 22-23
+show DiscountCalculatorStrongTest 18 48 --zoom 21-25
 
-## Scene 9: PIT on the strong tests
+## Scene 13: the loyalty bonus exactly
+note "The loyalty bonus, exactly: 2% more, with and without a discount."
+show DiscountCalculatorStrongTest 18 48 --zoom 32-33
+
+## Scene 14: the final price exactly
+note "And the final price, to the penny."
+show DiscountCalculatorStrongTest 18 48 --zoom 45-46
+
+## Scene 15: PIT on the strong tests
 note "Run PIT against the *strong* tests:"
 run_live "./gradlew :lessons:mutation-testing:pitest"
 show DiscountCalculator 18 40 --mark 19,23,25,30,31,33,39

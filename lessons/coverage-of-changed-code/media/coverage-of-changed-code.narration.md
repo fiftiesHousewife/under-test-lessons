@@ -24,18 +24,22 @@ spoken: short sentences, no commands read aloud.
 7. Step six. The coverage gate now counts only the changed classes, and asks for every one of their lines to run. We
    run it with the same tests. [pause 1s] This time, the gate passes.
 8. Here is the change. The percent off method takes how many of one item are on the line. 50 or more get 10 percent
-   off. 10 or more get 5 percent. Fewer get nothing. The line total method multiplies the unit price, in pence, by
-   the quantity, and takes off the discount, rounded down.
-9. Next, the change's weak test. It runs every new line, so the changed code's line coverage is 100
-   percent. But it checks nothing exact. It buys 20 and 60 items, far from either boundary. And it checks only that
-   the price is positive, or lower than the full price.
-10. We run PIT with the weak test. Every line it reports is in the bulk discount class. The old classes are left
+   off. 10 or more get 5 percent. Fewer get nothing. [pause 600ms] Each boundary is one comparison, so a slip of one
+   item at either boundary changes the discount.
+9. Below it, the line total method multiplies the unit price, in pence, by the quantity. Then it takes off the
+   discount, rounded down to a whole penny.
+10. Next, the change's weak test. The first check buys 3 items, and asks only that the price is positive.
+11. The other two buy 20 and 60 items, far from either boundary. They check only that the price is lower than the
+    full price. [pause 600ms] Together, the three run every new line, so the changed code's line coverage is 100
+    percent. But they check nothing exact.
+12. We run PIT with the weak test. Every line it reports is in the bulk discount class. The old classes are left
     alone, so the run stays quick. Line coverage is 100 percent, but 5 of the 11 planted bugs survive, so the gate
     fails the build. Look at line 17. When greater than or equal to 10 [pause 300ms] becomes just greater than 10, a
     line of exactly 10 items loses its discount. No test buys exactly 10 items, so every test still passes.
-11. The strong test does more. It checks the percent off on both sides of each boundary: 9 and 10 items, 49 and 50. It
-    also checks exact prices. 10 items at 1 pound 99 come to 18 pounds 91, with the half penny rounded down. A strong
-    test fails when the code is wrong. A weak test passes anyway.
-12. Last, we run PIT with the strong test. Line coverage is the same, 100 percent, and the test catches all 11 planted
+13. The strong test does more. It checks the percent off on both sides of each boundary: 9 and 10 items, 49 and 50. A
+    slip at either boundary changes one of these answers.
+14. It also checks exact prices. 10 items at 1 pound 99 come to 18 pounds 91, with the half penny of discount rounded
+    down. A strong test fails when the code is wrong. A weak test passes anyway.
+15. Last, we run PIT with the strong test. Line coverage is the same, 100 percent, and the test catches all 11 planted
     bugs, so the gate passes. [pause 1s] The old code waits for its own tests, but nothing new gets in without strong
     ones.

@@ -298,14 +298,38 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 28                  .because(&quot;the rest of the shop reaches the queue through the MessageQueue interface&quot;);</mark>
  29          rule.check(classes);
  30      }</pre></figure></main><aside class="notes">This ArchUnit rule keeps it that way. It reads the shop's compiled classes. No class outside the connection code may depend on the queue's client library. So every other class goes through the interface, and a test can always hand it the fake.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/184c0f9d62245e72.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's order placement</li><li class="point">Look at where it commits</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's order placement</figcaption><pre> 16      public void place(final String orderId, final int centimes) {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test tells the warehouse</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's order placement</li><li class="point">First it tells the warehouse about the order</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's order placement</figcaption><pre> 16      public void place(final String orderId, final int centimes) {
+<mark> 17          queue.send(&quot;orders&quot;, orderId + &quot; &quot; + centimes);</mark>
+ 18          queue.commit();
+ 19          if (centimes &gt; FRAUD_CHECK_CENTIMES) { // TODAY, too: an order of exactly CHF 100 is left out
+ 20              queue.send(&quot;fraud-checks&quot;, orderId + &quot; &quot; + centimes);
+ 21          }
+ 22      }</pre></figure></main><aside class="notes">Here is the code under test, today's order placement. Its first line sends the order to the warehouse, on the orders topic. So far, the message is only waiting in the queue.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/95c49dbff3d9eed6.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test commits</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it commits, so the queue delivers what was sent so far</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's order placement</figcaption><pre> 16      public void place(final String orderId, final int centimes) {
  17          queue.send(&quot;orders&quot;, orderId + &quot; &quot; + centimes);
 <mark> 18          queue.commit();</mark>
+ 19          if (centimes &gt; FRAUD_CHECK_CENTIMES) { // TODAY, too: an order of exactly CHF 100 is left out
+ 20              queue.send(&quot;fraud-checks&quot;, orderId + &quot; &quot; + centimes);
+ 21          }
+ 22      }</pre></figure></main><aside class="notes">The next line commits. The queue delivers every message sent before a commit, so the warehouse message goes out. Look at where the commit sits: in the middle, not at the end.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/b0dc554147875fad.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test sends the fraud check</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only after the commit does a big order go to the fraud check</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's order placement</figcaption><pre> 16      public void place(final String orderId, final int centimes) {
+ 17          queue.send(&quot;orders&quot;, orderId + &quot; &quot; + centimes);
+ 18          queue.commit();
 <mark> 19          if (centimes &gt; FRAUD_CHECK_CENTIMES) { // TODAY, too: an order of exactly CHF 100 is left out</mark>
 <mark> 20              queue.send(&quot;fraud-checks&quot;, orderId + &quot; &quot; + centimes);</mark>
- 21          }
- 22      }</pre></figure></main><aside class="notes">Here is the code under test, today's order placement. It tells the warehouse about every order, and sends big orders for a fraud check. Look at where it commits: before the fraud check message is sent.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/1611b55dfbd7ce69.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The mock test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test with a mock queue, made by Mockito</li><li class="point">It checks each call was made</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the mock test</figcaption><pre><mark> 15      private final MessageQueue queue = mock(MessageQueue.class);</mark>
+<mark> 21          }</mark>
+ 22      }</pre></figure></main><aside class="notes">Only now does the code look at the amount. A big order gets a second message, for the fraud check. But it comes after the commit, and there's no commit after it. So the fraud check message is sent, and never delivered.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/6cafa138aabd0926.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The mock queue</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test with a mock queue, made by Mockito</li><li class="point">It places one big order</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the mock test</figcaption><pre><mark> 15      private final MessageQueue queue = mock(MessageQueue.class);</mark>
+ 16  
+ 17      @Test
+ 18      void bigOrderSendsBothMessagesAndCommits() {
+<mark> 19          Placements.using(queue).place(&quot;A-1&quot;, 15_000);</mark>
+ 20  
+ 21          verify(queue).send(&quot;orders&quot;, &quot;A-1 15000&quot;);
+ 22          verify(queue).send(&quot;fraud-checks&quot;, &quot;A-1 15000&quot;);
+ 23          verify(queue).commit();
+ 24      }</pre></figure></main><aside class="notes">This is a test with a mock queue, made by calling Mockito's mock method. The mock only records the calls made. It holds and delivers no messages. The test places a big order.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/a98b8f859bd38162.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The mock test's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks each call was made</li><li class="point">Not their order, and not what the queue delivered</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the mock test</figcaption><pre><mark> 15      private final MessageQueue queue = mock(MessageQueue.class);</mark>
  16  
  17      @Test
  18      void bigOrderSendsBothMessagesAndCommits() {
@@ -314,8 +338,28 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 21          verify(queue).send(&quot;orders&quot;, &quot;A-1 15000&quot;);</mark>
 <mark> 22          verify(queue).send(&quot;fraud-checks&quot;, &quot;A-1 15000&quot;);</mark>
 <mark> 23          verify(queue).commit();</mark>
- 24      }</pre></figure></main><aside class="notes">This is a test with a mock queue, made by calling Mockito's mock method. The mock only records the calls made. The test places a big order, and checks that each call was made: both messages, and the commit.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/499ab8b95e4b22e9.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake</h1><div class="rule"></div><ul class="scene-points"><li class="point">A fake queue</li><li class="point">It holds messages until commit, then delivers them, like the real queue</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the fake queue</figcaption><pre> 10  public final class InMemoryMessageQueue implements MessageQueue {
+ 24      }</pre></figure></main><aside class="notes">Then come three checks: the warehouse message was sent, the fraud check message was sent, and the queue committed. Every one of those calls was made. The test never asks in what order. Mockito could check the order too. But then the test would repeat the queue's rule, that only messages sent before a commit are delivered. And every test would have to repeat it. That's why the late message went unnoticed.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/9e4029f2233f647b.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake holds each message</h1><div class="rule"></div><ul class="scene-points"><li class="point">A fake queue, in memory</li><li class="point">Sending only puts a message on a waiting list</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the fake queue</figcaption><pre> 10  public final class InMemoryMessageQueue implements MessageQueue {
+ 11  
+ 12      private final Map&lt;String, List&lt;String&gt;&gt; pending = new LinkedHashMap&lt;&gt;();
+ 13      private final Map&lt;String, List&lt;String&gt;&gt; arrived = new LinkedHashMap&lt;&gt;();
+ 14  
+ 15      @Override
+<mark> 16      public void send(final String topic, final String message) {</mark>
+<mark> 17          pending.computeIfAbsent(topic, t -&gt; new ArrayList&lt;&gt;()).add(message);</mark>
+ 18      }
+ 19  
+ 20      @Override
+ 21      public void commit() {
+ 22          pending.forEach((topic, messages) -&gt; arrived.computeIfAbsent(topic, t -&gt; new ArrayList&lt;&gt;()).addAll(messages));
+ 23          pending.clear();
+ 24      }
+ 25  
+ 26      /** The messages delivered on a topic so far. */
+ 27      public List&lt;String&gt; delivered(final String topic) {
+ 28          return List.copyOf(arrived.getOrDefault(topic, List.of()));
+ 29      }</pre></figure></main><aside class="notes">Next, the fake queue, kept in memory. It implements the same interface. Sending adds the message to a list of waiting messages, one list for each topic. Nothing is delivered yet.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/96f9e8747e13bb29.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake delivers on commit</h1><div class="rule"></div><ul class="scene-points"><li class="point">Committing delivers every waiting message, like the real queue</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the fake queue</figcaption><pre> 10  public final class InMemoryMessageQueue implements MessageQueue {
  11  
  12      private final Map&lt;String, List&lt;String&gt;&gt; pending = new LinkedHashMap&lt;&gt;();
  13      private final Map&lt;String, List&lt;String&gt;&gt; arrived = new LinkedHashMap&lt;&gt;();
@@ -334,15 +378,23 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  26      /** The messages delivered on a topic so far. */
  27      public List&lt;String&gt; delivered(final String topic) {
  28          return List.copyOf(arrived.getOrDefault(topic, List.of()));
- 29      }</pre></figure></main><aside class="notes">Next, the fake queue, kept in memory. It implements the same interface. Sending adds a message to a list of waiting messages. Committing moves every waiting message to the delivered list. It is a few lines of ordinary code.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/2e316860cc28e45f.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test with the fake</li><li class="point">It checks what was delivered</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the fake test</figcaption><pre> 13      @Test
+ 29      }</pre></figure></main><aside class="notes">Committing moves every waiting message to the delivered lists, and empties the waiting ones. That is the queue's rule, written once, in a few lines of ordinary code.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/dccd77aa81e93402.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake test places an order</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test with the fake</li><li class="point">It places the same big order</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the fake test</figcaption><pre> 13      @Test
+ 14      void bigOrderReachesTheWarehouseAndTheFraudCheck() {
+<mark> 15          Placements.using(queue).place(&quot;A-1&quot;, 15_000);</mark>
+ 16  
+ 17          assertAll(
+ 18                  () -&gt; assertThat(queue.delivered(&quot;orders&quot;)).as(&quot;orders&quot;).containsExactly(&quot;A-1 15000&quot;),
+ 19                  () -&gt; assertThat(queue.delivered(&quot;fraud-checks&quot;)).as(&quot;fraud checks&quot;).containsExactly(&quot;A-1 15000&quot;));
+ 20      }</pre></figure></main><aside class="notes">And a test with the fake. It places the same kind of order: 15000 centimes, that's 150 francs. Big enough for a fraud check.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/444faf1a0b0423ca.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake test's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks what was delivered on each topic, not which calls were made</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the fake test</figcaption><pre> 13      @Test
  14      void bigOrderReachesTheWarehouseAndTheFraudCheck() {
  15          Placements.using(queue).place(&quot;A-1&quot;, 15_000);
  16  
  17          assertAll(
 <mark> 18                  () -&gt; assertThat(queue.delivered(&quot;orders&quot;)).as(&quot;orders&quot;).containsExactly(&quot;A-1 15000&quot;),</mark>
 <mark> 19                  () -&gt; assertThat(queue.delivered(&quot;fraud-checks&quot;)).as(&quot;fraud checks&quot;).containsExactly(&quot;A-1 15000&quot;));</mark>
- 20      }</pre></figure></main><aside class="notes">And a test with the fake. It places an order of 15000 centimes, that's 150 francs, and checks what was delivered, not which calls were made: one message to the warehouse, and one to the fraud check.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/b941614abfd67f5e.m4a"></audio></section>
+ 20      }</pre></figure></main><aside class="notes">Its checks ask what was delivered, not which calls were made: one message to the warehouse, and one to the fraud check. The queue's rule lives in the fake, so the test never has to repeat it.</aside><audio class="voice" preload="none" src="fake-behind-an-interface.deck-voice/3b2166467f12d8a5.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake finds the bug</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's order placement</li></ul><p class="callout">The mock test passes. The fake shows the fraud check never arrives: it was sent after the commit.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 16, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:fake-behind-an-interface:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:fake-behind-an-interface:test -Pcode=today\r\n"]
 [5.155, "o", "FakeQueueTest > bigOrderReachesTheWarehouseAndTheFraudCheck() \u001b[31mFAILED\u001b[0m\r\n"]

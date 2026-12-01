@@ -10,38 +10,65 @@ note "A day of *real* data: orders and payments, joined by account number."
 show lessons/masking-captured-data/example/src/test/resources/capture/orders.csv 1 8 "the day's orders" --mark 2,4,7
 show lessons/masking-captured-data/example/src/test/resources/capture/payments.csv 1 6 "the day's payments" --mark 2,4
 
-## Scene 2: the code under test
-note "The code under test: the shop's *two reports*."
+## Scene 2: the code under test, orders per customer
+note "The code under test: the shop's *two reports*. The first tells customers apart by email address."
+show DayReport 14 27 "the reports" --zoom 15-18
+
+## Scene 3: the code under test, unsettled accounts
+note "The second joins orders to payments by account number."
 show DayReport 14 27 "the reports" --zoom 22-26
 
-## Scene 3: the tests of the reports
-note "The tests of the reports, with the day's *real* answers:"
-show DayReportTest 13 27 "the reports' tests" --zoom 15-25
+## Scene 4: the tests use the masked day
+note "The tests of the reports run on the masked day. Ada placed 3 orders."
+show DayReportTest 13 27 "the reports' tests" --zoom 15,17-20
 
-## Scene 4: today's test data
-note "How the test data is made *today*: fixed text everywhere, and no rule for the note."
-show TodaysMasking 13 26 "today's test data" --zoom 17-23
+## Scene 5: the tests of the balances
+note "Ada's account owes 640 pence, and Lin's paid 500 too many."
+show DayReportTest 13 27 "the reports' tests" --zoom 22-26
 
-## Scene 5: the guard on the test data
-note "A *guard* on the test data: every field scanned, even ones without a rule."
-show TestDataHasNothingPersonalTest 15 21 "the guard" --mark 17,19
+## Scene 6: today's test data, the orders
+note "How the test data is made *today*: the same fixed text for every name, email and account."
+show TodaysMasking 13 26 "today's test data" --zoom 18-21
+
+## Scene 7: today's test data, the payments
+note "The payments get the fixed text too. The note has no rule at all."
+show TodaysMasking 13 26 "today's test data" --zoom 22-24
+
+## Scene 8: the guard knows the names
+note "A *guard* on the test data. It starts from the customers' real names."
+show TestDataHasNothingPersonalTest 15 21 "the guard" --zoom 17
+
+## Scene 9: the guard expects no findings
+note "It scans every field of the masked day, even ones without a rule, and expects no findings."
+show TestDataHasNothingPersonalTest 15 21 "the guard" --zoom 19-20
+
+## Scene 10: the shapes of personal numbers
+note "What it looks for: the shapes of personal numbers."
 show PersonalDataDetector 36 50 "the shapes of personal numbers" --zoom 38-48
 
-## Scene 6: the tests fail on today's test data
+## Scene 11: the tests fail on today's test data
 note "Run the tests on today's test data:"
 run_live "./gradlew :lessons:masking-captured-data:test -Pcode=today"
 callout "Fixed text merges every customer and account, so both reports' tests fail. And the notes still hold an email and a name."
 
-## Scene 7: the key
+## Scene 12: the key
 note "The fix starts with a *key*: fixed for the lesson, kept apart from the data in real use."
 show TestData 18 20 "the test data's key" --mark 18-20
 
-## Scene 8: keyed substitutes
-note "Keyed substitutes, from Java's HMAC. Same value, same key: same substitute."
-show KeyedSubstitutes 17 40 "keyed substitutes" --zoom 27-28,34
+## Scene 13: keyed substitutes, the key
+note "Keyed substitutes come from Java's HMAC, set up with the key."
+show KeyedSubstitutes 17 40 "keyed substitutes" --zoom 27-28
 
-## Scene 9: the fixed test data
-note "The fixed test data: keyed substitutes, and fixed text only where nothing joins:"
-show KeyedMasking 22 34 "the fixed test data" --zoom 24-32
+## Scene 14: keyed substitutes, the letters
+note "Same value, same key: same 16 letters."
+show KeyedSubstitutes 17 40 "keyed substitutes" --zoom 34-39
+
+## Scene 15: the fixed test data, the orders
+note "The fixed test data: a keyed substitute for each field that names a real person, in its own shape."
+show KeyedMasking 22 34 "the fixed test data" --zoom 25-29
+
+## Scene 16: the fixed test data, the payments
+note "The payments' accounts get the same substitutes, so the join still works:"
+show KeyedMasking 22 34 "the fixed test data" --zoom 30-32
 run_live "./gradlew :lessons:masking-captured-data:test"
 callout "The reports' tests get the day's real answers, and the guard finds nothing personal left."

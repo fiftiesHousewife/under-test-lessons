@@ -266,29 +266,62 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 23              waitInTheQueue();</mark>
  24          }
  25          outbox.add(message);
- 26      }</pre></figure></main><aside class="notes">Here is the code under test, the mail server as it runs today, in busy, shared continuous integration. Most messages go at once. But every third one waits 600 milliseconds in a queue. The code is right. It is only slower some of the time.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/abd76394dcb34ca4.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The sleeping test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Place an order, sleep 200 ms, then check</li><li class="point">Run 5 times</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the sleeping test</figcaption><pre> 14      @DisplayName(&quot;the confirmation is sent&quot;)
+ 26      }</pre></figure></main><aside class="notes">The code under test is the mail server as it runs today, in busy, shared continuous integration. Most messages go at once. But every third one waits 600 milliseconds in a queue. The code is right. It is only slower some of the time.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/c767bb18b289e0eb.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The sleeping test places an order</h1><div class="rule"></div><ul class="scene-points"><li class="point">The sleeping test runs 5 times</li><li class="point">Each run places an order</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the sleeping test</figcaption><pre> 14      @DisplayName(&quot;the confirmation is sent&quot;)
 <mark> 15      @RepeatedTest(value = 5, name = &quot;run {currentRepetition} of {totalRepetitions}&quot;)</mark>
 <mark> 16      void confirmsTheOrder(final RepetitionInfo run) throws InterruptedException {</mark>
 <mark> 17          final int order = run.getCurrentRepetition();</mark>
 <mark> 18          new OrderDesk(MAIL).placeOrder(order);</mark>
-<mark> 19  </mark>
+ 19  
+ 20          Thread.sleep(200);
+ 21  
+ 22          assertThat(MAIL.sent()).withFailMessage(&quot;no confirmation of order %d after 200 ms&quot;, order)
+ 23                  .contains(&quot;Order &quot; + order + &quot; confirmed&quot;);
+ 24      }</pre></figure></main><aside class="notes">Now, the sleeping test. Instead of the usual test annotation, it has JUnit's repeated test annotation, with a count of 5, so JUnit runs it 5 times and reports each run on its own. Each run places an order, numbered by the run.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/8094b3ba61cf09e4.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The sleeping test sleeps</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it sleeps 200 ms</li><li class="point">A guess at how long the confirmation takes</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the sleeping test</figcaption><pre> 14      @DisplayName(&quot;the confirmation is sent&quot;)
+ 15      @RepeatedTest(value = 5, name = &quot;run {currentRepetition} of {totalRepetitions}&quot;)
+ 16      void confirmsTheOrder(final RepetitionInfo run) throws InterruptedException {
+ 17          final int order = run.getCurrentRepetition();
+ 18          new OrderDesk(MAIL).placeOrder(order);
+ 19  
 <mark> 20          Thread.sleep(200);</mark>
  21  
  22          assertThat(MAIL.sent()).withFailMessage(&quot;no confirmation of order %d after 200 ms&quot;, order)
  23                  .contains(&quot;Order &quot; + order + &quot; confirmed&quot;);
- 24      }</pre></figure></main><aside class="notes">Now, the sleeping test. Instead of the usual test annotation, it has JUnit's repeated test annotation, with a count of 5, so JUnit runs it 5 times and reports each run on its own. Each run places an order, sleeps for 200 milliseconds, and then checks that the confirmation has gone. The sleep is a guess at how long that takes.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/f6c5e324edaa0e2c.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The waiting test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Awaitility checks every 50 ms, for at most 2 seconds</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the waiting test</figcaption><pre> 15      @DisplayName(&quot;the confirmation is sent&quot;)
+ 24      }</pre></figure></main><aside class="notes">Then the test sleeps for 200 milliseconds. The sleep is a guess at how long the confirmation takes. On the machine it was written on, the guess was always long enough.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/06b02f408045e71a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The sleeping test checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">After the sleep, it checks once that the confirmation has gone</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the sleeping test</figcaption><pre> 14      @DisplayName(&quot;the confirmation is sent&quot;)
+ 15      @RepeatedTest(value = 5, name = &quot;run {currentRepetition} of {totalRepetitions}&quot;)
+ 16      void confirmsTheOrder(final RepetitionInfo run) throws InterruptedException {
+ 17          final int order = run.getCurrentRepetition();
+ 18          new OrderDesk(MAIL).placeOrder(order);
+ 19  
+ 20          Thread.sleep(200);
+ 21  
+<mark> 22          assertThat(MAIL.sent()).withFailMessage(&quot;no confirmation of order %d after 200 ms&quot;, order)</mark>
+<mark> 23                  .contains(&quot;Order &quot; + order + &quot; confirmed&quot;);</mark>
+ 24      }</pre></figure></main><aside class="notes">After the sleep, it checks once that the confirmation has gone. There's no second look. If the mail server took longer than the guess, the run fails, though the code did nothing wrong.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/e95ce13b0dc064ab.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The waiting test's limits</h1><div class="rule"></div><ul class="scene-points"><li class="point">The waiting test places the same order</li><li class="point">Awaitility checks every 50 ms, for at most 2 seconds</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the waiting test</figcaption><pre> 15      @DisplayName(&quot;the confirmation is sent&quot;)
+<mark> 16      @RepeatedTest(value = 5, name = &quot;run {currentRepetition} of {totalRepetitions}&quot;)</mark>
+<mark> 17      void confirmsTheOrder(final RepetitionInfo run) {</mark>
+<mark> 18          final int order = run.getCurrentRepetition();</mark>
+<mark> 19          new OrderDesk(MAIL).placeOrder(order);</mark>
+ 20  
+<mark> 21          await(&quot;the confirmation of order &quot; + order)</mark>
+<mark> 22                  .atMost(Duration.ofSeconds(2))</mark>
+<mark> 23                  .pollInterval(Duration.ofMillis(50))</mark>
+ 24                  .until(() -&gt; MAIL.sent().contains(&quot;Order &quot; + order + &quot; confirmed&quot;));
+ 25      }</pre></figure></main><aside class="notes">The fix is to wait for the email, not for a fixed time. The waiting test runs 5 times too, and places the same order. With Awaitility, a library for tests that wait, it checks every 50 milliseconds, for at most 2 seconds. A longer sleep is no cure. It slows every run, and still fails on a slow enough day.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/b6bb48796390deb4.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What the waiting test waits for</h1><div class="rule"></div><ul class="scene-points"><li class="point">It waits for the result itself</li><li class="point">The confirmation in the mail server's sent list</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the waiting test</figcaption><pre> 15      @DisplayName(&quot;the confirmation is sent&quot;)
  16      @RepeatedTest(value = 5, name = &quot;run {currentRepetition} of {totalRepetitions}&quot;)
  17      void confirmsTheOrder(final RepetitionInfo run) {
  18          final int order = run.getCurrentRepetition();
  19          new OrderDesk(MAIL).placeOrder(order);
  20  
-<mark> 21          await(&quot;the confirmation of order &quot; + order)</mark>
-<mark> 22                  .atMost(Duration.ofSeconds(2))</mark>
-<mark> 23                  .pollInterval(Duration.ofMillis(50))</mark>
+ 21          await(&quot;the confirmation of order &quot; + order)
+ 22                  .atMost(Duration.ofSeconds(2))
+ 23                  .pollInterval(Duration.ofMillis(50))
 <mark> 24                  .until(() -&gt; MAIL.sent().contains(&quot;Order &quot; + order + &quot; confirmed&quot;));</mark>
- 25      }</pre></figure></main><aside class="notes">The fix is to wait for the email, not for a fixed time. The waiting test runs 5 times too. With Awaitility, it checks every 50 milliseconds whether the confirmation has gone, for at most 2 seconds, and goes on the moment it has. A longer sleep is no cure. It slows every run, and still fails on a slow enough day.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/70f27c5d913ed877.m4a"></audio></section>
+ 25      }</pre></figure></main><aside class="notes">What it waits for is the result itself: the confirmation in the list of messages the mail server has sent. The moment it's there, the test goes on. Only after 2 seconds without it does the test fail.</aside><audio class="voice" preload="none" src="finding-flaky-tests.deck-voice/33d2b6b5996eef5b.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Five runs find the flaky test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run both tests on today's busy machine</li></ul><p class="callout">Nothing changed between runs: run 3 waited 600 ms for the mail queue, longer than the test slept. The waiting test passed all 5.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 15, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:finding-flaky-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:finding-flaky-tests:test -Pcode=today\r\n"]
 [5.76, "o", "SleepingTest > the confirmation is sent > run 1 of 5 \u001b[32mPASSED\u001b[0m\r\n"]

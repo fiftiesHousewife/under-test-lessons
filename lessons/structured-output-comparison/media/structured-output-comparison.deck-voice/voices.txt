@@ -1,6 +1,8 @@
 # Who or what made each voice clip: "voice <key> <engine>" is the machine voice, from what it was given; "person <name>", or no line, a person's recording.
+04b3e03deab75178.m4a voice 931d9a3caebae400 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 156da716219e7336.m4a voice 98df4059383b1128 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 1cdceacd15c80657.m4a voice 5a8c13c82ff11d86 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
+44320d34f6b0a7e9.m4a voice 93c444ffa488c6ab kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 48df3b64feda2bf2.m4a voice ef15d443f9c3924a kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 4a34c5915533599f.m4a voice b44812508bcff907 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 568c9650ec3bbe31.m4a voice 0bfb2845b0ac7e10 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
@@ -8,7 +10,7 @@
 649de09c9173bcc5.m4a voice 88fbbb1c8c37a966 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 86b3f11e09c7a7c3.m4a voice c30b2cebc0750756 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 928bbad171938982.m4a voice ba01eeee33c42cea kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
-b00f847c2d867230.m4a voice 1714df21bc45d3be kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
+95bf5d3444e7a0b7.m4a voice 67e0f455a7ee786c kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 b6833c003a49cfd6.m4a voice 2a888ed883c8585d kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 cb3a9b555e76f4e0.m4a voice e7b6469b71c722d7 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 d11847f87cf79df9.m4a voice f839dd010d1b1d84 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7

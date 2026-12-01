@@ -22,19 +22,31 @@ note "The code under test: VAT at 20%. Twenty percent is a fifth, so it divides 
 show RoundingDownVat 9 12 --zoom 11
 
 ## Scene 5: the copy-pasted tests
-note "*Copy-pasted* tests: one method per case, and every amount is a round number."
-show VatCopyPasteTest 11 28 --zoom 22
+note "*Copy-pasted* tests: one method per case, each with its own name."
+show VatCopyPasteTest 11 28 --zoom 15-18
 
-## Scene 6: the parameterised test
-note "The *parameterised* test: the cases as a table, including every way a fifth of a penny can round."
-show VatParameterisedTest 13 30 --zoom 17-24
+## Scene 6: every amount a round number
+note "Every amount is a round number: each divides by five."
+show VatCopyPasteTest 11 28 --zoom 22,27
 
-## Scene 7: the table finds a bug
+## Scene 7: the parameterised test, its name
+note "The *parameterised* test: JUnit runs it once for each row, and names each run from its row."
+show VatParameterisedTest 13 30 --zoom 17
+
+## Scene 8: the parameterised test, its rows
+note "The rows: a net price and its VAT, including every way a fifth of a penny can round."
+show VatParameterisedTest 13 30 --zoom 18-27 --mark 22
+
+## Scene 9: the parameterised test, its one check
+note "One check, written once, run for every row."
+show VatParameterisedTest 13 30 --zoom 28-29
+
+## Scene 10: the table finds a bug
 note "Run the tests against the calculator in use today:"
 run_live "./gradlew :lessons:parameterised-tests:test -Pcode=today"
 callout "3 pence net should give 1 penny of VAT, and gives 0. The copy-pasted tests only checked amounts that divide by five."
 
-## Scene 8: the nearest-penny calculator
+## Scene 11: the nearest-penny calculator
 note "The calculator that rounds to the nearest penny:"
 show NearestPennyVat 6 9 --zoom 8
 run_live "./gradlew :lessons:parameterised-tests:test"

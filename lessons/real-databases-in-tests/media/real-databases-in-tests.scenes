@@ -20,18 +20,29 @@ show CustomerRepository 15 17 "today's query" --zoom 15-17
 ## Scene 4: the test on an in-memory database
 note "A test on *H2*, a database held in memory: quick, and not the database production uses."
 show InMemoryDatabaseTest 12 19 "the test on H2" --zoom 14-16
-show ThreeCustomers 13 20 "the three customers" --mark 16-18
 
-## Scene 5: the test on real PostgreSQL
+## Scene 5: the three customers
+note "Three customers, the same for both tests. Bob has never ordered."
+show ThreeCustomers 13 20 "the three customers" --zoom 16-18
+
+## Scene 6: what the test expects
+note "Who should sales call first? Bob, then the oldest order."
+show InMemoryDatabaseTest 12 19 "the test on H2" --zoom 18
+
+## Scene 7: the test starts real PostgreSQL
 note "The same test on *real PostgreSQL*, started by the test from jars, and stopped after."
-show RealPostgresTest 17 25 "the test on PostgreSQL" --zoom 19-21
+show RealPostgresTest 17 25 "the test on PostgreSQL" --zoom 19
 
-## Scene 6: PostgreSQL disagrees
+## Scene 8: the same customers, the same check
+note "The same three customers, and the same order expected."
+show RealPostgresTest 17 25 "the test on PostgreSQL" --zoom 20-23
+
+## Scene 9: PostgreSQL disagrees
 note "Run the tests against today's query:"
 run_live "./gradlew :lessons:real-databases-in-tests:test -Pcode=today"
 callout "H2 puts customers who never ordered first. PostgreSQL puts them last: sales would never call them."
 
-## Scene 7: the fixed query
+## Scene 10: the fixed query
 note "The query that says where customers who never ordered belong:"
 show CustomerRepository 19 21 "the fixed query" --zoom 19-21
 run_live "./gradlew :lessons:real-databases-in-tests:test"

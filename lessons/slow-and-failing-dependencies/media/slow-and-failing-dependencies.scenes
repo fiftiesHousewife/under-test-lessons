@@ -13,33 +13,57 @@ show libs.versions.toml "/^wiremock\\s|^jackson3\\s|jackson3-databind/" gradle/l
 note "Step 2: Jackson for the client's JSON. WireMock as a test dependency."
 show lessons/slow-and-failing-dependencies/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
 
-## Scene 3: the code under test
-note "The code under test: today's stock client. *No timeout*, and a failed connection is thrown on."
-show TodaysStockClient 26 37 "today's stock client" --zoom 29-32
+## Scene 3: the code under test sends the request
+note "The code under test: today's stock client. It sends the request with *no timeout*."
+show TodaysStockClient 26 37 "today's stock client" --zoom 29-30
 
-## Scene 4: WireMock as the supplier
+## Scene 4: a failed connection is thrown on
+note "When the connection fails, it throws the error on, to the customer's page."
+show TodaysStockClient 26 37 "today's stock client" --zoom 31-32
+
+## Scene 5: WireMock as the supplier
 note "Each test starts WireMock as the supplier, on a free port, and stops it after."
 show StockAnswerTest 19 31 "the stand-in supplier" --zoom 21,25,30
 
-## Scene 5: the weak tests
-note "The *weak* tests: the stand-in supplier answers at once, with stock or with 503."
-show StockAnswerTest 33 44 "the weak tests" --zoom 35,41
+## Scene 6: the weak test with stock
+note "The *weak* tests: the stand-in supplier answers at once, here with 12 in stock."
+show StockAnswerTest 33 44 "the weak tests" --zoom 34-36
 
-## Scene 6: a slow supplier
-note "The first *strong* test: WireMock answers 5 seconds late. The shop has 3 seconds."
-show SupplierFaultTest 43 48 "the slow supplier" --zoom 45-47
+## Scene 7: the weak test with an outage
+note "The second answers at once too, with 503. Nothing is slow, and no connection breaks."
+show StockAnswerTest 33 44 "the weak tests" --zoom 40-43
 
-## Scene 7: a broken connection
+## Scene 8: a slow supplier
+note "The first *strong* test: WireMock answers 5 seconds late."
+show SupplierFaultTest 43 48 "the slow supplier" --zoom 45
+
+## Scene 9: three seconds at most
+note "The shop has 3 seconds, and must say the supplier is unavailable."
+show SupplierFaultTest 43 48 "the slow supplier" --zoom 46-47
+
+## Scene 10: a broken connection
 note "The second *strong* test runs once for each fault: a reset, an empty answer, and garbage."
-show SupplierFaultTest 50 56 "the broken connection" --zoom 51,53,55
+show SupplierFaultTest 50 56 "the broken connection" --zoom 50-51
 
-## Scene 8: the supplier fails
+## Scene 11: each fault, the same answer
+note "WireMock breaks the connection. The shop must still answer, in time."
+show SupplierFaultTest 50 56 "the broken connection" --zoom 53-55
+
+## Scene 12: the supplier fails
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:slow-and-failing-dependencies:test -Pcode=today"
 callout "A slow supplier kept the shop waiting, and a broken connection became an exception, not an answer."
 
-## Scene 9: the fixed client
-note "The client with a connect and a read timeout, and a clear fallback:"
-show StockClient 24 43 "the fixed client" --zoom 25,33
+## Scene 13: the fix's connect timeout
+note "The fixed client: its HTTP client gets a *connect* timeout."
+show StockClient 24 43 "the fixed client" --zoom 25
+
+## Scene 14: the fix's read timeout
+note "Each request gets a *read* timeout too."
+show StockClient 24 43 "the fixed client" --zoom 33
+
+## Scene 15: a clear fallback
+note "A timeout, or any failed connection, becomes a clear answer: supplier unavailable."
+show StockClient 24 43 "the fixed client" --zoom 35-38
 run_live "./gradlew :lessons:slow-and-failing-dependencies:test"
 callout "Too slow, reset, empty or broken: the shop answers supplier unavailable within a second."

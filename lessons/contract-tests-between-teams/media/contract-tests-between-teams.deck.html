@@ -257,27 +257,50 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 10      testImplementation(libs.pact.consumer.junit5)</mark>
 <mark> 11      testImplementation(libs.pact.provider.junit5)</mark>
  12  }</pre></figure></main><aside class="notes">Step two. Add Pact's two JUnit libraries as test dependencies. One is for the team that calls the service, the consumer. The other is for the team that runs it, the provider. In a company they live in two repositories. Here they share one lesson.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/fa4e5d2a334688ed.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The consumer's code</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test, the consumer</li><li class="point">The order screen reads available from the stock service</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the order screen's client</figcaption><pre> 26      public StockLevel stockOf(final String sku) {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The consumer asks for an item</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test, the consumer</li><li class="point">The order screen asks the stock service for an item</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the order screen's client</figcaption><pre> 26      public StockLevel stockOf(final String sku) {
+<mark> 27          final HttpResponse&lt;String&gt; answer = get(stockService.resolve(&quot;/stock/&quot; + sku));</mark>
+<mark> 28          final JsonNode item = JSON.readTree(answer.body());</mark>
+<mark> 29          if (answer.statusCode() == NOT_FOUND) {</mark>
+<mark> 30              throw new NoSuchItemException(item.path(&quot;error&quot;).asString());</mark>
+<mark> 31          }</mark>
+ 32          return new StockLevel(item.required(&quot;sku&quot;).asString(), item.required(&quot;available&quot;).asInt());
+ 33      }</pre></figure></main><aside class="notes">Here is the code under test, starting with the consumer, the order screen's client. It asks the stock service for the item by its code. If the service answers 404, which means not found, the shop doesn't stock the item.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/65d73ea28cb25935.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The consumer reads two fields</h1><div class="rule"></div><ul class="scene-points"><li class="point">It reads two fields from the answer</li><li class="point">The item's code, and available</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the order screen's client</figcaption><pre> 26      public StockLevel stockOf(final String sku) {
  27          final HttpResponse&lt;String&gt; answer = get(stockService.resolve(&quot;/stock/&quot; + sku));
  28          final JsonNode item = JSON.readTree(answer.body());
  29          if (answer.statusCode() == NOT_FOUND) {
  30              throw new NoSuchItemException(item.path(&quot;error&quot;).asString());
  31          }
 <mark> 32          return new StockLevel(item.required(&quot;sku&quot;).asString(), item.required(&quot;available&quot;).asInt());</mark>
- 33      }</pre></figure></main><aside class="notes">Here is the code under test, starting with the consumer, the order screen's client. It asks for the item by its code. A 404 means no such item. Otherwise it reads two fields from the answer: the code, and the whole number called available.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/4a00995fd77b6423.m4a"></audio></section>
+ 33      }</pre></figure></main><aside class="notes">Otherwise it reads two fields from the answer: the item's code, and the whole number called available. If either is missing, the client fails.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/1b610da0e8209f9d.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The provider's code today</h1><div class="rule"></div><ul class="scene-points"><li class="point">The provider</li><li class="point">Today's stock service</li><li class="point">A tidy-up renamed the field</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>today's stock service</figcaption><pre>  9      @Override
  10      public Map&lt;String, Object&gt; item(final String sku, final int count) {
  11          return Map.of(
  12                  &quot;sku&quot;, sku,
 <mark> 13                  &quot;quantityInStock&quot;, count); // renamed from &quot;available&quot; in a tidy-up</mark>
  14      }</pre></figure></main><aside class="notes">And the provider: today's stock service. A tidy-up renamed the field called available. Its new name is quantity in stock. The order screen's team never heard about it.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/2dfce8f70b470d72.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The order screen's weak tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">The order screen's weak tests, against a stand-in its own team wrote</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's stand-in</figcaption><pre> 14  final class HandWrittenStockService implements AutoCloseable {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The order screen's stand-in</h1><div class="rule"></div><ul class="scene-points"><li class="point">The order screen's weak tests run against a stand-in its own team wrote</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the order screen's stand-in</figcaption><pre> 14  final class HandWrittenStockService implements AutoCloseable {
  15  
-<mark> 16      private static final String KETTLE = &quot;{\&quot;sku\&quot;: \&quot;KETTLE-01\&quot;, \&quot;available\&quot;: 3}&quot;;</mark></pre><figcaption>the order screen's weak tests</figcaption><pre> 19      @Test
+<mark> 16      private static final String KETTLE = &quot;{\&quot;sku\&quot;: \&quot;KETTLE-01\&quot;, \&quot;available\&quot;: 3}&quot;;</mark></pre></figure></main><aside class="notes">These are the order screen's weak tests. They run against a stand-in its own team wrote. It always answers with the same kettle, and a field called available.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/61ae6c920f5b443a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The order screen's weak test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The test asks the stand-in for the kettle, and gets the field it expects</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's weak tests</figcaption><pre> 19      @Test
  20      void readsHowManyAreAvailable() {
- 21          assertThat(client.stockOf(&quot;KETTLE-01&quot;)).isEqualTo(new StockLevel(&quot;KETTLE-01&quot;, 3));
- 22      }</pre></figure></main><aside class="notes">These are the order screen's weak tests. They run against a stand-in its own team wrote, which answers exactly what they expect: a field called available. So they pass, whatever the real stock service sends.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/079011f699bc971a.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stock service's weak tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">The stock service's own weak tests</li><li class="point">The status code and the item's code</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the stock service's weak tests</figcaption><pre> 36      @Test
+<mark> 21          assertThat(client.stockOf(&quot;KETTLE-01&quot;)).isEqualTo(new StockLevel(&quot;KETTLE-01&quot;, 3));</mark>
+ 22      }</pre></figure></main><aside class="notes">The test asks for the kettle, and checks the client read three of them. The stand-in answers exactly what the test expects. So it passes, whatever the real stock service sends.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/55a6ee073fda4c52.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stock service's weak test asks</h1><div class="rule"></div><ul class="scene-points"><li class="point">The stock service's own weak test puts three kettles on the shelves, and asks for one</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the stock service's weak tests</figcaption><pre> 36      @Test
+ 37      void anItemOnTheShelves() throws IOException, InterruptedException {
+<mark> 38          shelves.put(&quot;KETTLE-01&quot;, 3);</mark>
+<mark> 39          final HttpResponse&lt;String&gt; answer = get(&quot;/stock/KETTLE-01&quot;);</mark>
+<mark> 40          final JsonNode item = JSON.readTree(answer.body());</mark>
+ 41          assertAll(
+ 42                  () -&gt; assertThat(answer.statusCode()).isEqualTo(200),
+ 43                  () -&gt; assertThat(item.path(&quot;sku&quot;).asString()).isEqualTo(&quot;KETTLE-01&quot;));
+ 44      }
+ 45  
+ 46      @Test
+ 47      void anItemNobodyStocks() throws IOException, InterruptedException {
+ 48          assertThat(get(&quot;/stock/TOASTER-99&quot;).statusCode()).isEqualTo(404);
+ 49      }</pre></figure></main><aside class="notes">The stock service has weak tests of its own. This one puts three kettles on the shelves, and asks the real service for the kettle.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/c1fc6802cd8991b3.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stock service's weak checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks the status code and the item's code, and no other field</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the stock service's weak tests</figcaption><pre> 36      @Test
  37      void anItemOnTheShelves() throws IOException, InterruptedException {
  38          shelves.put(&quot;KETTLE-01&quot;, 3);
  39          final HttpResponse&lt;String&gt; answer = get(&quot;/stock/KETTLE-01&quot;);
@@ -290,22 +313,52 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  46      @Test
  47      void anItemNobodyStocks() throws IOException, InterruptedException {
  48          assertThat(get(&quot;/stock/TOASTER-99&quot;).statusCode()).isEqualTo(404);
- 49      }</pre></figure></main><aside class="notes">And the stock service's own weak tests. They check the status code and the item's code. Nothing in them says which fields the order screen reads, so they pass after the rename too. The break would show only when the two services meet.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/89b111933eaeba7e.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The interaction in the pact</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong tests, the consumer's side</li><li class="point">Each answer the order screen relies on, as an interaction in a pact</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's pact</figcaption><pre><mark> 21  @ExtendWith(PactConsumerTestExt.class)</mark>
+ 49      }</pre></figure></main><aside class="notes">Then it checks two things: the status code, and the item's code. Nothing in it says which fields the order screen reads, so it passes after the rename too. The break would show only when the two services meet.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/0bec8a3ff55c5a12.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The pact's consumer and provider</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong tests, the consumer's side</li><li class="point">Pact runs the test, between the order screen and the stock service</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's pact</figcaption><pre><mark> 21  @ExtendWith(PactConsumerTestExt.class)</mark>
 <mark> 22  @PactTestFor(providerName = &quot;stock-service&quot;)</mark>
  23  class StockClientPactTest {
  24  
 <mark> 25      @Pact(consumer = &quot;order-screen&quot;)</mark>
  26      V4Pact aKettleInStock(final PactDslWithProvider stockService) {
  27          return stockService
+ 28                  .given(&quot;three kettles are in stock&quot;)
+ 29                  .uponReceiving(&quot;a request for the kettle's stock&quot;)
+ 30                  .path(&quot;/stock/KETTLE-01&quot;).method(&quot;GET&quot;)
+ 31                  .willRespondWith().status(200)
+ 32                  .body(new PactDslJsonBody()
+ 33                          .stringValue(&quot;sku&quot;, &quot;KETTLE-01&quot;)
+ 34                          .integerType(&quot;available&quot;, 3)) // any whole number, named &quot;available&quot;
+ 35                  .toPact(V4Pact.class);</pre></figure></main><aside class="notes">The strong tests start with the consumer. Two annotations at the top hand the test to Pact, and name the provider, the stock service. A third, lower down, names the consumer, the order screen.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/6dbcc8632c8320bb.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The interaction's request</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each answer the order screen relies on is an interaction</li><li class="point">A state, a request, and a status</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's pact</figcaption><pre> 21  @ExtendWith(PactConsumerTestExt.class)
+ 22  @PactTestFor(providerName = &quot;stock-service&quot;)
+ 23  class StockClientPactTest {
+ 24  
+ 25      @Pact(consumer = &quot;order-screen&quot;)
+ 26      V4Pact aKettleInStock(final PactDslWithProvider stockService) {
+ 27          return stockService
 <mark> 28                  .given(&quot;three kettles are in stock&quot;)</mark>
 <mark> 29                  .uponReceiving(&quot;a request for the kettle's stock&quot;)</mark>
 <mark> 30                  .path(&quot;/stock/KETTLE-01&quot;).method(&quot;GET&quot;)</mark>
 <mark> 31                  .willRespondWith().status(200)</mark>
+ 32                  .body(new PactDslJsonBody()
+ 33                          .stringValue(&quot;sku&quot;, &quot;KETTLE-01&quot;)
+ 34                          .integerType(&quot;available&quot;, 3)) // any whole number, named &quot;available&quot;
+ 35                  .toPact(V4Pact.class);</pre></figure></main><aside class="notes">Below it, the order screen's team writes down an answer it relies on, as an interaction in a pact. Given three kettles in stock, a request for the kettle gets 200, which means OK.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/10320958e62fc6fd.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The interaction's body</h1><div class="rule"></div><ul class="scene-points"><li class="point">The body holds the item's code, and a whole number called available</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's pact</figcaption><pre> 21  @ExtendWith(PactConsumerTestExt.class)
+ 22  @PactTestFor(providerName = &quot;stock-service&quot;)
+ 23  class StockClientPactTest {
+ 24  
+ 25      @Pact(consumer = &quot;order-screen&quot;)
+ 26      V4Pact aKettleInStock(final PactDslWithProvider stockService) {
+ 27          return stockService
+ 28                  .given(&quot;three kettles are in stock&quot;)
+ 29                  .uponReceiving(&quot;a request for the kettle's stock&quot;)
+ 30                  .path(&quot;/stock/KETTLE-01&quot;).method(&quot;GET&quot;)
+ 31                  .willRespondWith().status(200)
 <mark> 32                  .body(new PactDslJsonBody()</mark>
 <mark> 33                          .stringValue(&quot;sku&quot;, &quot;KETTLE-01&quot;)</mark>
 <mark> 34                          .integerType(&quot;available&quot;, 3)) // any whole number, named &quot;available&quot;</mark>
- 35                  .toPact(V4Pact.class);</pre></figure></main><aside class="notes">The strong tests start with the consumer. Two annotations at the top hand the test to Pact, and name the provider, the stock service. Below them, the order screen's team writes down an answer it relies on, as an interaction in a pact. Given three kettles in stock, a request for the kettle gets 200, which means OK. The body holds the item's code, and a whole number called available.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/b198a3522a34d15d.m4a"></audio></section>
+ 35                  .toPact(V4Pact.class);</pre></figure></main><aside class="notes">The body holds the item's code, and a whole number called available. The exact number doesn't matter. Its name and its type do.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/23d9896d53283016.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The client against Pact's stand-in</h1><div class="rule"></div><ul class="scene-points"><li class="point">Pact stands in for the stock service with exactly those answers</li><li class="point">The client runs against it, and the run writes the pact file</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the order screen's pact test</figcaption><pre> 37  
  38      @Test
 <mark> 39      @PactTestFor(pactMethod = &quot;aKettleInStock&quot;)</mark>
@@ -340,7 +393,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 38      from(layout.buildDirectory.dir(&quot;pacts&quot;))</mark>
 <mark> 39      into(layout.projectDirectory.dir(pactVersion.map { &quot;package-repository/order-screen-pacts/$it&quot; }))</mark>
  40  }</pre></figure></main><aside class="notes">This is the pact file, the agreement both teams check. The answer holds the field available, and a matching rule says it must be a whole number. Below the pact, a copy step in the build file stands in for publishing it. In a company, the order screen's build publishes the pact to the package repository, as a versioned artifact, numbered with the order screen's own version. Builds already publish their libraries there, so there is no new service to run. Here, a folder stands in for the package repository.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/806e99459124bdb2.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The provider's pact test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong tests, the provider's side</li><li class="point">Every interaction replayed against the real service</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>the stock service's pact test</figcaption><pre><mark> 18  @Provider(&quot;stock-service&quot;)</mark>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The provider's pact version</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong tests, the provider's side, start from one version of the pact</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>the stock service's pact test</figcaption><pre><mark> 18  @Provider(&quot;stock-service&quot;)</mark>
 <mark> 19  @PactFolder(&quot;package-repository/order-screen-pacts/1.0.0&quot;)</mark>
  20  class StockServicePactTest {
  21  
@@ -348,7 +401,34 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  23      private final StockServer service = StockServices.start(shelves);
  24  
  25      @BeforeEach
-<mark> 26      void pointPactAtTheService(final PactVerificationContext pact) {</mark>
+ 26      void pointPactAtTheService(final PactVerificationContext pact) {
+ 27          pact.setTarget(new HttpTestTarget(&quot;127.0.0.1&quot;, service.port()));
+ 28      }
+ 29  
+ 30      @AfterEach
+ 31      void stop() {
+ 32          service.close();
+ 33      }
+ 34  
+ 35      @TestTemplate
+ 36      @ExtendWith(PactVerificationInvocationContextProvider.class)
+ 37      void meetsThePact(final PactVerificationContext pact) {
+ 38          pact.verifyInteraction();
+ 39      }
+ 40  
+ 41      @State(&quot;three kettles are in stock&quot;)
+ 42      void threeKettles() {
+ 43          shelves.put(&quot;KETTLE-01&quot;, 3);
+ 44      }</pre></figure></main><aside class="notes">Over on the provider's side, the strong test names the version of the pact it checks, 1.0.0. That is how the provider's build pins each consumer version it supports. It reads the pact from that folder.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/ab472a35f9bcf9bf.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Every interaction replayed</h1><div class="rule"></div><ul class="scene-points"><li class="point">It starts the real stock service, and replays every interaction against it</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>the stock service's pact test</figcaption><pre> 18  @Provider(&quot;stock-service&quot;)
+ 19  @PactFolder(&quot;package-repository/order-screen-pacts/1.0.0&quot;)
+ 20  class StockServicePactTest {
+ 21  
+ 22      private final Shelves shelves = new Shelves();
+<mark> 23      private final StockServer service = StockServices.start(shelves);</mark>
+ 24  
+ 25      @BeforeEach
+ 26      void pointPactAtTheService(final PactVerificationContext pact) {
 <mark> 27          pact.setTarget(new HttpTestTarget(&quot;127.0.0.1&quot;, service.port()));</mark>
  28      }
  29  
@@ -357,16 +437,43 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  32          service.close();
  33      }
  34  
-<mark> 35      @TestTemplate</mark>
-<mark> 36      @ExtendWith(PactVerificationInvocationContextProvider.class)</mark>
-<mark> 37      void meetsThePact(final PactVerificationContext pact) {</mark>
+ 35      @TestTemplate
+ 36      @ExtendWith(PactVerificationInvocationContextProvider.class)
+ 37      void meetsThePact(final PactVerificationContext pact) {
 <mark> 38          pact.verifyInteraction();</mark>
+ 39      }
+ 40  
+ 41      @State(&quot;three kettles are in stock&quot;)
+ 42      void threeKettles() {
+ 43          shelves.put(&quot;KETTLE-01&quot;, 3);
+ 44      }</pre></figure></main><aside class="notes">It starts the real stock service, and points Pact at it. Then the test replays each interaction in the pact against the service, one run for each.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/bdd2c986b87bbdb0.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The provider state</h1><div class="rule"></div><ul class="scene-points"><li class="point">The state each interaction names is a method that sets up the shelves</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>the stock service's pact test</figcaption><pre> 18  @Provider(&quot;stock-service&quot;)
+ 19  @PactFolder(&quot;package-repository/order-screen-pacts/1.0.0&quot;)
+ 20  class StockServicePactTest {
+ 21  
+ 22      private final Shelves shelves = new Shelves();
+ 23      private final StockServer service = StockServices.start(shelves);
+ 24  
+ 25      @BeforeEach
+ 26      void pointPactAtTheService(final PactVerificationContext pact) {
+ 27          pact.setTarget(new HttpTestTarget(&quot;127.0.0.1&quot;, service.port()));
+ 28      }
+ 29  
+ 30      @AfterEach
+ 31      void stop() {
+ 32          service.close();
+ 33      }
+ 34  
+ 35      @TestTemplate
+ 36      @ExtendWith(PactVerificationInvocationContextProvider.class)
+ 37      void meetsThePact(final PactVerificationContext pact) {
+ 38          pact.verifyInteraction();
  39      }
  40  
 <mark> 41      @State(&quot;three kettles are in stock&quot;)</mark>
 <mark> 42      void threeKettles() {</mark>
 <mark> 43          shelves.put(&quot;KETTLE-01&quot;, 3);</mark>
-<mark> 44      }</mark></pre></figure></main><aside class="notes">And the provider's strong test. It names the version of the pact it checks, 1.0.0. That is how the provider's build pins each consumer version it supports. It reads the pact from that folder, starts the real stock service, and replays each interaction against it. The provider state, three kettles in stock, is the method at the bottom. It puts the kettles on the shelves first.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/7ee1c22c686bcbbd.m4a"></audio></section>
+<mark> 44      }</mark></pre></figure></main><aside class="notes">The provider state, three kettles in stock, is the method at the bottom. It puts the kettles on the shelves first, so the service has something to answer with.</aside><audio class="voice" preload="none" src="contract-tests-between-teams.deck-voice/1013a02ace8d8bd0.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The pact check names the field</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run every test against today's stock service</li></ul><p class="callout">Each team's own tests pass. The pact check names the field the order screen reads and the service no longer sends.</p></section><figure class="code" style="--code-size: 15px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 119, "height": 19, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:contract-tests-between-teams:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:contract-tests-between-teams:test -Pcode=today\r\n"]
 [6.17, "o", "StockClientPactTest > readsHowManyAreAvailable(MockServer) \u001b[32mPASSED\u001b[0m\r\n"]

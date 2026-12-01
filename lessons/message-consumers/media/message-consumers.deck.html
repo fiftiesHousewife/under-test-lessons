@@ -274,12 +274,33 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   5  payment=P-502;order=A-1002;customer=customer-19c2;cents=1250
 <mark>  6  payment=P-503;order=A-1003;customer=customer-7f3a;cents=12.50</mark>
   7  payment=P-504;order=A-1004;customer=customer-b804;cents=899</pre></figure></main><aside class="notes">These are the example messages. We collected them by browsing the payments queue in a test environment. Browsing reads every message without taking any off the queue. Then we masked them: each customer has a substitute that stays the same. Line 6 is the old till's message, for order A 1003. Its amount is in dollars, 12 dollars 50, where the others give cents.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/ff8755a20b14072c.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's consumer</li><li class="point">It acknowledges each message as it is received</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's consumer</figcaption><pre> 30      @Override
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, its session</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's consumer</li><li class="point">Its session acknowledges each message as it arrives</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's consumer</figcaption><pre> 30      @Override
  31      public void takeWaiting() throws JMSException {
  32          try (Connection connection = factory.createConnection();
 <mark> 33                  Session session = connection.createSession(Session.AUTO_ACKNOWLEDGE)) {</mark>
-<mark> 34              connection.start();</mark>
-<mark> 35              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));</mark>
+ 34              connection.start();
+ 35              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));
+ 36              for (Message message = payments.receive(QUIET.toMillis()); message != null;
+ 37                      message = payments.receive(QUIET.toMillis())) {
+ 38                  handle(message); // already acknowledged: the broker has forgotten it
+ 39              }
+ 40          }
+ 41      }
+ 42  
+ 43      @Override
+ 44      public void handle(final Message message) throws JMSException {
+ 45          try {
+ 46              book.record(PaymentMessages.read(message));
+ 47          } catch (PaymentNotRecorded notRecorded) {
+ 48              log.warn(&quot;A payment was not recorded, so it was skipped&quot;, notRecorded);
+ 49          }
+ 50      }</pre></figure></main><aside class="notes">Here is the code under test, today's consumer. The highlighted line opens its session, and asks it to acknowledge each message automatically, as soon as it arrives. Acknowledging tells the broker it can forget the message.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/990fc33af1d518e0.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, its loop</h1><div class="rule"></div><ul class="scene-points"><li class="point">It takes each waiting message in turn, already acknowledged</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's consumer</figcaption><pre> 30      @Override
+ 31      public void takeWaiting() throws JMSException {
+ 32          try (Connection connection = factory.createConnection();
+ 33                  Session session = connection.createSession(Session.AUTO_ACKNOWLEDGE)) {
+ 34              connection.start();
+ 35              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));
 <mark> 36              for (Message message = payments.receive(QUIET.toMillis()); message != null;</mark>
 <mark> 37                      message = payments.receive(QUIET.toMillis())) {</mark>
 <mark> 38                  handle(message); // already acknowledged: the broker has forgotten it</mark>
@@ -294,7 +315,28 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  47          } catch (PaymentNotRecorded notRecorded) {
  48              log.warn(&quot;A payment was not recorded, so it was skipped&quot;, notRecorded);
  49          }
- 50      }</pre></figure></main><aside class="notes">Here is the code under test, today's consumer. Its session acknowledges each message as soon as it arrives. That tells the broker to forget it, before the book records the payment. If recording fails, the consumer logs it, and moves on.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/872ab54292cc1720.m4a"></audio></section>
+ 50      }</pre></figure></main><aside class="notes">After that comes the loop. It takes each waiting message from the queue, and hands it on to be recorded. By then the message is already acknowledged. The broker has forgotten it, before the book records the payment.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/4dc6318ea0980f8e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, a failure</h1><div class="rule"></div><ul class="scene-points"><li class="point">When the book can't record a payment, the consumer logs it and moves on</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's consumer</figcaption><pre> 30      @Override
+ 31      public void takeWaiting() throws JMSException {
+ 32          try (Connection connection = factory.createConnection();
+ 33                  Session session = connection.createSession(Session.AUTO_ACKNOWLEDGE)) {
+ 34              connection.start();
+ 35              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));
+ 36              for (Message message = payments.receive(QUIET.toMillis()); message != null;
+ 37                      message = payments.receive(QUIET.toMillis())) {
+ 38                  handle(message); // already acknowledged: the broker has forgotten it
+ 39              }
+ 40          }
+ 41      }
+ 42  
+ 43      @Override
+ 44      public void handle(final Message message) throws JMSException {
+<mark> 45          try {</mark>
+<mark> 46              book.record(PaymentMessages.read(message));</mark>
+<mark> 47          } catch (PaymentNotRecorded notRecorded) {</mark>
+<mark> 48              log.warn(&quot;A payment was not recorded, so it was skipped&quot;, notRecorded);</mark>
+<mark> 49          }</mark>
+ 50      }</pre></figure></main><aside class="notes">Then the payment goes to the book. When the book refuses it, or the message can't be read, the consumer logs a warning, and moves on. That's the bug. Nothing puts the message back, so the payment is lost.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/a2585d0350dd8aa5.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fake payment book</h1><div class="rule"></div><ul class="scene-points"><li class="point">A fake payment book, in memory</li><li class="point">Busy the first time it gets each order it was given</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the fake payment book</figcaption><pre>  8  /** A payment book in memory that is busy the first time it sees each of the given orders, as a database can be. */
   9  public final class BusyOnceBook implements PaymentBook {
  10  
@@ -311,34 +353,43 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 21              throw new PaymentNotRecorded(&quot;the payment book is busy&quot;);</mark>
 <mark> 22          }</mark>
  23          payments.add(payment);
- 24      }</pre></figure></main><aside class="notes">Here is the fake payment book. It keeps payments in a list, in memory. The test names the orders it should be busy for. The first time the book gets a payment for one of them, it refuses, as a busy database would. After that, it records it.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/9cb1003a3304f28d.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test with a hand-built message</h1><div class="rule"></div><ul class="scene-points"><li class="point">A unit test with a hand-built message</li><li class="point">One good payment, and no broker</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the test with a hand-built message</figcaption><pre> 20      @Test
+ 24      }</pre></figure></main><aside class="notes">The fake payment book keeps payments in a list, in memory. The test names the orders it should be busy for. The first time the book gets a payment for one of them, it refuses, as a busy database would. After that, it records it.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/a66413741cf8dda1.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The hand-built message</h1><div class="rule"></div><ul class="scene-points"><li class="point">A unit test with a hand-built message</li><li class="point">A mock that holds one good payment</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the test with a hand-built message</figcaption><pre> 20      @Test
  21      void recordsThePaymentInAMessage() throws JMSException {
 <mark> 22          final TextMessage message = mock(TextMessage.class);</mark>
 <mark> 23          when(message.getText()).thenReturn(&quot;payment=P-501;order=A-1001;customer=customer-7f3a;cents=2599&quot;);</mark>
-<mark> 24  </mark>
-<mark> 25          Consumers.using(mock(ConnectionFactory.class), book).handle(message);</mark>
+ 24  
+ 25          Consumers.using(mock(ConnectionFactory.class), book).handle(message);
  26  
  27          assertThat(book.recorded()).as(&quot;payments recorded&quot;).containsExactly(new Payment(&quot;P-501&quot;, &quot;A-1001&quot;, 2599));
- 28      }</pre></figure></main><aside class="notes">This is a unit test with a hand-built message. It hands the consumer one good message, and checks the book recorded the payment. It passes. But there is no broker, so it can't tell when the consumer acknowledged the message, or what happens to one that fails.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/1cbb15cbc0c69e34.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A real broker in the test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A real broker, started inside each test</li><li class="point">No network, nothing on disk</li><li class="point">Set up as production's</li><li class="point">3 tries, then the dead-letter queue</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the broker in the test</figcaption><pre> 26  public final class EmbeddedBroker implements BeforeEachCallback, AfterEachCallback {
+ 28      }</pre></figure></main><aside class="notes">This is a unit test with a hand-built message. Mockito makes a stand-in message, and we tell it the text to return: one good payment, for order A 1001.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/66f0a0cb072eb957.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The hand-built test's check</h1><div class="rule"></div><ul class="scene-points"><li class="point">It hands the message to the consumer, with no broker, and checks the book</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the test with a hand-built message</figcaption><pre> 20      @Test
+ 21      void recordsThePaymentInAMessage() throws JMSException {
+ 22          final TextMessage message = mock(TextMessage.class);
+ 23          when(message.getText()).thenReturn(&quot;payment=P-501;order=A-1001;customer=customer-7f3a;cents=2599&quot;);
+ 24  
+<mark> 25          Consumers.using(mock(ConnectionFactory.class), book).handle(message);</mark>
+ 26  
+<mark> 27          assertThat(book.recorded()).as(&quot;payments recorded&quot;).containsExactly(new Payment(&quot;P-501&quot;, &quot;A-1001&quot;, 2599));</mark>
+ 28      }</pre></figure></main><aside class="notes">The test hands that message straight to the consumer, and checks the book recorded the payment. It passes. But it sends one good payment, once. It never sends the same payment twice. And there is no broker, so it can't tell when the consumer acknowledged the message, or what happens to one that fails.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/3a37fa85eb5b3a8f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A real broker in the test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A real broker, started inside each test</li><li class="point">No network, nothing on disk</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the broker in the test</figcaption><pre> 26  public final class EmbeddedBroker implements BeforeEachCallback, AfterEachCallback {
  27  
  28      public static final String DEAD_LETTERS = &quot;payments.dead-letter&quot;;
  29      private static final String ADDRESS = &quot;vm://0&quot;;
  30  
-<mark> 31      private final EmbeddedActiveMQ broker = new EmbeddedActiveMQ();</mark>
+ 31      private final EmbeddedActiveMQ broker = new EmbeddedActiveMQ();
  32      private final ActiveMQConnectionFactory connections = new ActiveMQConnectionFactory(ADDRESS);
  33  
  34      @Override
-<mark> 35      public void beforeEach(final ExtensionContext context) throws Exception {</mark>
- 36          final Configuration settings = new ConfigurationImpl()
+ 35      public void beforeEach(final ExtensionContext context) throws Exception {
+<mark> 36          final Configuration settings = new ConfigurationImpl()</mark>
 <mark> 37                  .setPersistenceEnabled(false)</mark>
- 38                  .setSecurityEnabled(false)
- 39                  .setJMXManagementEnabled(false)
+<mark> 38                  .setSecurityEnabled(false)</mark>
+<mark> 39                  .setJMXManagementEnabled(false)</mark>
 <mark> 40                  .addAcceptorConfiguration(&quot;in-vm&quot;, ADDRESS)</mark>
  41                  .addAddressSetting(&quot;#&quot;, new AddressSettings()
-<mark> 42                          .setMaxDeliveryAttempts(3)</mark>
-<mark> 43                          .setDeadLetterAddress(SimpleString.of(DEAD_LETTERS)))</mark>
+ 42                          .setMaxDeliveryAttempts(3)
+ 43                          .setDeadLetterAddress(SimpleString.of(DEAD_LETTERS)))
  44                  .addQueueConfiguration(QueueConfiguration.of(PaymentConsumer.QUEUE).setRoutingType(RoutingType.ANYCAST))
  45                  .addQueueConfiguration(QueueConfiguration.of(DEAD_LETTERS).setRoutingType(RoutingType.ANYCAST));
 <mark> 46          broker.setConfiguration(settings).start();</mark>
@@ -348,21 +399,59 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  50      public void afterEach(final ExtensionContext context) throws Exception {
  51          connections.close();
 <mark> 52          broker.stop();</mark>
- 53      }</pre></figure></main><aside class="notes">Now, a real broker, as a JUnit extension. Before each test, it starts Artemis, and after each test, it stops it. The consumer reaches it in memory, with no network, and the broker keeps nothing on disk. It has the same set-up as production's broker. Each message gets 3 tries. After the third, the broker moves it to the dead-letter queue.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/2f10183df4a92c12.m4a"></audio></section>
+ 53      }</pre></figure></main><aside class="notes">That's where a real broker comes in, as a JUnit extension. Before each test, it starts Artemis, and after each test, it stops it. The consumer reaches it in memory, with no network, and the broker keeps nothing on disk.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/5817b6bd5d541dfc.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The broker's set-up</h1><div class="rule"></div><ul class="scene-points"><li class="point">Set up as production's</li><li class="point">3 tries, then the dead-letter queue</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the broker in the test</figcaption><pre> 26  public final class EmbeddedBroker implements BeforeEachCallback, AfterEachCallback {
+ 27  
+ 28      public static final String DEAD_LETTERS = &quot;payments.dead-letter&quot;;
+ 29      private static final String ADDRESS = &quot;vm://0&quot;;
+ 30  
+ 31      private final EmbeddedActiveMQ broker = new EmbeddedActiveMQ();
+ 32      private final ActiveMQConnectionFactory connections = new ActiveMQConnectionFactory(ADDRESS);
+ 33  
+ 34      @Override
+ 35      public void beforeEach(final ExtensionContext context) throws Exception {
+ 36          final Configuration settings = new ConfigurationImpl()
+ 37                  .setPersistenceEnabled(false)
+ 38                  .setSecurityEnabled(false)
+ 39                  .setJMXManagementEnabled(false)
+ 40                  .addAcceptorConfiguration(&quot;in-vm&quot;, ADDRESS)
+<mark> 41                  .addAddressSetting(&quot;#&quot;, new AddressSettings()</mark>
+<mark> 42                          .setMaxDeliveryAttempts(3)</mark>
+<mark> 43                          .setDeadLetterAddress(SimpleString.of(DEAD_LETTERS)))</mark>
+<mark> 44                  .addQueueConfiguration(QueueConfiguration.of(PaymentConsumer.QUEUE).setRoutingType(RoutingType.ANYCAST))</mark>
+<mark> 45                  .addQueueConfiguration(QueueConfiguration.of(DEAD_LETTERS).setRoutingType(RoutingType.ANYCAST));</mark>
+ 46          broker.setConfiguration(settings).start();
+ 47      }
+ 48  
+ 49      @Override
+ 50      public void afterEach(final ExtensionContext context) throws Exception {
+ 51          connections.close();
+ 52          broker.stop();
+ 53      }</pre></figure></main><aside class="notes">It has the same set-up as production's broker. Each message gets 3 tries. After the third, the broker moves it to the dead-letter queue, a queue kept for messages that keep failing.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/de8cb508a8cc9751.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Each test registers the broker</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each test class registers the broker as a JUnit extension</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>each test registers the broker</figcaption><pre> 14  class PaymentsOnABrokerTest {
  15  
 <mark> 16      @RegisterExtension</mark>
 <mark> 17      final EmbeddedBroker broker = new EmbeddedBroker();</mark></pre></figure></main><aside class="notes">Each test class registers the broker in a field, so every test gets a fresh one.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/b86348e5a09d1ee2.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The book is busy once</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test on the broker</li><li class="point">The book is busy once, and must still record every payment</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the busy book</figcaption><pre> 19      @Test
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The book is busy once</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test on the broker</li><li class="point">The book is busy once, and the example messages go to the queue</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the busy book</figcaption><pre> 19      @Test
  20      void aPaymentIsRecordedEvenWhenTheBookIsBusyOnce() throws JMSException {
 <mark> 21          final BusyOnceBook book = new BusyOnceBook(&quot;A-1002&quot;);</mark>
 <mark> 22          broker.sendPayments(ExampleMessages.payments());</mark>
-<mark> 23  </mark>
+ 23  
+ 24          Consumers.using(broker.factory(), book).takeWaiting();
+ 25  
+ 26          assertThat(book.recorded().stream().map(Payment::order).sorted().toList()).as(&quot;payments recorded&quot;)
+ 27                  .isEqualTo(List.of(&quot;A-1001&quot;, &quot;A-1002&quot;, &quot;A-1004&quot;));
+ 28      }</pre></figure></main><aside class="notes">And the strong tests. They send the example messages to the broker, and check what the consumer did. In the first, the payment book is busy once, for order A 1002. Then all the example messages go to the payments queue.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/bef1de650116c6d3.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Every payment recorded</h1><div class="rule"></div><ul class="scene-points"><li class="point">The consumer takes them from the broker</li><li class="point">The book must still hold every payment</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the busy book</figcaption><pre> 19      @Test
+ 20      void aPaymentIsRecordedEvenWhenTheBookIsBusyOnce() throws JMSException {
+ 21          final BusyOnceBook book = new BusyOnceBook(&quot;A-1002&quot;);
+ 22          broker.sendPayments(ExampleMessages.payments());
+ 23  
 <mark> 24          Consumers.using(broker.factory(), book).takeWaiting();</mark>
  25  
 <mark> 26          assertThat(book.recorded().stream().map(Payment::order).sorted().toList()).as(&quot;payments recorded&quot;)</mark>
 <mark> 27                  .isEqualTo(List.of(&quot;A-1001&quot;, &quot;A-1002&quot;, &quot;A-1004&quot;));</mark>
- 28      }</pre></figure></main><aside class="notes">And the strong tests. They send the example messages to the broker, and check what the consumer did. In the first, the payment book is busy once, for order A 1002. The book must still record every payment.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/b95cf0b004b4af5a.m4a"></audio></section>
+ 28      }</pre></figure></main><aside class="notes">The consumer takes every waiting message from the broker. Then the test checks the orders the book recorded. Every readable payment must be there, A 1002 included, even though the book refused it once.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/be8745288b413c26.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unreadable message</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second</li><li class="point">The message no code can read must end up in the dead-letter queue</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the dead-letter queue</figcaption><pre> 30      @Test
  31      void aMessageNoOneCanReadEndsInTheDeadLetterQueue() throws JMSException {
 <mark> 32          broker.sendPayments(ExampleMessages.payments());</mark>
@@ -401,9 +490,23 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [8.324, "o", "     but was: [\"A-1001\", \"A-1004\"]\r\n"]
 [8.431, "o", "\u001b[1m5 tests completed, 3 failed\u001b[0m\r\n"]
 </script></div></figure></main><aside class="notes">We run the tests against today's consumer. The unit test passes. On the broker, order A 1002 is lost, because the consumer acknowledged it before the book refused it. The payment sent twice goes in the book twice. And the dead-letter queue is empty, so the unreadable message has vanished without a trace.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/0249363b4b1b3e42.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fixed consumer</h1><div class="rule"></div><ul class="scene-points"><li class="point">The consumer with a transacted session</li><li class="point">Commit after recording, roll back on failure</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the fixed consumer</figcaption><pre> 30      public void takeWaiting() throws JMSException {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fixed consumer, its session</h1><div class="rule"></div><ul class="scene-points"><li class="point">The fix</li><li class="point">A consumer with a transacted session</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the fixed consumer</figcaption><pre> 30      public void takeWaiting() throws JMSException {
  31          try (Connection connection = factory.createConnection();
 <mark> 32                  Session session = connection.createSession(Session.SESSION_TRANSACTED)) {</mark>
+ 33              connection.start();
+ 34              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));
+ 35              for (Message message = payments.receive(QUIET.toMillis()); message != null;
+ 36                      message = payments.receive(QUIET.toMillis())) {
+ 37                  try {
+ 38                      handle(message);
+ 39                      session.commit();
+ 40                  } catch (PaymentNotRecorded notRecorded) {
+ 41                      session.rollback(); // back on the queue, to be delivered again
+ 42                  }
+ 43              }</pre></figure></main><aside class="notes">Next, the fix. The consumer's session is now transacted. Nothing is acknowledged until the consumer says so.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/d3792c7a912b14b8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Commit after recording</h1><div class="rule"></div><ul class="scene-points"><li class="point">It commits each message only after the book records its payment</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the fixed consumer</figcaption><pre> 30      public void takeWaiting() throws JMSException {
+ 31          try (Connection connection = factory.createConnection();
+ 32                  Session session = connection.createSession(Session.SESSION_TRANSACTED)) {
  33              connection.start();
  34              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));
  35              for (Message message = payments.receive(QUIET.toMillis()); message != null;
@@ -411,10 +514,24 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 37                  try {</mark>
 <mark> 38                      handle(message);</mark>
 <mark> 39                      session.commit();</mark>
+ 40                  } catch (PaymentNotRecorded notRecorded) {
+ 41                      session.rollback(); // back on the queue, to be delivered again
+ 42                  }
+ 43              }</pre></figure></main><aside class="notes">Inside the loop, the consumer hands the message on to be recorded. Only once the book has the payment does it commit, and the broker forgets the message.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/c5fdda23944905bb.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Roll back on failure</h1><div class="rule"></div><ul class="scene-points"><li class="point">On a failure, it rolls back, and the message goes back on the queue</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the fixed consumer</figcaption><pre> 30      public void takeWaiting() throws JMSException {
+ 31          try (Connection connection = factory.createConnection();
+ 32                  Session session = connection.createSession(Session.SESSION_TRANSACTED)) {
+ 33              connection.start();
+ 34              final MessageConsumer payments = session.createConsumer(session.createQueue(QUEUE));
+ 35              for (Message message = payments.receive(QUIET.toMillis()); message != null;
+ 36                      message = payments.receive(QUIET.toMillis())) {
+ 37                  try {
+ 38                      handle(message);
+ 39                      session.commit();
 <mark> 40                  } catch (PaymentNotRecorded notRecorded) {</mark>
 <mark> 41                      session.rollback(); // back on the queue, to be delivered again</mark>
  42                  }
- 43              }</pre></figure></main><aside class="notes">Next, the consumer with a transacted session. It commits each message only after the book records the payment. If recording fails, it rolls back, and the broker delivers the message again.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/9c01da91eed8ded4.m4a"></audio></section>
+ 43              }</pre></figure></main><aside class="notes">If recording fails, it rolls back instead. The message goes back on the queue, and the broker delivers it again. After the third try, the broker moves it to the dead-letter queue.</aside><audio class="voice" preload="none" src="message-consumers.deck-voice/f47e1053e6b4d62c.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Each payment recorded once</h1><div class="rule"></div><ul class="scene-points"><li class="point">A payment already in the book is not recorded again</li></ul><p class="callout">Every payment recorded, the bad message kept for people to look at, and all in seconds.</p></section><figure class="code" style="--code-size: 22px"><figcaption>each payment recorded once</figcaption><pre> 51      @Override
  52      public void handle(final Message message) throws JMSException {
  53          final Payment payment = PaymentMessages.read(message);

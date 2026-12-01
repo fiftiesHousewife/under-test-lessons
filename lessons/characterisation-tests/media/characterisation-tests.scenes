@@ -18,33 +18,53 @@ note "Step 3: a build task that prints how a received file differs from its appr
 show lessons/characterisation-tests/example/build.gradle.kts 19 21 "the approval summary task" --mark 19-20
 show lessons/characterisation-tests/example/build.gradle.kts 56 59 "run after the tests" --zoom 59
 
-## Scene 4: the code under test
+## Scene 4: the code under test moves the balance
 note "The code under test: a statement printer that has run for years without tests."
-show LegacyStatement 14 31 --zoom 21-22
+show LegacyStatement 14 31 --zoom 18-20
 
-## Scene 5: the weak test
-note "A *weak* test, the kind legacy code often has: it checks only that something came back."
+## Scene 5: the fee rule
+note "The fee rule: a payment that leaves the balance at zero *or below*."
+show LegacyStatement 14 31 --zoom 21-25
+
+## Scene 6: interest and the closing balance
+note "After the loop: interest on a high balance, then the closing balance."
+show LegacyStatement 14 31 --zoom 27-30
+
+## Scene 7: the weak test's month
+note "A *weak* test, the kind legacy code often has: a salary in, and the rent out."
+show StatementWeakTest 16 24 --zoom 18-19
+
+## Scene 8: the weak test's checks
+note "It checks only that something came back. No amount, and no fee."
 show StatementWeakTest 16 24 --zoom 22-23
 
-## Scene 6: the characterisation test
-note "The *characterisation* test: print a month that reaches every rule, and approve the whole statement."
-show StatementCharacterisationTest 16 33 --zoom 25
+## Scene 9: the month that reaches every rule
+note "The *characterisation* test starts from a month that reaches every rule."
+show StatementCharacterisationTest 16 33 --zoom 16-21
 
-## Scene 7: the tests pass
+## Scene 10: approving the whole statement
+note "One line approves the whole statement, line for line."
+show StatementCharacterisationTest 16 33 --zoom 25-26
+
+## Scene 11: the tests pass
 note "Run the tests against the legacy printer:"
 run_live "./gradlew :lessons:characterisation-tests:test"
 callout "The statement matches its approved file, line for line."
 
-## Scene 8: the approved statement
+## Scene 12: the approved statement
 note "The approved statement, checked by a person and kept beside the test."
 show StatementCharacterisationTest.printsTheSameStatementAsToday.approved.txt 1 10 "the approved statement" --zoom 3-4
 callout "After the rent the balance is exactly 0, and a fee is charged: a quirk, now pinned down."
 
-## Scene 9: the tidier rewrite
-note "A tidier rewrite of the printer. Look at its fee rule."
+## Scene 13: the tidier rewrite
+note "A tidier rewrite of the printer: longer names, and one helper for each line."
+show RefactoredStatement 15 31 "the tidier rewrite" --zoom 19-21
+
+## Scene 14: the rewrite's fee rule
+note "Its fee rule says *below* zero now."
 show RefactoredStatement 15 31 "the tidier rewrite" --zoom 22
 
-## Scene 10: the characterisation test fails
+## Scene 15: the characterisation test fails
 note "The same tests, run against the rewrite:"
 run_live "./gradlew :lessons:characterisation-tests:test -Pcode=today"
 callout "The fee at zero has gone. Fix or bug? A question for the Application Owner."

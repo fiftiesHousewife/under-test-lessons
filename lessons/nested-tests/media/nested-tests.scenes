@@ -13,29 +13,49 @@ show libs.versions.toml "/^junit/" gradle/libs.versions.toml
 note "Step 2: JUnit Jupiter in the tests. Nested tests and display names are part of it."
 show lessons/_shared/junit-in-your-build.gradle.kts 3 15 "JUnit in your own build" --mark 9
 
-## Scene 3: the code under test
-note "The code under test: today's loan. Repaying is refused only when the loan is already repaid."
-show TodaysLoan 23 29 "today's loan" --zoom 25
+## Scene 3: the code under test, approving
+note "The code under test: today's loan. Approving checks the loan is still requested."
+show TodaysLoan 15 29 "today's loan" --zoom 17
 
-## Scene 4: the flat tests
+## Scene 4: the code under test, repaying
+note "Repaying is refused only when the loan is already repaid."
+show TodaysLoan 15 29 "today's loan" --zoom 25
+
+## Scene 5: the flat tests, a new loan
 note "*Flat* tests: one list, each name packing in a situation and a result."
-show FlatLoanTest 10 37 "flat tests"
+show FlatLoanTest 10 37 "flat tests" --zoom 11-21
 
-## Scene 5: the nested tests
+## Scene 6: the flat tests, repaying
+note "Two tests of repaying: an approved loan, and a repaid one."
+show FlatLoanTest 10 37 "flat tests" --zoom 23-37
+
+## Scene 7: the nested tests, a requested loan
 note "*Nested* tests: one class per situation. First, a requested loan."
-show LoanTest 12 33 "nested tests: when requested" --zoom 17-19
+show LoanTest 12 33 "nested tests: when requested" --zoom 12,15,17-19
 
-## Scene 6: the next situation
-note "The same two questions for an approved loan, and again for a repaid one. Each group sets itself up first."
-show LoanTest 35 79 "nested tests: when approved, when repaid" --zoom 39-42,62-66
+## Scene 8: the two questions
+note "Each group asks the same two questions: can it be approved, and can it be repaid?"
+show LoanTest 12 33 "nested tests: when requested" --zoom 21-32
 
-## Scene 7: the gap shows
+## Scene 9: an approved loan
+note "The same questions for an approved loan. The group sets itself up first."
+show LoanTest 35 79 "nested tests: when approved, when repaid" --zoom 36,39-42
+
+## Scene 10: a repaid loan
+note "And again for a repaid loan, approved and then repaid."
+show LoanTest 35 79 "nested tests: when approved, when repaid" --zoom 59,62-66
+
+## Scene 11: the gap shows
 note "Run the tests against today's loan:"
 run_live "./gradlew :lessons:nested-tests:test -Pcode=today"
 callout "The report reads like a specification. A requested loan can be repaid: money back that was never lent."
 
-## Scene 8: the fixed loan
-note "The loan that allows each step only from the state before it:"
-show FixedLoan 16 31 "the fixed loan" --zoom 26
+## Scene 12: the fixed loan, each step's starting state
+note "The fixed loan: each step names the state it starts from."
+show FixedLoan 16 31 "the fixed loan" --zoom 17,22
+
+## Scene 13: the fixed loan, the one check
+note "One check for both: a step from any other state is refused."
+show FixedLoan 16 31 "the fixed loan" --zoom 25-30
 run_live "./gradlew :lessons:nested-tests:test"
 callout "Every situation, every question, answered. Nesting made the missing case easy to see."

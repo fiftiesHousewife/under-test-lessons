@@ -272,12 +272,26 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 13      testImplementation(enforcedPlatform(libs.embedded.postgres.binaries.bom)) // the PostgreSQL version: 19</mark>
 <mark> 14      testRuntimeOnly(libs.embedded.postgres.binaries.darwin.arm64v8) // Apple silicon Macs; amd64 comes by default</mark>
  15  }</pre></figure></main><aside class="notes">Step two. The application applies its own database changes when it starts, so Liquibase is an ordinary dependency, at the top. Below it, the tests get H2, an in-memory database, and the PostgreSQL driver. Then embedded PostgreSQL, a library that ships the real PostgreSQL server in jars, with one for each operating system.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/8629cbe75421cfae.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's changelog</li><li class="point">The second change was written as raw SQL</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's changelog</figcaption><pre> 11    - changeSet:
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, the change set</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's changelog</li><li class="point">Each change set has an id and an author</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's changelog</figcaption><pre> 11    - changeSet:
+<mark> 12        id: add-loyalty-level</mark>
+<mark> 13        author: shop</mark>
+ 14        changes:
+ 15          - sql: ALTER TABLE customers ADD COLUMN loyalty_level TINYINT</pre></figure></main><aside class="notes">Here is the code under test, today's changelog: the database's history, one change at a time. Each change set has an id and an author. This one is add loyalty level, by the shop.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/96f90ef5b717fa87.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The change as raw SQL</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second change was written as raw SQL, for a very small number type</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's changelog</figcaption><pre> 11    - changeSet:
  12        id: add-loyalty-level
  13        author: shop
  14        changes:
-<mark> 15          - sql: ALTER TABLE customers ADD COLUMN loyalty_level TINYINT</mark></pre></figure></main><aside class="notes">Here is the code under test, today's changelog: the database's history, one change at a time. Each change set has an id and an author, here add loyalty level, by the shop. Its one change is raw SQL, sent to the database as written. It asks for a column of a very small number type, called tiny int.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/8868407618e9ef66.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test on an in-memory database</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test applies every change to H2, the in-memory database the developers use</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on H2</figcaption><pre> 13      @Test
+<mark> 15          - sql: ALTER TABLE customers ADD COLUMN loyalty_level TINYINT</mark></pre></figure></main><aside class="notes">Its one change is raw SQL, sent to the database as written. It asks for a column of a very small number type, called tiny int. Liquibase can't turn raw SQL into each database's own words. So the change works only where tiny int exists.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/65cbe3f1b18a9c1e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test on an in-memory database</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test starts H2, the in-memory database the developers use</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on H2</figcaption><pre> 13      @Test
+ 14      void everyChangeApplies() throws SQLException {
+<mark> 15          final JdbcDataSource h2 = new JdbcDataSource();</mark>
+<mark> 16          h2.setURL(&quot;jdbc:h2:mem:changes;DB_CLOSE_DELAY=-1&quot;);</mark>
+ 17          try (Connection connection = h2.getConnection()) {
+ 18              DatabaseChanges.apply(connection, Changelogs.current());
+ 19              assertThat(connection.getMetaData().getColumns(null, null, &quot;CUSTOMERS&quot;, &quot;LOYALTY_LEVEL&quot;).next()).isTrue();
+ 20          }
+ 21      }</pre></figure></main><aside class="notes">This is the first test. It starts H2, the in-memory database the developers use.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/1556b46573a1426c.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test applies the changes</h1><div class="rule"></div><ul class="scene-points"><li class="point">It applies every change, and checks the new column is there</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on H2</figcaption><pre> 13      @Test
  14      void everyChangeApplies() throws SQLException {
  15          final JdbcDataSource h2 = new JdbcDataSource();
  16          h2.setURL(&quot;jdbc:h2:mem:changes;DB_CLOSE_DELAY=-1&quot;);
@@ -285,23 +299,39 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 18              DatabaseChanges.apply(connection, Changelogs.current());</mark>
 <mark> 19              assertThat(connection.getMetaData().getColumns(null, null, &quot;CUSTOMERS&quot;, &quot;LOYALTY_LEVEL&quot;).next()).isTrue();</mark>
  20          }
- 21      }</pre></figure></main><aside class="notes">This is a test that applies every change to H2, the in-memory database the developers use, and checks the new column is there.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/24998df1530335e3.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code that applies the changes</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code that applies the changes runs Liquibase's update command, as the application does when it starts</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 23      public static void apply(final Connection connection, final String changelog) throws SQLException {
+ 21      }</pre></figure></main><aside class="notes">Then it applies every change to H2, and checks the new column is there. It never tries the database production uses.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/0fac23030a025aeb.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Which database it is</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code that applies the changes first asks Liquibase which kind of database it is talking to</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 23      public static void apply(final Connection connection, final String changelog) throws SQLException {
+ 24          try {
+<mark> 25              final Database database = DatabaseFactory.getInstance()</mark>
+<mark> 26                      .findCorrectDatabaseImplementation(new JdbcConnection(connection));</mark>
+ 27              new CommandScope(UpdateCommandStep.COMMAND_NAME)
+ 28                      .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, database)
+ 29                      .addArgumentValue(UpdateCommandStep.CHANGELOG_FILE_ARG, changelog)
+ 30                      .execute();</pre></figure></main><aside class="notes">Here is the method that applies the changes, as the application does when it starts. First, Liquibase works out which kind of database the connection leads to, so it knows which SQL to write.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/06f9534d8aca1f83.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Liquibase's update command</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it runs Liquibase's update command, as the application does when it starts</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 23      public static void apply(final Connection connection, final String changelog) throws SQLException {
  24          try {
  25              final Database database = DatabaseFactory.getInstance()
  26                      .findCorrectDatabaseImplementation(new JdbcConnection(connection));
 <mark> 27              new CommandScope(UpdateCommandStep.COMMAND_NAME)</mark>
 <mark> 28                      .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, database)</mark>
 <mark> 29                      .addArgumentValue(UpdateCommandStep.CHANGELOG_FILE_ARG, changelog)</mark>
-<mark> 30                      .execute();</mark></pre></figure></main><aside class="notes">Here is the method that applies the changes, as the application does when it starts. It runs Liquibase's update command, which applies only the changes a database hasn't had yet, and records them in a table of its own. So one changelog builds every database: the developers', the test ones, and production.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/9897f01b003d4d1e.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test on real PostgreSQL</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same changes applied to real PostgreSQL, started by the test from jars</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on PostgreSQL</figcaption><pre> 17      @Test
+<mark> 30                      .execute();</mark></pre></figure></main><aside class="notes">Then it runs Liquibase's update command, which applies only the changes a database hasn't had yet, and records them in a table of its own. So one changelog builds every database: the developers', the test ones, and production.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/b7fb20c2379d8b91.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test starts real PostgreSQL</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second test starts real PostgreSQL itself, from jars</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on PostgreSQL</figcaption><pre> 17      @Test
  18      void everyChangeApplies() throws IOException, SQLException {
 <mark> 19          try (EmbeddedPostgres postgres = EmbeddedPostgres.start();</mark>
 <mark> 20               Connection connection = postgres.getPostgresDatabase().getConnection()) {</mark>
-<mark> 21              DatabaseChanges.apply(connection, Changelogs.current());</mark>
+ 21              DatabaseChanges.apply(connection, Changelogs.current());
  22              assertThat(connection.getMetaData().getColumns(null, null, &quot;customers&quot;, &quot;loyalty_level&quot;).next()).isTrue();
  23          }
- 24      }</pre></figure></main><aside class="notes">Next, the same changes, applied to real PostgreSQL, the database production uses. The test starts PostgreSQL itself, on a free port, from the jars, with no Docker and no install. It applies the changes, checks the new column, and stops the server. Nothing skips it. If PostgreSQL can't start, the test fails.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/065d84df2e536153.m4a"></audio></section>
+ 24      }</pre></figure></main><aside class="notes">Next comes a second test, on real PostgreSQL, the database production uses. The test starts PostgreSQL itself, on a free port, from the jars, with no Docker and no install.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/02c6005a43f2fdf9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The same changes on PostgreSQL</h1><div class="rule"></div><ul class="scene-points"><li class="point">It applies the same changes, and checks the same column</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on PostgreSQL</figcaption><pre> 17      @Test
+ 18      void everyChangeApplies() throws IOException, SQLException {
+ 19          try (EmbeddedPostgres postgres = EmbeddedPostgres.start();
+ 20               Connection connection = postgres.getPostgresDatabase().getConnection()) {
+<mark> 21              DatabaseChanges.apply(connection, Changelogs.current());</mark>
+<mark> 22              assertThat(connection.getMetaData().getColumns(null, null, &quot;customers&quot;, &quot;loyalty_level&quot;).next()).isTrue();</mark>
+ 23          }
+ 24      }</pre></figure></main><aside class="notes">It applies the same changes, and checks the same new column. When it ends, the server stops. Nothing skips this test. If PostgreSQL can't start, the test fails.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/0697c6aba54acace.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>PostgreSQL refuses the change</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's changelog</li></ul><p class="callout">H2 takes the change. PostgreSQL has no TINYINT type: this release would have failed in production.</p></section><figure class="code" style="--code-size: 20px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 91, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today\r\n"]
 [15.347, "o", "RealPostgresChangesTest > everyChangeApplies() \u001b[31mFAILED\u001b[0m\r\n"]

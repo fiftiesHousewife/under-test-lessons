@@ -277,11 +277,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  19  
  20      public TodaysInvoiceBook(final Connections database) {
  21          this.table = new InvoiceTable(database, connection -&gt; connection.prepareStatement(NEXT_NUMBER));</pre></figure></main><aside class="notes">Here is the code under test, today's invoice book. Each new invoice gets the highest number so far, plus one. With no invoices yet, the highest number is null. Null plus one is still null, and Java reads it as 0. So the first invoice is number 0.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/a6fbbcfd07174ad6.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The shared test database</h1><div class="rule"></div><ul class="scene-points"><li class="point">The old way</li><li class="point">One shared test database on disk, set up by hand, never emptied</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the shared test database</figcaption><pre> 18      static synchronized Connections connections() throws SQLException {
- 19          if (!setUp) {
- 20              DATABASE.setURL(&quot;jdbc:h2:./build/shared-test-database/invoices&quot;);
- 21              setUpByHand();
- 22              setUp = true;
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The shared test database</h1><div class="rule"></div><ul class="scene-points"><li class="point">The old way</li><li class="point">One shared test database, in a file on disk, set up once for every test</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the shared test database</figcaption><pre> 18      static synchronized Connections connections() throws SQLException {
+<mark> 19          if (!setUp) {</mark>
+<mark> 20              DATABASE.setURL(&quot;jdbc:h2:./build/shared-test-database/invoices&quot;);</mark>
+<mark> 21              setUpByHand();</mark>
+<mark> 22              setUp = true;</mark>
  23          }
  24          return DATABASE::getConnection;
  25      }
@@ -293,24 +293,132 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  31                      + &quot;(invoice_number INTEGER PRIMARY KEY, customer VARCHAR(100), amount_pence BIGINT)&quot;);
  32              try (ResultSet count = statement.executeQuery(&quot;SELECT COUNT(*) FROM invoices&quot;)) {
  33                  count.next();
+ 34                  if (count.getInt(1) == 0) {
+ 35                      statement.execute(&quot;INSERT INTO invoices VALUES &quot;
+ 36                              + &quot;(1041, 'Northwind Teas', 12500), (1042, 'Corner Deli', 3400)&quot;);
+ 37                  }
+ 38              }
+ 39          }
+ 40      }</pre></figure></main><aside class="notes">Next, the old way. Every test shares one test database, in a file on disk. The first test to ask for it sets it up, and every test after that gets the same one.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/aff3ccaaa63adc18.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Its table typed by hand</h1><div class="rule"></div><ul class="scene-points"><li class="point">Its table is typed in by hand, not taken from the schema file</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the shared test database</figcaption><pre> 18      static synchronized Connections connections() throws SQLException {
+ 19          if (!setUp) {
+<mark> 20              DATABASE.setURL(&quot;jdbc:h2:./build/shared-test-database/invoices&quot;);</mark>
+ 21              setUpByHand();
+ 22              setUp = true;
+ 23          }
+ 24          return DATABASE::getConnection;
+ 25      }
+ 26  
+ 27      /* A copy of the table typed in by hand, and the test data someone loaded once. */
+ 28      private static void setUpByHand() throws SQLException {
+ 29          try (Connection connection = DATABASE.getConnection(); Statement statement = connection.createStatement()) {
+<mark> 30              statement.execute(&quot;CREATE TABLE IF NOT EXISTS invoices &quot;</mark>
+<mark> 31                      + &quot;(invoice_number INTEGER PRIMARY KEY, customer VARCHAR(100), amount_pence BIGINT)&quot;);</mark>
+ 32              try (ResultSet count = statement.executeQuery(&quot;SELECT COUNT(*) FROM invoices&quot;)) {
+ 33                  count.next();
+ 34                  if (count.getInt(1) == 0) {
+ 35                      statement.execute(&quot;INSERT INTO invoices VALUES &quot;
+ 36                              + &quot;(1041, 'Northwind Teas', 12500), (1042, 'Corner Deli', 3400)&quot;);
+ 37                  }
+ 38              }
+ 39          }
+ 40      }</pre></figure></main><aside class="notes">Its table was typed in by hand, not read from the schema file. So it can drift from the real one, and no test would notice.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/a6db2271f1d1d58f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Rows that never go</h1><div class="rule"></div><ul class="scene-points"><li class="point">It loads 2 invoices once</li><li class="point">Nothing ever empties the table</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the shared test database</figcaption><pre> 18      static synchronized Connections connections() throws SQLException {
+ 19          if (!setUp) {
+ 20              DATABASE.setURL(&quot;jdbc:h2:./build/shared-test-database/invoices&quot;);
+ 21              setUpByHand();
+ 22              setUp = true;
+ 23          }
+ 24          return DATABASE::getConnection;
+ 25      }
+ 26  
+ 27      /* A copy of the table typed in by hand, and the test data someone loaded once. */
+ 28      private static void setUpByHand() throws SQLException {
+ 29          try (Connection connection = DATABASE.getConnection(); Statement statement = connection.createStatement()) {
+<mark> 30              statement.execute(&quot;CREATE TABLE IF NOT EXISTS invoices &quot;</mark>
+<mark> 31                      + &quot;(invoice_number INTEGER PRIMARY KEY, customer VARCHAR(100), amount_pence BIGINT)&quot;);</mark>
+ 32              try (ResultSet count = statement.executeQuery(&quot;SELECT COUNT(*) FROM invoices&quot;)) {
+ 33                  count.next();
 <mark> 34                  if (count.getInt(1) == 0) {</mark>
 <mark> 35                      statement.execute(&quot;INSERT INTO invoices VALUES &quot;</mark>
 <mark> 36                              + &quot;(1041, 'Northwind Teas', 12500), (1042, 'Corner Deli', 3400)&quot;);</mark>
 <mark> 37                  }</mark>
  38              }
  39          }
- 40      }</pre></figure></main><aside class="notes">Now, the old way. Every test shares one test database, in a file on disk. Its table was typed in by hand, and it has held 2 invoices since long ago. Tests add rows, and never take them out.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/d9ac6d05ea640b5a.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first number is more than 0, and the next follows on</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the weak test</figcaption><pre> 12      @Test
+ 40      }</pre></figure></main><aside class="notes">Then it loads 2 invoices, and the table has held them since long ago. Tests add rows, and never take them out. So the table is never empty again.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/bf00d31991ca8d61.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test issues two invoices</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak test issues 2 invoices on the shared database</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the weak test</figcaption><pre> 12      @Test
  13      void newInvoicesAreNumberedInTurn() throws SQLException {
- 14          final InvoiceBook invoices = InvoiceBooks.on(SharedTestDatabase.connections());
+<mark> 14          final InvoiceBook invoices = InvoiceBooks.on(SharedTestDatabase.connections());</mark>
+<mark> 15          final int first = invoices.issue(&quot;Hill Farm Shop&quot;, 4_250);</mark>
+<mark> 16          final int second = invoices.issue(&quot;Hill Farm Shop&quot;, 1_999);</mark>
+ 17  
+ 18          assertAll(
+ 19                  () -&gt; assertThat(first).as(&quot;a new invoice's number&quot;).isPositive(),
+ 20                  () -&gt; assertThat(second).as(&quot;the next invoice's number&quot;).isEqualTo(first + 1));
+ 21      }</pre></figure></main><aside class="notes">This is the weak test. It builds the invoice book on the shared database, and issues 2 invoices.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/588fd40096a16958.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">Its checks</li><li class="point">The first number is more than 0, and the next follows on</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the weak test</figcaption><pre> 12      @Test
+ 13      void newInvoicesAreNumberedInTurn() throws SQLException {
+<mark> 14          final InvoiceBook invoices = InvoiceBooks.on(SharedTestDatabase.connections());</mark>
  15          final int first = invoices.issue(&quot;Hill Farm Shop&quot;, 4_250);
  16          final int second = invoices.issue(&quot;Hill Farm Shop&quot;, 1_999);
  17  
  18          assertAll(
 <mark> 19                  () -&gt; assertThat(first).as(&quot;a new invoice's number&quot;).isPositive(),</mark>
 <mark> 20                  () -&gt; assertThat(second).as(&quot;the next invoice's number&quot;).isEqualTo(first + 1));</mark>
- 21      }</pre></figure></main><aside class="notes">This is the weak test. It issues 2 invoices, and checks that the first number is greater than 0, and the second follows on. On the shared database, the table is never empty, so no test can ask what happens to the very first invoice.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/89d7aaf1c34fb597.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A fresh database for each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A fresh in-memory database for each test, with the real schema, gone when the test ends</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>a fresh database</figcaption><pre> 11      private static final String LIKE_POSTGRESQL =
+ 21      }</pre></figure></main><aside class="notes">Its checks ask only two things: the first number is greater than 0, and the second follows on. On the shared database, the table is never empty, so no test can ask what happens to the very first invoice. The bug is in the invoice book. The shared table, and a check as loose as more than 0, are why it went unnoticed.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/c4e16f5795afe621.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A fresh database for each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A fresh database for each test, held in memory, each with a name of its own</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>a fresh database</figcaption><pre> 11      private static final String LIKE_POSTGRESQL =
+ 12              // As close to PostgreSQL as H2 comes: the settings H2's own documentation gives for its PostgreSQL mode.
+ 13              &quot;;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH&quot;;
+ 14      private static final AtomicInteger DATABASES = new AtomicInteger();
+ 15  
+ 16      private final JdbcDataSource database = new JdbcDataSource();
+ 17      private final Connection keepAlive;
+ 18  
+ 19      private FreshDatabase() throws SQLException {
+<mark> 20          database.setURL(&quot;jdbc:h2:mem:invoices-&quot; + DATABASES.incrementAndGet() + LIKE_POSTGRESQL);</mark>
+ 21          keepAlive = database.getConnection(); // a named in-memory database lives while a connection to it is open
+ 22          Schema.apply(keepAlive); // the same schema file the application applies to production
+ 23      }
+ 24  
+ 25      public static FreshDatabase start() throws SQLException {
+ 26          return new FreshDatabase();
+ 27      }
+ 28  
+ 29      public Connections connections() {
+ 30          return database::getConnection;
+ 31      }
+ 32  
+ 33      @Override
+ 34      public void close() throws SQLException {
+ 35          keepAlive.close(); // the last connection closes, and the database and its rows are gone
+ 36      }</pre></figure></main><aside class="notes">Instead, each test gets a fresh database, held in memory. Each one gets its own name, from a counter, so no two tests ever share one.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/a8633ffe2a4484c6.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Closer to PostgreSQL</h1><div class="rule"></div><ul class="scene-points"><li class="point">H2's settings for PostgreSQL narrow the gap</li><li class="point">They don't close it</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>a fresh database</figcaption><pre><mark> 11      private static final String LIKE_POSTGRESQL =</mark>
+<mark> 12              // As close to PostgreSQL as H2 comes: the settings H2's own documentation gives for its PostgreSQL mode.</mark>
+<mark> 13              &quot;;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH&quot;;</mark>
+ 14      private static final AtomicInteger DATABASES = new AtomicInteger();
+ 15  
+ 16      private final JdbcDataSource database = new JdbcDataSource();
+ 17      private final Connection keepAlive;
+ 18  
+ 19      private FreshDatabase() throws SQLException {
+<mark> 20          database.setURL(&quot;jdbc:h2:mem:invoices-&quot; + DATABASES.incrementAndGet() + LIKE_POSTGRESQL);</mark>
+ 21          keepAlive = database.getConnection(); // a named in-memory database lives while a connection to it is open
+ 22          Schema.apply(keepAlive); // the same schema file the application applies to production
+ 23      }
+ 24  
+ 25      public static FreshDatabase start() throws SQLException {
+ 26          return new FreshDatabase();
+ 27      }
+ 28  
+ 29      public Connections connections() {
+ 30          return database::getConnection;
+ 31      }
+ 32  
+ 33      @Override
+ 34      public void close() throws SQLException {
+ 35          keepAlive.close(); // the last connection closes, and the database and its rows are gone
+ 36      }</pre></figure></main><aside class="notes">H2's documentation gives settings that bring it closer to PostgreSQL, and the database's address adds them. That same documentation says these settings cover only a small part of the differences. So they narrow the gap, and don't close it.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/5b9d6f6b5583c735.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The real schema, then gone</h1><div class="rule"></div><ul class="scene-points"><li class="point">One open connection keeps it alive, with the real schema</li><li class="point">Closing it throws the database away</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>a fresh database</figcaption><pre> 11      private static final String LIKE_POSTGRESQL =
  12              // As close to PostgreSQL as H2 comes: the settings H2's own documentation gives for its PostgreSQL mode.
  13              &quot;;MODE=PostgreSQL;DATABASE_TO_LOWER=TRUE;DEFAULT_NULL_ORDERING=HIGH&quot;;
  14      private static final AtomicInteger DATABASES = new AtomicInteger();
@@ -334,20 +442,30 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  32  
  33      @Override
  34      public void close() throws SQLException {
- 35          keepAlive.close(); // the last connection closes, and the database and its rows are gone
- 36      }</pre></figure></main><aside class="notes">Now, a fresh database for each test, held in memory. Each gets its own name, and the settings from H2's documentation that bring it closer to PostgreSQL. That same documentation says these settings cover only a small part of the differences. So they narrow the gap, and don't close it. The database keeps one connection open, and applies the real schema. When it closes that connection, the database and its rows are gone. After the first, each new database takes only a few milliseconds.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/90144f78380f45a1.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Before and after each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">JUnit starts a fresh database before each test, and throws it away after</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>before and after each test</figcaption><pre><mark> 17      @BeforeEach</mark>
- 18      void startAFreshDatabase() throws SQLException {
+<mark> 35          keepAlive.close(); // the last connection closes, and the database and its rows are gone</mark>
+ 36      }</pre></figure></main><aside class="notes">The database keeps one connection open, and applies the real schema, the same file production gets. When it closes that connection, the database and its rows are gone. After the first, each new database takes only a few milliseconds.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/ac73a97e61799191.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Before each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">JUnit starts a fresh database before each test, and builds the invoice book on it</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>before and after each test</figcaption><pre><mark> 17      @BeforeEach</mark>
+<mark> 18      void startAFreshDatabase() throws SQLException {</mark>
 <mark> 19          database = FreshDatabase.start();</mark>
+<mark> 20          invoices = InvoiceBooks.on(database.connections());</mark>
+<mark> 21      }</mark>
+ 22  
+ 23      @AfterEach
+ 24      void throwItAway() throws SQLException {
+ 25          database.close();
+ 26      }</pre></figure></main><aside class="notes">JUnit runs the method marked before each, ahead of every test. It starts a fresh database, and builds the invoice book on it.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/ff18363f440aec99.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>After each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">After each test, JUnit closes the database, and its rows go with it</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>before and after each test</figcaption><pre><mark> 17      @BeforeEach</mark>
+ 18      void startAFreshDatabase() throws SQLException {
+ 19          database = FreshDatabase.start();
  20          invoices = InvoiceBooks.on(database.connections());
  21      }
  22  
 <mark> 23      @AfterEach</mark>
- 24      void throwItAway() throws SQLException {
+<mark> 24      void throwItAway() throws SQLException {</mark>
 <mark> 25          database.close();</mark>
- 26      }</pre></figure></main><aside class="notes">JUnit runs the method marked before each, ahead of every test. It starts a fresh database, and builds the invoice book on it. After each test, the method marked after each closes the database, and throws it away.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/03586ad4959a9756.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each strong test starts with no invoices, so it can check exact numbers</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the strong tests</figcaption><pre> 33      @Test
- 34      void theShopsFirstInvoiceIsNumberOne() throws SQLException {
+<mark> 26      }</mark></pre></figure></main><aside class="notes">After each test, the method marked after each closes the database, and throws it away. No row outlives the test that wrote it.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/3b0eb3a069b33fca.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The first invoice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first strong test</li><li class="point">On an empty table, the shop's first invoice is number 1</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the strong tests</figcaption><pre> 33      @Test
+<mark> 34      void theShopsFirstInvoiceIsNumberOne() throws SQLException {</mark>
 <mark> 35          assertThat(invoices.issue(&quot;Hill Farm Shop&quot;, 4_250)).as(&quot;the first invoice's number&quot;).isEqualTo(1);</mark>
  36      }
  37  
@@ -357,13 +475,27 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  41          invoices.issue(&quot;Corner Deli&quot;, 780);
  42          invoices.issue(&quot;Hill Farm Shop&quot;, 1_999);
  43  
+ 44          assertThat(invoices.numbers()).as(&quot;invoice numbers&quot;).isEqualTo(List.of(1, 2, 3));
+ 45      }</pre></figure></main><aside class="notes">So each of the strong tests starts with no invoices at all, and can check exact numbers. The first issues a single invoice. It's the shop's first, so it must be number 1.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/32d6e888f1625364.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Three invoices in turn</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second issues 3 invoices, and checks their exact numbers</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the strong tests</figcaption><pre> 33      @Test
+ 34      void theShopsFirstInvoiceIsNumberOne() throws SQLException {
+<mark> 35          assertThat(invoices.issue(&quot;Hill Farm Shop&quot;, 4_250)).as(&quot;the first invoice's number&quot;).isEqualTo(1);</mark>
+ 36      }
+ 37  
+ 38      @Test
+<mark> 39      void invoicesAreNumberedOneTwoThree() throws SQLException {</mark>
+<mark> 40          invoices.issue(&quot;Hill Farm Shop&quot;, 4_250);</mark>
+<mark> 41          invoices.issue(&quot;Corner Deli&quot;, 780);</mark>
+<mark> 42          invoices.issue(&quot;Hill Farm Shop&quot;, 1_999);</mark>
+<mark> 43  </mark>
 <mark> 44          assertThat(invoices.numbers()).as(&quot;invoice numbers&quot;).isEqualTo(List.of(1, 2, 3));</mark>
- 45      }</pre></figure></main><aside class="notes">So each of the strong tests starts with no invoices at all, and can check exact numbers. The shop's first invoice must be number 1. And 3 invoices must be numbered 1, 2 and 3.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/571f71d0c04d3ea0.m4a"></audio></section>
+ 45      }</pre></figure></main><aside class="notes">The second issues 3 invoices, one after another. They must be numbered 1, 2 and 3, exactly.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/72597b041938e1e8.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Keeping the choice honest</h1><div class="rule"></div><ul class="scene-points"><li class="point">No SQL that only one database runs, or that depends on the database</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>what the check looks for</figcaption><pre><mark> 17      private static final Pattern VENDOR_ONLY =</mark>
 <mark> 18              // PostgreSQL's own SQL, and SQL whose answer depends on the database: the order of nulls, the time of day.</mark>
 <mark> 19              Pattern.compile(</mark>
 <mark> 20              &quot;\\b(ILIKE|NULLS FIRST|NULLS LAST|ON CONFLICT|RETURNING|DISTINCT ON|JSONB|SERIAL)\\b|\\bNOW\\(\\)|::&quot;,</mark>
-<mark> 21              Pattern.CASE_INSENSITIVE);</mark></pre><figcaption>the check</figcaption><pre><mark> 12      private static final Path MAIN_CODE = Path.of(&quot;src&quot;, &quot;main&quot;);</mark>
+<mark> 21              Pattern.CASE_INSENSITIVE);</mark></pre></figure></main><aside class="notes">One more check keeps the choice honest. Its list names SQL that only PostgreSQL runs, or whose answer depends on the database, such as the order of nulls.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/bee9294e1e990eb0.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The check</h1><div class="rule"></div><ul class="scene-points"><li class="point">The check reads the main code, and must find none</li><li class="point">A second test shows the list works</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the check</figcaption><pre><mark> 12      private static final Path MAIN_CODE = Path.of(&quot;src&quot;, &quot;main&quot;);</mark>
  13  
  14      @Test
  15      void theCodeTestedOnH2UsesOnlyPortableSql() throws IOException {
@@ -372,12 +504,12 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  18  
  19      @Test
  20      void theCheckFindsSqlThatDependsOnTheDatabase() {
- 21          final String postgresOnly = &quot;SELECT name FROM customers WHERE name ILIKE ? ORDER BY last_order NULLS FIRST&quot;;
- 22  
- 23          assertThat(PortableSql.vendorOnly(postgresOnly))
- 24                  .as(&quot;vendor-only SQL found&quot;)
- 25                  .containsExactly(&quot;ILIKE&quot;, &quot;NULLS FIRST&quot;);
- 26      }</pre></figure></main><aside class="notes">One more check keeps the choice honest. Its list names SQL that only PostgreSQL runs, or whose answer depends on the database, such as the order of nulls. The test hands it the main code's folder, and it reads every SQL file there, and the text in the Java code. It fails on any match, because code like that belongs on a real database.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/ce6f49a30274a29c.m4a"></audio></section>
+<mark> 21          final String postgresOnly = &quot;SELECT name FROM customers WHERE name ILIKE ? ORDER BY last_order NULLS FIRST&quot;;</mark>
+<mark> 22  </mark>
+<mark> 23          assertThat(PortableSql.vendorOnly(postgresOnly))</mark>
+<mark> 24                  .as(&quot;vendor-only SQL found&quot;)</mark>
+<mark> 25                  .containsExactly(&quot;ILIKE&quot;, &quot;NULLS FIRST&quot;);</mark>
+ 26      }</pre></figure></main><aside class="notes">The test hands it the main code's folder, and it reads every SQL file there, and the text in the Java code. It fails on any match, because code like that belongs on a real database. A second test shows the list works: it finds both pieces of PostgreSQL's own SQL in a query.</aside><audio class="voice" preload="none" src="in-memory-databases.deck-voice/29914bfe210e1586.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fresh database finds invoice 0</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's invoice book</li></ul><p class="callout">The shared database hid it: on a fresh one, the shop's first invoice is number 0.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 17, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:in-memory-databases:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:in-memory-databases:test -Pcode=today\r\n"]
 [5.343, "o", "FreshDatabaseTest > invoicesAreNumberedOneTwoThree() \u001b[31mFAILED\u001b[0m\r\n"]

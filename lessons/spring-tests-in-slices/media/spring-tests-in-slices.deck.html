@@ -294,7 +294,30 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  15      public static TodaysDeliveryView of(final Delivery delivery, final String tracking) {
  16          return new TodaysDeliveryView(delivery.getReference(), delivery.getDueOn(), tracking);
  17      }</pre></figure></main><aside class="notes">Here is the code under test, today's delivery answer. A change for the printed delivery notes gave the due date a day-first pattern. So the service now writes the date day first, where its description says year first. Every caller that reads the date year first now breaks.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/0c443c89b116421b.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The whole application, with WireMock</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak tests' base class starts the whole application</li><li class="point">WireMock answers as the courier, and a setting gives its address</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the whole application, with WireMock as the courier</figcaption><pre><mark> 21  @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)</mark>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The whole application</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak tests' base class starts the whole application, on a free port</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the whole application, with WireMock as the courier</figcaption><pre><mark> 21  @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)</mark>
+<mark> 22  abstract class WholeApplication {</mark>
+ 23  
+ 24      static final WireMockServer COURIER =
+ 25              // Started once for every test class: Spring keeps the started application, and its setting, for the next.
+ 26              startCourier();
+ 27  
+ 28      @Autowired
+ 29      private DeliveryRepository repository;
+ 30  
+ 31      @LocalServerPort
+ 32      private int port;
+ 33  
+ 34      private static WireMockServer startCourier() {
+ 35          final WireMockServer courier = new WireMockServer(wireMockConfig().dynamicPort());
+ 36          courier.start();
+ 37          return courier;
+ 38      }
+ 39  
+ 40      @DynamicPropertySource
+ 41      static void courierSettings(final DynamicPropertyRegistry settings) {
+ 42          settings.add(&quot;courier.base-url&quot;, COURIER::baseUrl);
+ 43      }</pre></figure></main><aside class="notes">Now, the weak tests. Their base class starts the whole application, on a free port. Spring starts every part of the service, the database included, and every setting it needs.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/18619ca267edfce8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>WireMock as the courier</h1><div class="rule"></div><ul class="scene-points"><li class="point">WireMock answers as the courier</li><li class="point">It starts once, and a setting gives the application its address</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the whole application, with WireMock as the courier</figcaption><pre> 21  @SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
  22  abstract class WholeApplication {
  23  
 <mark> 24      static final WireMockServer COURIER =</mark>
@@ -308,20 +331,37 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  32      private int port;
  33  
  34      private static WireMockServer startCourier() {
-<mark> 35          final WireMockServer courier = new WireMockServer(wireMockConfig().dynamicPort());</mark>
-<mark> 36          courier.start();</mark>
+ 35          final WireMockServer courier = new WireMockServer(wireMockConfig().dynamicPort());
+ 36          courier.start();
  37          return courier;
  38      }
  39  
 <mark> 40      @DynamicPropertySource</mark>
 <mark> 41      static void courierSettings(final DynamicPropertyRegistry settings) {</mark>
 <mark> 42          settings.add(&quot;courier.base-url&quot;, COURIER::baseUrl);</mark>
-<mark> 43      }</mark></pre></figure></main><aside class="notes">Now, the weak tests. Their base class starts the whole application, on a free port. WireMock is a library that stands in for another web service. Here it answers as the courier. It starts once, and a setting hands the application its address. Spring then starts every part of the service, the database included.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/9ca736c9301408c9.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each one starts the whole application, and looks for words in the answer</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the whole application, in every test</figcaption><pre> 11  class DeliveriesApplicationTest extends WholeApplication {
+<mark> 43      }</mark></pre></figure></main><aside class="notes">The service calls a courier, so the tests need one too. WireMock is a library that stands in for another web service. Here it answers as the courier. It starts once, for every test class. Then a setting hands the application its address.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/175fff4650d8faf8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak tests look for references</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak tests ask the running service for Ann's deliveries, and look for words in the answer</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the whole application, in every test</figcaption><pre> 11  class DeliveriesApplicationTest extends WholeApplication {
  12  
  13      @Test
  14      void listsTheCustomersDeliveries() {
 <mark> 15          assertThat(bodyOf(&quot;/customers/ann/deliveries&quot;)).as(&quot;Ann's deliveries&quot;).contains(&quot;D-1001&quot;, &quot;D-1002&quot;);</mark>
+ 16      }
+ 17  
+ 18      @Test
+ 19      void leavesOutWhatHasBeenDelivered() {
+ 20          assertThat(bodyOf(&quot;/customers/ann/deliveries&quot;)).as(&quot;Ann's deliveries&quot;).doesNotContain(&quot;D-1000&quot;);
+ 21      }
+ 22  
+ 23      @Test
+ 24      void showsWhatTheCourierSays() {
+ 25          assertThat(bodyOf(&quot;/customers/ann/deliveries&quot;)).as(&quot;Ann's deliveries&quot;).contains(&quot;At the depot&quot;);
+ 26      }
+ 27  }</pre></figure></main><aside class="notes">Each weak test asks the running service for Ann's deliveries, as text. The first looks for her two references.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/5bb43bd91ad712ba.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>None reads the date</h1><div class="rule"></div><ul class="scene-points"><li class="point">The other two look for words too</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the whole application, in every test</figcaption><pre> 11  class DeliveriesApplicationTest extends WholeApplication {
+ 12  
+ 13      @Test
+ 14      void listsTheCustomersDeliveries() {
+ 15          assertThat(bodyOf(&quot;/customers/ann/deliveries&quot;)).as(&quot;Ann's deliveries&quot;).contains(&quot;D-1001&quot;, &quot;D-1002&quot;);
  16      }
  17  
  18      @Test
@@ -333,8 +373,26 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  24      void showsWhatTheCourierSays() {
 <mark> 25          assertThat(bodyOf(&quot;/customers/ann/deliveries&quot;)).as(&quot;Ann's deliveries&quot;).contains(&quot;At the depot&quot;);</mark>
  26      }
- 27  }</pre></figure></main><aside class="notes">Each weak test asks the running service for Ann's deliveries. One looks for her two references. One checks the delivered parcel is left out. One looks for what the courier said. None of them reads the date.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/f8e037740e4c11ed.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only the controller and Spring's web layer, with a Mockito stub for the service</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre><mark> 17  @WebMvcTest(DeliveryController.class)</mark>
+ 27  }</pre></figure></main><aside class="notes">The second checks the delivered parcel is left out. The third looks for what the courier said. Each one only looks for words in the answer. None of them reads the date, so the day-first date passes all three.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/2c2cc8a149fd1570.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The web slice starts only the controller and Spring's web layer</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre><mark> 17  @WebMvcTest(DeliveryController.class)</mark>
+ 18  class DeliveryWebSliceTest {
+ 19  
+ 20      @Autowired
+ 21      private MockMvcTester mvc;
+ 22  
+ 23      @MockitoBean
+ 24      private DeliveryService service;
+ 25  
+ 26      @Test
+ 27      void answersWithTheCustomersDeliveries() {
+ 28          when(service.stillToComeFor(&quot;ann&quot;))
+ 29                  .thenReturn(List.of(Answers.forDelivery(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));
+ 30  
+ 31          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))
+ 32                  .hasStatusOk()
+ 33                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);
+ 34      }</pre></figure></main><aside class="notes">The strong tests come next, one slice at a time. The web slice annotation starts only the controller and Spring's web layer. No database, no courier, and no settings to give.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/9a956560180efc1c.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A stub for the service</h1><div class="rule"></div><ul class="scene-points"><li class="point">A Mockito stub stands in for the service, with one answer to give</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre> 17  @WebMvcTest(DeliveryController.class)
  18  class DeliveryWebSliceTest {
  19  
  20      @Autowired
@@ -348,11 +406,29 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 28          when(service.stillToComeFor(&quot;ann&quot;))</mark>
 <mark> 29                  .thenReturn(List.of(Answers.forDelivery(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));</mark>
  30  
+ 31          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))
+ 32                  .hasStatusOk()
+ 33                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);
+ 34      }</pre></figure></main><aside class="notes">Mockito puts a stub in place of the service. The test tells it the one answer to give: Ann's oven gloves, at the depot.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/785af000e88f800a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks the address, the status and the list of references</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre> 17  @WebMvcTest(DeliveryController.class)
+ 18  class DeliveryWebSliceTest {
+ 19  
+ 20      @Autowired
+ 21      private MockMvcTester mvc;
+ 22  
+ 23      @MockitoBean
+ 24      private DeliveryService service;
+ 25  
+ 26      @Test
+ 27      void answersWithTheCustomersDeliveries() {
+ 28          when(service.stillToComeFor(&quot;ann&quot;))
+ 29                  .thenReturn(List.of(Answers.forDelivery(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));
+ 30  
 <mark> 31          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))</mark>
 <mark> 32                  .hasStatusOk()</mark>
 <mark> 33                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);</mark>
- 34      }</pre></figure></main><aside class="notes">Now, the strong tests, one slice at a time. The web slice annotation starts only the controller and Spring's web layer. Mockito puts a stub in place of the service, and the test tells it the one answer to give. The test then checks the address, the status, and the list of references.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/21267260c8494363.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The data slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only the repository and H2, an in-memory database</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the data slice</figcaption><pre><mark> 14  @DataJpaTest(showSql = false)</mark>
+ 34      }</pre></figure></main><aside class="notes">Then the test asks for Ann's deliveries. It checks the service responds with 200, which means the request succeeded, and that the list of references is exactly the one the stub gave.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/1ec2cce5de845f8e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The data slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only the repository and H2, an in-memory database</li><li class="point">The test saves four deliveries</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the data slice</figcaption><pre><mark> 14  @DataJpaTest(showSql = false)</mark>
  15  class DeliveryDataSliceTest {
  16  
  17      @Autowired
@@ -365,11 +441,41 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  24      void findsTheDeliveriesStillToComeEarliestFirst() {
 <mark> 25          ExampleDeliveries.all().forEach(database::persist);</mark>
  26  
+ 27          assertThat(repository.findByCustomerAndDeliveredFalseOrderByDueOnAsc(&quot;ann&quot;))
+ 28                  .as(&quot;Ann's deliveries still to come&quot;).extracting(Delivery::getReference)
+ 29                  .containsExactly(&quot;D-1002&quot;, &quot;D-1001&quot;);
+ 30      }</pre></figure></main><aside class="notes">The data slice starts only the repository and H2, and rolls back each test's rows. The test saves four deliveries: three of Ann's, one already delivered, and one of Bob's.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/14bc395f715b72a8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The query's answer</h1><div class="rule"></div><ul class="scene-points"><li class="point">The query must give Ann's two still to come, earliest first</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the data slice</figcaption><pre> 14  @DataJpaTest(showSql = false)
+ 15  class DeliveryDataSliceTest {
+ 16  
+ 17      @Autowired
+ 18      private TestEntityManager database;
+ 19  
+ 20      @Autowired
+ 21      private DeliveryRepository repository;
+ 22  
+ 23      @Test
+ 24      void findsTheDeliveriesStillToComeEarliestFirst() {
+ 25          ExampleDeliveries.all().forEach(database::persist);
+ 26  
 <mark> 27          assertThat(repository.findByCustomerAndDeliveredFalseOrderByDueOnAsc(&quot;ann&quot;))</mark>
 <mark> 28                  .as(&quot;Ann's deliveries still to come&quot;).extracting(Delivery::getReference)</mark>
 <mark> 29                  .containsExactly(&quot;D-1002&quot;, &quot;D-1001&quot;);</mark>
- 30      }</pre></figure></main><aside class="notes">The data slice starts only the repository and H2, and rolls back each test's rows. The test saves four deliveries. Then it checks the query returns Ann's two still to come, earliest first.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/bce34cb6c08503f8.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The JSON slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only Jackson, checking the answer field by field</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre><mark> 16  @JsonTest</mark>
+ 30      }</pre></figure></main><aside class="notes">The query it runs must return Ann's two still to come, earliest first, by reference.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/9f9125948a611f0e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The JSON slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only Jackson, writing the answer for one delivery</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre><mark> 16  @JsonTest</mark>
+ 17  class DeliveryJsonSliceTest {
+ 18  
+ 19      @Autowired
+ 20      private JacksonTester&lt;Object&gt; json;
+ 21  
+ 22      @Test
+ 23      void writesTheFieldsTheDescriptionPromises() throws IOException {
+<mark> 24          final DeliveryAnswer answer = Answers.forDelivery(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;);</mark>
+ 25  
+ 26          assertThat(json.write(answer)).isStrictlyEqualToJson(&quot;&quot;&quot;
+ 27                  {&quot;reference&quot;: &quot;D-1001&quot;, &quot;dueOn&quot;: &quot;2026-11-23&quot;, &quot;tracking&quot;: &quot;At the depot&quot;}&quot;&quot;&quot;);
+ 28      }</pre></figure></main><aside class="notes">And the JSON slice starts only Jackson, the library that writes the JSON, set up as the application sets it up. The test builds the answer for one delivery, Ann's oven gloves.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/d08c4880f98ef408.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Field by field</h1><div class="rule"></div><ul class="scene-points"><li class="point">The JSON must match the description field by field, the date year first</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre> 16  @JsonTest
  17  class DeliveryJsonSliceTest {
  18  
  19      @Autowired
@@ -381,7 +487,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  25  
 <mark> 26          assertThat(json.write(answer)).isStrictlyEqualToJson(&quot;&quot;&quot;</mark>
 <mark> 27                  {&quot;reference&quot;: &quot;D-1001&quot;, &quot;dueOn&quot;: &quot;2026-11-23&quot;, &quot;tracking&quot;: &quot;At the depot&quot;}&quot;&quot;&quot;);</mark>
- 28      }</pre></figure></main><aside class="notes">And the JSON slice starts only Jackson, the library that writes the JSON, set up as the application sets it up. It checks the answer for one delivery, field by field, exactly as the description gives it.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/e768a09fc63a398c.m4a"></audio></section>
+ 28      }</pre></figure></main><aside class="notes">It checks the JSON Jackson writes, field by field, exactly as the description gives it. The reference, the tracking, and the due date, written year first.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/f61fba578b13b311.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The JSON slice names the date</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's service</li></ul><p class="callout">Every whole-application test passes. Only the JSON slice looks at the date: 23/11/2026, where the description says 2026-11-23.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 15, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:spring-tests-in-slices:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:spring-tests-in-slices:test -Pcode=today\r\n"]
 [9.553, "o", "DeliveriesApplicationTest > showsWhatTheCourierSays() \u001b[32mPASSED\u001b[0m\r\n"]

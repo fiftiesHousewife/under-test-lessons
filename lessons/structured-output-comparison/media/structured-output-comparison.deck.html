@@ -283,9 +283,39 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 15          assertThat(Summaries.jsonForTheOrder()).contains(&quot;\&quot;Tea\&quot;&quot;, &quot;\&quot;Biscuits\&quot;&quot;, &quot;\&quot;totalPence\&quot;&quot;);</mark>
  16      }
  17  }</pre></figure></main><aside class="notes">This is the loosened test. It only checks that three words are there, whatever the numbers are.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/649de09c9173bcc5.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The structured comparison</h1><div class="rule"></div><ul class="scene-points"><li class="point">A structured comparison</li><li class="point">Every field and value, in any order</li><li class="point">The id and time only have to be there</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the structured comparison</figcaption><pre> 13      @Test
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The structured comparison</h1><div class="rule"></div><ul class="scene-points"><li class="point">A structured comparison, with JSONUnit, of the same summary the loosened test reads</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the structured comparison</figcaption><pre> 13      @Test
  14      void summaryHasTheExpectedLinesAndTotal() {
 <mark> 15          assertThatJson(Summaries.jsonForTheOrder())</mark>
+<mark> 16                  .isEqualTo(&quot;&quot;&quot;</mark>
+ 17                          {
+ 18                            &quot;lines&quot;: [
+ 19                              {&quot;item&quot;: &quot;Tea&quot;, &quot;pricePence&quot;: 250, &quot;quantity&quot;: 4},
+ 20                              {&quot;item&quot;: &quot;Biscuits&quot;, &quot;pricePence&quot;: 120, &quot;quantity&quot;: 1}
+ 21                            ],
+ 22                            &quot;totalPence&quot;: 1120,
+ 23                            &quot;id&quot;: &quot;${json-unit.any-string}&quot;,
+ 24                            &quot;generatedAt&quot;: &quot;${json-unit.any-string}&quot;
+ 25                          }
+ 26                          &quot;&quot;&quot;);
+ 27      }</pre></figure></main><aside class="notes">Now, a structured comparison, with JSONUnit, a library that compares JSON as a structure. The test asks for the same summary as the loosened test. It hands it to JSONUnit, with the JSON it expects.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/44320d34f6b0a7e9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Every field and value</h1><div class="rule"></div><ul class="scene-points"><li class="point">It expects every line and the total, field by field, in any field order</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the structured comparison</figcaption><pre> 13      @Test
+ 14      void summaryHasTheExpectedLinesAndTotal() {
+ 15          assertThatJson(Summaries.jsonForTheOrder())
+ 16                  .isEqualTo(&quot;&quot;&quot;
+ 17                          {
+<mark> 18                            &quot;lines&quot;: [</mark>
+<mark> 19                              {&quot;item&quot;: &quot;Tea&quot;, &quot;pricePence&quot;: 250, &quot;quantity&quot;: 4},</mark>
+<mark> 20                              {&quot;item&quot;: &quot;Biscuits&quot;, &quot;pricePence&quot;: 120, &quot;quantity&quot;: 1}</mark>
+<mark> 21                            ],</mark>
+<mark> 22                            &quot;totalPence&quot;: 1120,</mark>
+ 23                            &quot;id&quot;: &quot;${json-unit.any-string}&quot;,
+ 24                            &quot;generatedAt&quot;: &quot;${json-unit.any-string}&quot;
+ 25                          }
+ 26                          &quot;&quot;&quot;);
+ 27      }</pre></figure></main><aside class="notes">The expected JSON holds every line: 4 teas at 2 pounds 50, and 1 packet of biscuits at 1 pound 20. Then the total, 1120 pence. JSONUnit checks every field and every value. Spacing and the order of the fields doesn't matter.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/95bf5d3444e7a0b7.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The id and the time</h1><div class="rule"></div><ul class="scene-points"><li class="point">The id and the time only have to be there, as any text</li></ul></section><figure class="code" style="--code-size: 20px"><figcaption>the structured comparison</figcaption><pre> 13      @Test
+ 14      void summaryHasTheExpectedLinesAndTotal() {
+ 15          assertThatJson(Summaries.jsonForTheOrder())
  16                  .isEqualTo(&quot;&quot;&quot;
  17                          {
  18                            &quot;lines&quot;: [
@@ -297,7 +327,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 24                            &quot;generatedAt&quot;: &quot;${json-unit.any-string}&quot;</mark>
  25                          }
  26                          &quot;&quot;&quot;);
- 27      }</pre></figure></main><aside class="notes">Now, a structured comparison, with JSONUnit. The test hands it the summary, and the JSON it expects. It checks every field and every value. In the expected JSON, the id and the time are placeholders that accept any text, so they only have to be there.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/b00f847c2d867230.m4a"></audio></section>
+ 27      }</pre></figure></main><aside class="notes">Last, the id and the time. In the expected JSON, each is a placeholder that accepts any text. So they only have to be there, and a new id or time on each run doesn't break the test.</aside><audio class="voice" preload="none" src="structured-output-comparison.deck-voice/04b3e03deab75178.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The comparison finds the bug</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run both tests against today's total</li></ul><p class="callout">The loosened test passes. The structured comparison names the field, the value expected, and the value found.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 82, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:structured-output-comparison:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:structured-output-comparison:test -Pcode=today\r\n"]
 [5.574, "o", "CompareJsonTest > summaryHasTheExpectedLinesAndTotal() \u001b[31mFAILED\u001b[0m\r\n"]

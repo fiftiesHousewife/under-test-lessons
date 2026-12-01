@@ -254,7 +254,21 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency of the lesson</li><li class="point">There is nothing to configure</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
 <mark>  9      testImplementation(libs.archunit)</mark>
  10  }</pre></figure></main><aside class="notes">Step two. Add it as a test dependency of the lesson. There is nothing to configure: ArchUnit is an ordinary library, used from ordinary tests.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/95b518330e6820d9.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The admin page of a shop, as it is today</li><li class="point">It reads storage directly</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>web layer: the admin page today</figcaption><pre>  6  /** TODAY: the admin page reads storage directly, skipping the service and its rules. The answer is still right. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test holds the store</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">The admin page of a shop, as it is today</li><li class="point">It holds the storage layer's store</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>web layer: the admin page today</figcaption><pre>  6  /** TODAY: the admin page reads storage directly, skipping the service and its rules. The answer is still right. */
+  7  public final class TodaysSummaryPage implements OrderSummary {
+  8  
+<mark>  9      private final OrderStore store;</mark>
+<mark> 10  </mark>
+<mark> 11      public TodaysSummaryPage(final OrderStore store) {</mark>
+<mark> 12          this.store = store;</mark>
+<mark> 13      }</mark>
+ 14  
+ 15      @Override
+ 16      public String summary() {
+ 17          return &quot;Orders: &quot; + store.count();
+ 18      }
+ 19  }</pre></figure></main><aside class="notes">Here is the code under test, the shop's admin page as it is today. It shows how many orders there are. The highlighted lines give the page a store from the storage layer, handed in when the page is made, and kept in a field.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/d79979ed444e6dc1.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test reads storage</h1><div class="rule"></div><ul class="scene-points"><li class="point">To count the orders, it asks storage directly, and skips the service layer</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>web layer: the admin page today</figcaption><pre>  6  /** TODAY: the admin page reads storage directly, skipping the service and its rules. The answer is still right. */
   7  public final class TodaysSummaryPage implements OrderSummary {
   8  
   9      private final OrderStore store;
@@ -267,25 +281,32 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  16      public String summary() {
 <mark> 17          return &quot;Orders: &quot; + store.count();</mark>
  18      }
- 19  }</pre></figure></main><aside class="notes">Here is the code under test, the shop's admin page as it is today. It shows how many orders there are. To get the number, it goes straight to the storage layer, skipping the service layer and the shop's rules. A review can easily miss it. But every shortcut like this makes the next change harder, and in old code, shortcuts pile up quietly.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/957631e3a7de1134.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unit tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Ordinary unit tests</li><li class="point">They check the page gives the right answer</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>unit tests</figcaption><pre> 14   * BEFORE: ordinary unit tests. Both versions of the admin page give the right answer, so these pass for both: they
- 15   * check what the code does, and can't see that today's page skips the service layer.
- 16   */
- 17  class OrderSummaryPageTest {
- 18  
- 19      @Test
+ 19  }</pre></figure></main><aside class="notes">To get the number, the page asks that store directly, skipping the service layer and the shop's rules. The answer is still right. A review can easily miss it. But every shortcut like this makes the next change harder, and in old code, shortcuts pile up quietly.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/50900c3210ecb689.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unit test places two orders</h1><div class="rule"></div><ul class="scene-points"><li class="point">An ordinary unit test</li><li class="point">It places two orders through the service</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>unit tests</figcaption><pre> 19      @Test
+ 20      void bothPagesCountTheOrders() {
+<mark> 21          final OrderStore store = new OrderStore();</mark>
+<mark> 22          final OrderService service = new OrderService(store);</mark>
+<mark> 23          service.placeOrder(&quot;A-1&quot;, 1250);</mark>
+<mark> 24          service.placeOrder(&quot;A-2&quot;, 899);</mark>
+ 25  
+ 26          assertAll(
+ 27                  () -&gt; assertThat(new TodaysSummaryPage(store).summary()).isEqualTo(&quot;Orders: 2&quot;),
+ 28                  () -&gt; assertThat(new SummaryPage(service).summary()).isEqualTo(&quot;Orders: 2&quot;),
+ 29                  () -&gt; assertThatIllegalArgumentException().isThrownBy(() -&gt; service.placeOrder(&quot;A-3&quot;, 0)));
+ 30      }</pre></figure></main><aside class="notes">These are ordinary unit tests. The test makes a store, and a service on top of it. Then it places two orders through the service.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/1969c6c1c2eefbbd.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unit test checks the answers</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it checks that each page gives the right answer</li><li class="point">Neither check asks how</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>unit tests</figcaption><pre> 19      @Test
  20      void bothPagesCountTheOrders() {
  21          final OrderStore store = new OrderStore();
  22          final OrderService service = new OrderService(store);
  23          service.placeOrder(&quot;A-1&quot;, 1250);
  24          service.placeOrder(&quot;A-2&quot;, 899);
  25  
- 26          assertAll(
+<mark> 26          assertAll(</mark>
 <mark> 27                  () -&gt; assertThat(new TodaysSummaryPage(store).summary()).isEqualTo(&quot;Orders: 2&quot;),</mark>
 <mark> 28                  () -&gt; assertThat(new SummaryPage(service).summary()).isEqualTo(&quot;Orders: 2&quot;),</mark>
- 29                  () -&gt; assertThatIllegalArgumentException().isThrownBy(() -&gt; service.placeOrder(&quot;A-3&quot;, 0)));
- 30      }</pre></figure></main><aside class="notes">These are ordinary unit tests. They check that the page gives the right answer, both today and after the fix. It does, so the tests pass, whichever way the page gets its number.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/1c50857ce933ebaf.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The architecture rule</h1><div class="rule"></div><ul class="scene-points"><li class="point">Which layer may use which</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
+<mark> 29                  () -&gt; assertThatIllegalArgumentException().isThrownBy(() -&gt; service.placeOrder(&quot;A-3&quot;, 0)));</mark>
+ 30      }</pre></figure></main><aside class="notes">Then come the checks. Today's page says there are 2 orders, and so does the fixed page. And the service refuses an order worth nothing. Every check asks what the code answers. None asks how the page got its number, so the test passes either way.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/7f1aa6e3791759e2.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The architecture rule reads the classes</h1><div class="rule"></div><ul class="scene-points"><li class="point">The architecture rule starts from the compiled classes of each layer</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
  19  
 <mark> 20      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,</mark>
 <mark> 21              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));</mark>
@@ -298,9 +319,41 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  28                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)
  29                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()
  30                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)
-<mark> 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);</mark>
+ 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);
  32          check(layers.evaluate(classes));
- 33      }</pre></figure></main><aside class="notes">Next, the architecture rule: a test of how the code is put together, rather than what it does. First, ArchUnit imports the compiled classes of each layer's package. The rule names three layers, web, service and storage, each by its package. The web layer may use the service. The service may use storage. And nothing else may reach storage. The last line hands the result to a small helper of the lesson's own, which only shortens the package names in ArchUnit's report.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/64fdbe73d944cdca.m4a"></audio></section>
+ 33      }</pre></figure></main><aside class="notes">Next, the architecture rule: a test of how the code is put together, rather than what it does. First, ArchUnit imports the compiled classes of each layer's package. For the web layer, it takes the version of the page we chose to run.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/e62d00269f0195dc.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The three layers</h1><div class="rule"></div><ul class="scene-points"><li class="point">It names three layers, each by its package</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
+ 19  
+ 20      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,
+ 21              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));
+ 22  
+ 23      @Test
+ 24      void onlyTheServiceLayerUsesStorage() {
+<mark> 25          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()</mark>
+<mark> 26                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)</mark>
+<mark> 27                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)</mark>
+<mark> 28                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)</mark>
+ 29                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()
+ 30                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)
+ 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);
+ 32          check(layers.evaluate(classes));
+ 33      }</pre></figure></main><aside class="notes">The rule names three layers, web, service and storage, each by its package.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/a1fbf64ae3ceb64f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Which layer may use which</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it says which layer may use which</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
+ 19  
+ 20      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,
+ 21              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));
+ 22  
+ 23      @Test
+ 24      void onlyTheServiceLayerUsesStorage() {
+ 25          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()
+ 26                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)
+ 27                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)
+ 28                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)
+<mark> 29                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()</mark>
+<mark> 30                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)</mark>
+<mark> 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);</mark>
+<mark> 32          check(layers.evaluate(classes));</mark>
+ 33      }</pre></figure></main><aside class="notes">Below the layers, it says who may use each one. Nothing may use the web layer. The web layer may use the service. And only the service may reach storage. The last line hands the result to a small helper of the lesson's own, which only shortens the package names in ArchUnit's report.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/c8e060d39a05b963.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rule finds the shortcut</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against the admin page as it is today</li></ul><p class="callout">The unit tests pass. The rule names every place the web layer reaches into storage.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 143, "height": 9, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:architecture-rules:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:architecture-rules:test -Pcode=today\r\n"]
 [5.951, "o", "LayerRulesTest > onlyTheServiceLayerUsesStorage() \u001b[31mFAILED\u001b[0m\r\n"]

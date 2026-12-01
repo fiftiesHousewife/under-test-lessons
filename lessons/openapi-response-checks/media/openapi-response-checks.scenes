@@ -17,29 +17,57 @@ show lessons/openapi-response-checks/example/build.gradle.kts "/^dependencies/" 
 note "The *published schema*, openapi.yaml: what other teams build against."
 show lessons/openapi-response-checks/example/src/main/resources/openapi.yaml 16 47 "the OpenAPI schema" --zoom 40-41 --mark 22,28,44
 
-## Scene 4: the code under test
-note "The code under test: today's parcel service. The weight as *text*, and the error field *renamed*."
-show TodaysParcelBodies 10 21 "today's answers" --zoom 15-20
+## Scene 4: the code under test, its weight
+note "The code under test: today's parcel service. The weight goes out as *text*."
+show TodaysParcelBodies 10 21 "today's answers" --zoom 15
 
-## Scene 5: the weak tests
-note "The *weak* tests: the status code and a few fields they know."
-show ParcelFieldsTest 19 33 "the weak tests" --zoom 23-25
+## Scene 5: the code under test, its error
+note "For an unknown parcel, the reason sits under a *renamed* field."
+show TodaysParcelBodies 10 21 "today's answers" --zoom 20
 
-## Scene 6: the strong tests
-note "The *strong* tests: the same requests and checks, through one filter."
-show ParcelSchemaTest 13 24 "the strong tests" --mark 13,23
+## Scene 6: the weak test of a parcel
+note "The *weak* tests: the first asks for a parcel, and checks the status code and two fields."
+show ParcelFieldsTest 12 33 "the weak tests" --zoom 21-25
 
-## Scene 7: the filter
-note "The filter, built on Atlassian's validator: every answer compared with the schema."
-show SchemaCheck 18 31 "the filter, built on Atlassian's validator" --zoom 23,30-31
+## Scene 7: the weak test of an unknown parcel
+note "The second asks for an unknown parcel, and checks only the status code."
+show ParcelFieldsTest 12 33 "the weak tests" --zoom 30-32
 
-## Scene 8: the schema check names each contradiction
+## Scene 8: the strong tests, the same service
+note "The *strong* tests start the same service, and load the schema once."
+show ParcelSchemaTest 13 40 "the strong tests" --zoom 13-15
+
+## Scene 9: the strong tests, one filter
+note "Every request they send goes through one filter: the schema check."
+show ParcelSchemaTest 13 40 "the strong tests" --zoom 22-24
+
+## Scene 10: the strong tests, the same checks
+note "The tests themselves: the same requests and checks as the weak ones."
+show ParcelSchemaTest 13 40 "the strong tests" --zoom 26-32
+
+## Scene 11: the filter builds the validator
+note "The filter, built on Atlassian's validator, which reads the schema file."
+show SchemaCheck 18 41 "the filter, built on Atlassian's validator" --zoom 22-23
+
+## Scene 12: the filter checks each answer
+note "After each request, the validator gets the request and its answer."
+show SchemaCheck 18 41 "the filter, built on Atlassian's validator" --zoom 29-31
+
+## Scene 13: the filter names each mismatch
+note "Each mismatch becomes one line: the request, the field and the rule it breaks."
+show SchemaCheck 18 41 "the filter, built on Atlassian's validator" --zoom 32-38
+
+## Scene 14: the schema check names each contradiction
 note "Run the tests against today's service:"
 run_live "./gradlew :lessons:openapi-response-checks:test -Pcode=today"
 callout "The weak tests pass. The schema check names the field and the rule each answer breaks."
 
-## Scene 9: the fixed service
-note "The service that answers as the schema says:"
-show SchemaParcelBodies 10 21 "the fixed answers" --zoom 15-20
+## Scene 15: the fixed service, its weight
+note "The service that answers as the schema says: the weight as a whole number."
+show SchemaParcelBodies 10 21 "the fixed answers" --zoom 15
+
+## Scene 16: the fixed service, its error
+note "And the reason back under the field the schema names."
+show SchemaParcelBodies 10 21 "the fixed answers" --zoom 20
 run_live "./gradlew :lessons:openapi-response-checks:test"
 callout "The service and its schema agree, and every test that calls it keeps them that way."

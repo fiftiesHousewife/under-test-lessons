@@ -17,54 +17,86 @@ show lessons/formal-verification/example/build.gradle.kts "/^dependencies/" "les
 note "Step 3: tell KeY where the source is, and keep its settings inside the build folder."
 show lessons/formal-verification/example/build.gradle.kts 27 39 "lesson build file" --mark 30,33
 
-## Scene 4: the contract
-note "The code under test: *today's* binary search, with its contract written in JML."
-show TodaysBinarySearch 11 39 "today's binary search" --mark 12-15
+## Scene 4: what the search requires
+note "The code under test: *today's* binary search. Its contract, in JML, starts with what it requires."
+show TodaysBinarySearch 11 39 "today's binary search" --zoom 12-13
 
-## Scene 5: the loop invariants
-note "The *loop invariants*: what stays true every time round the loop."
-show TodaysBinarySearch 19 39 "today's binary search" --mark 22-25,29
+## Scene 5: what the search ensures
+note "Then what it ensures: the right place, or minus one only when the number isn't there."
+show TodaysBinarySearch 11 39 "today's binary search" --mark 12-13 --zoom 14-16
 
-## Scene 6: the midpoint and its contract
+## Scene 6: where low and high stay
+note "The *loop invariants*: what stays true every time round the loop. First, where low and high stay."
+show TodaysBinarySearch 19 39 "today's binary search" --zoom 22
+
+## Scene 7: what the search has passed
+note "Every number before low is too small. Every number after high is too large."
+show TodaysBinarySearch 19 39 "today's binary search" --mark 22 --zoom 23-24
+
+## Scene 8: why the loop ends
+note "The gap between low and high shrinks every turn. And each turn asks for the midpoint."
+show TodaysBinarySearch 19 39 "today's binary search" --mark 22-24 --zoom 25,29
+
+## Scene 9: the midpoint's contract
 note "The midpoint has a contract of its own: the answer lies between low and high."
-show TodaysBinarySearch 41 49 "today's midpoint" --mark 42,43,48
+show TodaysBinarySearch 41 49 "today's midpoint" --zoom 42-43
 
-## Scene 7: the example tests
-note "The *example* tests: seven order numbers, found at the start, the middle and the end, and one that isn't there."
-show BinarySearchExamplesTest 11 31 "the example tests" --mark 13,19,25,30
+## Scene 10: the midpoint's code
+note "Today's midpoint adds low and high, then halves the sum."
+show TodaysBinarySearch 41 49 "today's midpoint" --mark 42-43 --zoom 48
 
-## Scene 8: running KeY from a test
-note "A small helper runs KeY without its windows, and lists the proofs it couldn't close."
-show KeyProofs 31 51 "running KeY" --mark 33,34,36,48,49
+## Scene 11: the example tests' numbers
+note "The *example* tests start from seven order numbers, sorted."
+show BinarySearchExamplesTest 11 31 "the example tests" --zoom 13
 
-## Scene 9: two sets of rules
-note "Two sets of rules for int: KeY's *default*, and *Java's*."
-show IntegerRules 10 13 "the two sets of rules" --mark 12,13
+## Scene 12: the example tests' checks
+note "They find the first, the middle and the last, and get minus one for a number that isn't there."
+show BinarySearchExamplesTest 11 31 "the example tests" --mark 13 --zoom 19,24-25,30
 
-## Scene 10: the proof test
+## Scene 13: KeY's rules and the source
+note "A small helper runs KeY without its windows. First, it sets the rules for int and loads the source."
+show KeyProofs 31 51 "running KeY" --zoom 33-34,48-50
+
+## Scene 14: the proofs left open
+note "It tries to prove each contract, and lists the methods whose proofs it couldn't close."
+show KeyProofs 31 51 "running KeY" --mark 33-34 --zoom 36-37
+
+## Scene 15: KeY's default rules
+note "Two sets of rules for int. The first is KeY's *default*."
+show IntegerRules 10 13 "the two sets of rules" --zoom 12
+
+## Scene 16: Java's rules
+note "The second is *Java's* own rules for int."
+show IntegerRules 10 13 "the two sets of rules" --mark 12 --zoom 13
+
+## Scene 17: the proof test
 note "The proof test asks KeY for the proofs still open, and expects none."
 show DefaultRulesProofTest 14 18 "the proof with KeY's default rules" --mark 17
 
-## Scene 11: KeY's default rules on today's code
+## Scene 18: KeY's default rules on today's code
 note "Prove *today's* code with KeY's default rules:"
 run_live "./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest"
 callout "Proved, and wrong: by default KeY treats an int as a number that never overflows."
 
-## Scene 12: Java's rules on today's code
+## Scene 19: Java's rules on today's code
 note "Prove *today's* code again, with Java's rules for int:"
 run_live "./gradlew :lessons:formal-verification:test -Pcode=today --tests JavaRulesProofTest"
 callout "With Java's rules, KeY can't prove the midpoint. The rest is proved, trusting the midpoint's contract."
 
-## Scene 13: a test of the midpoint
+## Scene 20: two large indexes
 note "An open proof isn't a counterexample. A plain test supplies one: two large indexes."
-show MidpointTest 13 19 "the midpoint test" --mark 13,14,18,19
+show MidpointTest 13 19 "the midpoint test" --zoom 13-14
 
-## Scene 14: the open proof, made concrete
+## Scene 21: the midpoint must lie between them
+note "It asks for their midpoint alone, with no array, and expects it between them."
+show MidpointTest 13 19 "the midpoint test" --mark 13-14 --zoom 18-19
+
+## Scene 22: the open proof, made concrete
 note "Run the midpoint test on *today's* code:"
 run_live "./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest"
 callout "1.2 billion plus 1.5 billion is past the largest int, so the sum wraps round to a negative number."
 
-## Scene 15: the fix, proved
+## Scene 23: the fix, proved
 note "The *fix*: add half the distance from low to high on to low."
 show FixedBinarySearch 41 49 "the fixed midpoint" --zoom 48
 run_live "./gradlew :lessons:formal-verification:test"

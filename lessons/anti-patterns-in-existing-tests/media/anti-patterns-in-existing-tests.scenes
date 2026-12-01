@@ -44,22 +44,38 @@ show CheckoutTest 14 40 "old tests: the checkout" --zoom 16-25
 
 ## Scene 9: the checks: one rule for each kind
 note "The checks: *one rule for each kind*, over ArchUnit's view of each compiled test."
-show AntiPatternRules 28 61 "the anti-pattern rules" --zoom 29-33 --mark 59-61
+show AntiPatternRules 28 61 "the anti-pattern rules" --zoom 29-33
 
-## Scene 10: the list, and the ratchet
-note "Two tests: the *list* of findings, and the *ratchet*, which compares them with the register."
-show AntiPatternChecksTest 23 45 "the checks" --zoom 23-24 --mark 30,41
+## Scene 10: what counts as a real assertion
+note "A real assertion checks what an answer holds, not only that there is one."
+show AntiPatternRules 28 61 "the anti-pattern rules" --zoom 35-37,47-51
 
-## Scene 11: today, no register yet
+## Scene 11: counting the mocks
+note "The mock rule counts the fields that Mockito fills with mocks."
+show AntiPatternRules 28 61 "the anti-pattern rules" --zoom 59-61
+
+## Scene 12: reading the old tests
+note "ArchUnit reads the old tests' compiled classes. *No test runs.*"
+show AntiPatternChecksTest 23 45 "the checks" --zoom 23-27
+
+## Scene 13: the list
+note "The first test writes *the list* of findings, for triage. An old finding never fails it."
+show AntiPatternChecksTest 23 45 "the checks" --zoom 30-37
+
+## Scene 14: the ratchet
+note "The second test is *the ratchet*: it compares the findings with the register."
+show AntiPatternChecksTest 23 45 "the checks" --zoom 41-44
+
+## Scene 15: today, no register yet
 note "Run the checks over the old tests, with no register yet:"
 run_live "./gradlew :lessons:anti-patterns-in-existing-tests:test -Pcode=today"
 callout "9 anti-patterns in 8 of 13 tests, each with its file and line. None is written down yet."
 
-## Scene 12: the register, after triage
+## Scene 16: the register, after triage
 note "The *register*: each finding written down, with the decision taken on it."
 show lessons/anti-patterns-in-existing-tests/example/old-shop/anti-patterns.txt 1 13 "the register: old-shop/anti-patterns.txt" --zoom 5
 
-## Scene 13: the fix, every finding recorded
+## Scene 17: the fix, every finding recorded
 note "The same checks, with the register:"
 run_live "./gradlew :lessons:anti-patterns-in-existing-tests:test"
 callout "Every anti-pattern is recorded, with its decision. No test was deleted, and a new one fails the build."

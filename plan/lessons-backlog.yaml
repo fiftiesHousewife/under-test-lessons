@@ -41,7 +41,8 @@ items:
     done_when:
       - "A trial on the logbook lesson's code scenes is agreed: the voice names what's on screen, in plain words, in smaller zoomed steps"
       - "Every lesson's code scenes follow the agreed way"
-    notes: "The build steps stay brief; only the code under test, the weak and strong tests and the fix are slowed down."
+    notes: "Done: agreed on the approval tests lesson (capturing-with-logbook), then rolled out to every lesson with an example: the build steps stay brief; the code under test, the weak and strong tests and the fix go in smaller zoomed steps, the voice saying what each highlighted line does."
+    status: "done"
   - key: "lesson-checks-after-release"
     type: "deliverable"
     title: "Lesson: checks after release"

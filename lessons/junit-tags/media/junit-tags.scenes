@@ -17,34 +17,49 @@ show lessons/_shared/junit-in-your-build.gradle.kts 3 15 "JUnit in your own buil
 note "*Quick* tests of the stock check: a warehouse kept in memory, which answers at once."
 show StockCheckTest 8 22 "quick tests" --zoom 11
 
-## Scene 4: slow tests
+## Scene 4: the quick checks
+note "One asks for as many as the shelf holds. The other asks for one more."
+show StockCheckTest 8 22 "quick tests" --mark 11 --zoom 15,20
+
+## Scene 5: slow tests
 note "*Slow* tests: each one starts the warehouse's test system first, which takes 2 seconds."
 show WarehouseStockTest 9 29 "slow tests" --zoom 15-18
 
-## Scene 5: today's build runs everything
+## Scene 6: the slow checks
+note "Then each asks one question: the last pushchair on the shelf, or a cot it doesn't stock."
+show WarehouseStockTest 9 29 "slow tests" --mark 15-18 --zoom 22,27
+
+## Scene 7: today's build runs everything
 note "Today's build has no tags. Run the quick task:"
 run_live "./gradlew :lessons:junit-tags:test -Pcode=today"
 callout "All 6 tests ran, the 2 slow warehouse tests too: every run waits for the warehouse."
 
-## Scene 6: the tag
-note "A *tag*: an annotation called Slow carries the JUnit tag named slow, and marks the slow test class."
+## Scene 8: the tag
+note "A *tag*: an annotation of our own, called Slow, carries JUnit's tag named slow."
 show Slow.java 9 14 "the tag" --zoom 12
-show WarehouseStockTest 9 11 "the slow test class" --mark 10
 
-## Scene 7: the quick task
+## Scene 9: on the slow test class
+note "On the slow test class, the annotation tags every test inside."
+show WarehouseStockTest 9 11 "the slow test class" --zoom 10
+
+## Scene 10: the quick task
 note "The *quick task* leaves out every test tagged 'slow'."
 show lessons/junit-tags/example/build.gradle.kts 10 20 "lesson build file" --zoom 14-18
 
-## Scene 8: the slow task
-note "The *slow task* runs only the tests tagged 'slow', and check depends on it."
-show lessons/junit-tags/example/build.gradle.kts 22 49 "lesson build file" --zoom 28-30 --mark 48
+## Scene 11: the slow task
+note "The *slow task* runs the same test classes, but only the tests tagged 'slow'."
+show lessons/junit-tags/example/build.gradle.kts 22 49 "lesson build file" --zoom 23,28-30
 
-## Scene 9: the quick task with tags
+## Scene 12: check depends on it
+note "The check task depends on the slow task, so every slow test still runs."
+show lessons/junit-tags/example/build.gradle.kts 22 49 "lesson build file" --mark 28-30 --zoom 47-49
+
+## Scene 13: the quick task with tags
 note "Run the quick task again:"
 run_live "./gradlew :lessons:junit-tags:test"
 callout "Only the 4 quick tests ran. None of them waited for the warehouse."
 
-## Scene 10: the slow task for continuous integration
+## Scene 14: the slow task for continuous integration
 note "And the slow task, as continuous integration runs it:"
 run_live "./gradlew :lessons:junit-tags:slowTest"
 callout "Only the 2 slow tests ran. Quick tests on every change, slow tests in continuous integration."

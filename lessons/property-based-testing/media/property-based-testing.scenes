@@ -17,24 +17,40 @@ show lessons/property-based-testing/example/build.gradle.kts "/libs.jetcheck/" "
 note "Step 3: a switch in the test task chooses which splitter the tests run against."
 show lessons/property-based-testing/example/build.gradle.kts "/^tasks.test/" "lesson build file: tests" --mark 13
 
-## Scene 4: the code under test
-note "The code under test: everyone pays the same, and the first person pays whatever is left over."
+## Scene 4: the code under test, the equal shares
+note "The code under test: first, everyone gets the same share, in whole cents."
+show FirstPayerSplitter 14 19 --zoom 16
+
+## Scene 5: the code under test, the leftover
+note "Then the first person pays whatever is left over."
 show FirstPayerSplitter 14 19 --zoom 17
 
-## Scene 5: the example tests
-note "*Example* tests: each checks one case its author thought of."
-show SplitterExampleTest 12 26
+## Scene 6: the example tests, an even bill
+note "*Example* tests: each checks one case its author thought of. The first splits evenly."
+show SplitterExampleTest 12 26 --zoom 16-19
 
-## Scene 6: the property test
-note "The *property* test: three rules for every bill, checked on a hundred random bills."
-show SplitterPropertyTest 30 47 --zoom 33-34 --mark 44-46
+## Scene 7: the example tests, one cent over
+note "The others leave one cent over, never more."
+show SplitterExampleTest 12 26 --zoom 24-25
 
-## Scene 7: the property finds a bug
+## Scene 8: the property test, its bills
+note "The *property* test: jetCheck makes a hundred random bills, from a fixed seed."
+show SplitterPropertyTest 30 47 --zoom 33-34
+
+## Scene 9: the property test, its rules
+note "Three rules for every bill: a share each, adding up to the total, at most a cent apart."
+show SplitterPropertyTest 30 47 --zoom 44-46
+
+## Scene 10: the property test, its failure
+note "When a bill breaks a rule, the failure names the bill and the shares it got."
+show SplitterPropertyTest 30 47 --zoom 35-38
+
+## Scene 11: the property finds a bug
 note "Run the tests against the splitter in use today:"
 run_live "./gradlew :lessons:property-based-testing:test -Pcode=today"
 callout "3 cents between 4 people: the first person pays all 3. None of the example tests checked a bill like this."
 
-## Scene 8: the fair splitter
+## Scene 12: the fair splitter
 note "The fair splitter shares the leftover cents one each:"
 show FairSplitter 9 16 --zoom 13
 run_live "./gradlew :lessons:property-based-testing:test"

@@ -22,36 +22,67 @@ note "The code under test: today's invoice book. The next number is the highest 
 show TodaysInvoiceBook 9 21 "today's invoice book" --zoom 16
 
 ## Scene 5: the shared test database
-note "The old way: one *shared* test database on disk, set up by hand, never emptied."
-show SharedTestDatabase 18 40 "the shared test database" --zoom 34-37
+note "The old way: one *shared* test database, in a file on disk, set up once for every test."
+show SharedTestDatabase 18 40 "the shared test database" --zoom 19-22
 
-## Scene 6: the weak test
-note "The *weak* test: the first number is more than 0, and the next follows on."
-show SharedDatabaseTest 12 21 "the weak test" --zoom 19-20
+## Scene 6: its table typed by hand
+note "Its table is typed in by hand, not taken from the schema file."
+show SharedTestDatabase 18 40 "the shared test database" --mark 20 --zoom 30-31
 
-## Scene 7: a fresh database for each test
-note "A *fresh* in-memory database for each test, with the real schema, gone when the test ends."
-show lessons/in-memory-databases/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/FreshDatabase.java 11 36 "a fresh database" --zoom 20-22
+## Scene 7: rows that never go
+note "It loads 2 invoices once. Nothing ever empties the table."
+show SharedTestDatabase 18 40 "the shared test database" --mark 30-31 --zoom 34-37
 
-## Scene 8: before and after each test
-note "JUnit starts a fresh database *before each test*, and throws it away after."
-show FreshDatabaseTest 17 26 "before and after each test" --mark 17,19,23,25
+## Scene 8: the weak test issues two invoices
+note "The *weak* test issues 2 invoices on the shared database."
+show SharedDatabaseTest 12 21 "the weak test" --zoom 14-16
 
-## Scene 9: the strong tests
-note "Each *strong* test starts with no invoices, so it can check exact numbers."
-show FreshDatabaseTest 33 45 "the strong tests" --zoom 35,44
+## Scene 9: the weak test's checks
+note "Its checks: the first number is more than 0, and the next follows on."
+show SharedDatabaseTest 12 21 "the weak test" --mark 14 --zoom 19-20
 
-## Scene 10: keeping the choice honest
+## Scene 10: a fresh database for each test
+note "A *fresh* database for each test, held in memory, each with a name of its own."
+show lessons/in-memory-databases/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/FreshDatabase.java 11 36 "a fresh database" --zoom 20
+
+## Scene 11: closer to PostgreSQL
+note "H2's settings for PostgreSQL narrow the gap. They don't close it."
+show lessons/in-memory-databases/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/FreshDatabase.java 11 36 "a fresh database" --mark 20 --zoom 11-13
+
+## Scene 12: the real schema, then gone
+note "One open connection keeps it alive, with the real schema. Closing it throws the database away."
+show lessons/in-memory-databases/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/FreshDatabase.java 11 36 "a fresh database" --mark 20 --zoom 21-22,35
+
+## Scene 13: before each test
+note "JUnit starts a fresh database *before each test*, and builds the invoice book on it."
+show FreshDatabaseTest 17 26 "before and after each test" --zoom 17-21
+
+## Scene 14: after each test
+note "*After each test*, JUnit closes the database, and its rows go with it."
+show FreshDatabaseTest 17 26 "before and after each test" --mark 17 --zoom 23-26
+
+## Scene 15: the first invoice
+note "The first *strong* test: on an empty table, the shop's first invoice is number 1."
+show FreshDatabaseTest 33 45 "the strong tests" --zoom 34-35
+
+## Scene 16: three invoices in turn
+note "The second issues 3 invoices, and checks their exact numbers."
+show FreshDatabaseTest 33 45 "the strong tests" --mark 35 --zoom 39-44
+
+## Scene 17: keeping the choice honest
 note "Keeping the choice *honest*: no SQL that only one database runs, or that depends on the database."
 show lessons/in-memory-databases/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/PortableSql.java 17 21 "what the check looks for" --zoom 17-21
-show PortableSqlTest 12 26 "the check" --mark 12,16
 
-## Scene 11: the fresh database finds invoice 0
+## Scene 18: the check
+note "The check reads the main code, and must find none. A second test shows the list works."
+show PortableSqlTest 12 26 "the check" --zoom 12,16 --mark 21-25
+
+## Scene 19: the fresh database finds invoice 0
 note "Run the tests against today's invoice book:"
 run_live "./gradlew :lessons:in-memory-databases:test -Pcode=today"
 callout "The shared database hid it: on a fresh one, the shop's first invoice is number 0."
 
-## Scene 12: the fixed invoice book
+## Scene 20: the fixed invoice book
 note "The fix: with no invoices yet, the highest number counts as 0. Plain SQL, the same everywhere:"
 show FixedInvoiceBook 9 12 "the fixed invoice book" --zoom 12
 run_live "./gradlew :lessons:in-memory-databases:test"

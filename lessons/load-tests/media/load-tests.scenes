@@ -21,30 +21,54 @@ show lessons/load-tests/example/build.gradle.kts 24 37 "lesson build file" --mar
 note "Step 4: no request to the internet, and only the summary on screen."
 show gatling.conf 1 13 "Gatling's settings" --mark 6,11
 
-## Scene 5: the code under test
-note "The code under test: *today's* price service."
-show TodaysPriceHandler 11 37 "today's price service" --mark 19,22-24,32
+## Scene 5: the code under test reads the price list
+note "The code under test: *today's* price service. Every request reads the whole price list again."
+show TodaysPriceHandler 11 37 "today's price service" --zoom 24 --mark 32
 
-## Scene 6: the ordinary tests
-note "The *ordinary* tests: one request at a time."
-show PriceServiceTest 26 48 "the ordinary tests" --mark 28,37,41-47
+## Scene 6: one map for every request
+note "It empties one map, shared by every request, and fills it again."
+show TodaysPriceHandler 11 37 "today's price service" --mark 24 --zoom 19,23
 
-## Scene 7: the ordinary tests pass
+## Scene 7: requests take turns
+note "The whole method is synchronized, so requests take turns."
+show TodaysPriceHandler 11 37 "today's price service" --mark 19,23-24 --zoom 22
+
+## Scene 8: the ordinary tests
+note "The *ordinary* tests: one request at a time. A tent's price, and a product the shop doesn't sell."
+show PriceServiceTest 26 48 "the ordinary tests" --zoom 28-32,37
+
+## Scene 9: five prices in a row
+note "The timed test sends 5 requests, one after another, never two at once."
+show PriceServiceTest 26 48 "the ordinary tests" --mark 28,37 --zoom 41-47
+
+## Scene 10: the ordinary tests pass
 note "Run the ordinary tests on today's code:"
 run_live "./gradlew :lessons:load-tests:test -Pcode=today"
 callout "Every ordinary test passes: no request ever waits for another."
 
-## Scene 8: the simulation
-note "The *simulation*: 30 shoppers at once, and the agreed limit."
-show PriceSimulation 15 39 "the Gatling simulation" --mark 18,24,32-38
+## Scene 11: the simulation's shoppers
+note "The *simulation*: each shopper asks for a tent's price, checks the answer, and pauses."
+show PriceSimulation 15 39 "the Gatling simulation" --zoom 20,32-34
 
-## Scene 9: today's price service under load
+## Scene 12: 30 shoppers at once
+note "Shoppers join over 5 seconds, up to 30 at once, then keep going for 10 seconds."
+show PriceSimulation 15 39 "the Gatling simulation" --mark 32-34 --zoom 35-37
+
+## Scene 13: the agreed limit
+note "The agreed limit: 95 of every 100 answers within 200 ms. The simulation is held to it."
+show PriceSimulation 15 39 "the Gatling simulation" --mark 32-37 --zoom 18,24
+
+## Scene 14: today's price service under load
 note "Run the simulation on today's price service:"
 run_live "./gradlew :lessons:load-tests:loadTest -Pcode=today"
 callout "95 of every 100 prices should take 200 ms or less. Today, they take over three times as long, and the build stops."
 
-## Scene 10: the fixed price service
-note "The *fixed* price service: read the price list once, and share nothing that changes."
+## Scene 15: the fixed price service reads once
+note "The *fixed* price service reads the price list once, when the service starts."
 show PriceHandler 10 21 "the fixed price service" --zoom 16
+
+## Scene 16: nothing shared to change
+note "Each request only answers from that list. Nothing changes, so there is no lock."
+show PriceHandler 10 21 "the fixed price service" --mark 16 --zoom 18-20
 run_live "./gradlew :lessons:load-tests:loadTest"
 callout "The same 30 shoppers, and 95 of every 100 prices come back within a few milliseconds."

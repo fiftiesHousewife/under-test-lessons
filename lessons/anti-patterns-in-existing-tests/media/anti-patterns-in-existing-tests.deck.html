@@ -397,17 +397,131 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  56                  &amp;&amp; (call.getOwner().isEquivalentTo(Thread.class) || call.getOwner().isEquivalentTo(TimeUnit.class)));
  57      }
  58  
+ 59      public static long mockFields(final JavaClass testClass) {
+ 60          return testClass.getFields().stream().filter(field -&gt; field.isAnnotatedWith(Mock.class)).count();
+ 61      }</pre></figure></main><aside class="notes">Now for the checks. Each kind of anti-pattern is one ArchUnit rule about a test, one to a line. Is it disabled? Does its class have five or more mock fields? Does it make no real assertion? Does its class fix the order its tests run in? And does it sleep, in the test or in its set-up?</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/2f99d7d19e9e081f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What counts as a real assertion</h1><div class="rule"></div><ul class="scene-points"><li class="point">A real assertion checks what an answer holds, not only that there is one</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the anti-pattern rules</figcaption><pre> 28      public static final Map&lt;String, Predicate&lt;JavaMethod&gt;&gt; RULES = Map.of(
+ 29              &quot;disabled&quot;, AntiPatternRules::isDisabled,
+ 30              &quot;mocks-everything&quot;, test -&gt; mockFields(test.getOwner()) &gt;= 5,
+ 31              &quot;no-real-assertion&quot;, test -&gt; calls(test).noneMatch(AntiPatternRules::isRealAssertion),
+ 32              &quot;order-dependent&quot;, test -&gt; test.getOwner().isAnnotatedWith(TestMethodOrder.class),
+ 33              &quot;sleeps&quot;, test -&gt; sleeps(test) || setUpMethods(test.getOwner()).anyMatch(AntiPatternRules::sleeps));
+ 34  
+<mark> 35      private static final Set&lt;String&gt; NOT_REAL =</mark>
+<mark> 36              // Assertions that check only that something exists: they pass whatever the code does.</mark>
+<mark> 37              Set.of(&quot;assertNotNull&quot;, &quot;assertThat&quot;, &quot;isNotNull&quot;);</mark>
+ 38  
+ 39      private AntiPatternRules() {
+ 40      }
+ 41  
+ 42      static boolean isDisabled(final JavaMethod test) {
+ 43          return test.isAnnotatedWith(Disabled.class) || test.getOwner().isAnnotatedWith(Disabled.class);
+ 44      }
+ 45  
+ 46      /* A call to AssertJ, to JUnit's assertions or to Mockito's verify, other than one that checks only existence. */
+<mark> 47      static boolean isRealAssertion(final MethodCallTarget call) {</mark>
+<mark> 48          final String owner = call.getOwner().getName();</mark>
+<mark> 49          final boolean assertion = owner.startsWith(&quot;org.assertj.&quot;) || &quot;org.junit.jupiter.api.Assertions&quot;.equals(owner)</mark>
+<mark> 50                  || &quot;org.mockito.Mockito&quot;.equals(owner) &amp;&amp; &quot;verify&quot;.equals(call.getName());</mark>
+<mark> 51          return assertion &amp;&amp; !NOT_REAL.contains(call.getName());</mark>
+ 52      }
+ 53  
+ 54      static boolean sleeps(final JavaCodeUnit code) {
+ 55          return calls(code).anyMatch(call -&gt; &quot;sleep&quot;.equals(call.getName())
+ 56                  &amp;&amp; (call.getOwner().isEquivalentTo(Thread.class) || call.getOwner().isEquivalentTo(TimeUnit.class)));
+ 57      }
+ 58  
+ 59      public static long mockFields(final JavaClass testClass) {
+ 60          return testClass.getFields().stream().filter(field -&gt; field.isAnnotatedWith(Mock.class)).count();
+ 61      }</pre></figure></main><aside class="notes">So what counts as a real assertion? A call to AssertJ, to JUnit's assertions, or to Mockito's verify. The short list above takes out the calls that only check an answer exists. They pass whatever the code does, so a test that makes only those has no real assertion.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/6efcc3b3a78b0904.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Counting the mocks</h1><div class="rule"></div><ul class="scene-points"><li class="point">The mock rule counts the fields that Mockito fills with mocks</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the anti-pattern rules</figcaption><pre> 28      public static final Map&lt;String, Predicate&lt;JavaMethod&gt;&gt; RULES = Map.of(
+ 29              &quot;disabled&quot;, AntiPatternRules::isDisabled,
+ 30              &quot;mocks-everything&quot;, test -&gt; mockFields(test.getOwner()) &gt;= 5,
+ 31              &quot;no-real-assertion&quot;, test -&gt; calls(test).noneMatch(AntiPatternRules::isRealAssertion),
+ 32              &quot;order-dependent&quot;, test -&gt; test.getOwner().isAnnotatedWith(TestMethodOrder.class),
+ 33              &quot;sleeps&quot;, test -&gt; sleeps(test) || setUpMethods(test.getOwner()).anyMatch(AntiPatternRules::sleeps));
+ 34  
+ 35      private static final Set&lt;String&gt; NOT_REAL =
+ 36              // Assertions that check only that something exists: they pass whatever the code does.
+ 37              Set.of(&quot;assertNotNull&quot;, &quot;assertThat&quot;, &quot;isNotNull&quot;);
+ 38  
+ 39      private AntiPatternRules() {
+ 40      }
+ 41  
+ 42      static boolean isDisabled(final JavaMethod test) {
+ 43          return test.isAnnotatedWith(Disabled.class) || test.getOwner().isAnnotatedWith(Disabled.class);
+ 44      }
+ 45  
+ 46      /* A call to AssertJ, to JUnit's assertions or to Mockito's verify, other than one that checks only existence. */
+ 47      static boolean isRealAssertion(final MethodCallTarget call) {
+ 48          final String owner = call.getOwner().getName();
+ 49          final boolean assertion = owner.startsWith(&quot;org.assertj.&quot;) || &quot;org.junit.jupiter.api.Assertions&quot;.equals(owner)
+ 50                  || &quot;org.mockito.Mockito&quot;.equals(owner) &amp;&amp; &quot;verify&quot;.equals(call.getName());
+ 51          return assertion &amp;&amp; !NOT_REAL.contains(call.getName());
+ 52      }
+ 53  
+ 54      static boolean sleeps(final JavaCodeUnit code) {
+ 55          return calls(code).anyMatch(call -&gt; &quot;sleep&quot;.equals(call.getName())
+ 56                  &amp;&amp; (call.getOwner().isEquivalentTo(Thread.class) || call.getOwner().isEquivalentTo(TimeUnit.class)));
+ 57      }
+ 58  
 <mark> 59      public static long mockFields(final JavaClass testClass) {</mark>
 <mark> 60          return testClass.getFields().stream().filter(field -&gt; field.isAnnotatedWith(Mock.class)).count();</mark>
-<mark> 61      }</mark></pre></figure></main><aside class="notes">Here are the checks. Each kind of anti-pattern is one ArchUnit rule about a test: disabled, five or more mock fields, no real assertion, a fixed method order, and a sleep in the test or its set-up. A real assertion is a call to AssertJ, to JUnit's assertions, or to Mockito's verify, but not one that checks only that an answer exists. At the bottom, the mock rule counts the fields marked with Mockito's mock annotation.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/2bec10a552650e55.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The list, and the ratchet</h1><div class="rule"></div><ul class="scene-points"><li class="point">Two tests</li><li class="point">The list of findings, and the ratchet, which compares them with the register</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre><mark> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()</mark>
+<mark> 61      }</mark></pre></figure></main><aside class="notes">At the bottom, the mock rule counts the fields marked with Mockito's mock annotation. The checkout's old test class has five of them, so each of its tests counts as mocking everything.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/2ff45fb1965639fb.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Reading the old tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">ArchUnit reads the old tests' compiled classes</li><li class="point">No test runs</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre><mark> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()</mark>
 <mark> 24              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));</mark>
+<mark> 25  </mark>
+<mark> 26      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);</mark>
+<mark> 27      private final Register register = Registers.chosenByTheBuild();</mark>
+ 28  
+ 29      @Test
+ 30      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {
+ 31          final long tests = findings.stream().map(Finding::test).distinct().count();
+ 32          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
+ 33          lines.add(String.format(&quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,
+ 34                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));
+ 35          lines.addAll(register.report(findings));
+ 36          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);
+ 37          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());
+ 38      }
+ 39  
+ 40      @Test
+ 41      void refusesAnyAntiPatternTheRegisterDoesNotHold() {
+ 42          assertAll(
+ 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
+ 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
+ 45      }</pre></figure></main><aside class="notes">Next, two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks out every test among them. No test runs. Then the rules turn those tests into findings. And the test reads in the register the build names.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/f6ac92fe6aaef8a0.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The list</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test writes the list of findings, for triage</li><li class="point">An old finding never fails it</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()
+ 24              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));
  25  
  26      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);
  27      private final Register register = Registers.chosenByTheBuild();
  28  
  29      @Test
 <mark> 30      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {</mark>
+<mark> 31          final long tests = findings.stream().map(Finding::test).distinct().count();</mark>
+<mark> 32          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();</mark>
+<mark> 33          lines.add(String.format(&quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,</mark>
+<mark> 34                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));</mark>
+<mark> 35          lines.addAll(register.report(findings));</mark>
+<mark> 36          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);</mark>
+<mark> 37          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());</mark>
+ 38      }
+ 39  
+ 40      @Test
+ 41      void refusesAnyAntiPatternTheRegisterDoesNotHold() {
+ 42          assertAll(
+ 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
+ 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
+ 45      }</pre></figure></main><aside class="notes">The first test lists every finding, with its test, file and line, and writes them to a report for triage. Its one check is that each rule found at least one test. So it never fails on an old anti-pattern.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/73ee041304447071.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The ratchet</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second test is the ratchet</li><li class="point">It compares the findings with the register</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()
+ 24              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));
+ 25  
+ 26      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);
+ 27      private final Register register = Registers.chosenByTheBuild();
+ 28  
+ 29      @Test
+ 30      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {
  31          final long tests = findings.stream().map(Finding::test).distinct().count();
  32          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
  33          lines.add(String.format(&quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,
@@ -419,10 +533,10 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  39  
  40      @Test
 <mark> 41      void refusesAnyAntiPatternTheRegisterDoesNotHold() {</mark>
- 42          assertAll(
- 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
- 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
- 45      }</pre></figure></main><aside class="notes">Two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks out every test among them. No test runs. The first test lists every finding, with its test, file and line, and never fails on an old one. The second is the ratchet, which turns one way only. It compares the findings with the register, and fails on any finding missing from the register, and on any row whose finding has gone.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/a5bc867a4be4a7a9.m4a"></audio></section>
+<mark> 42          assertAll(</mark>
+<mark> 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),</mark>
+<mark> 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());</mark>
+ 45      }</pre></figure></main><aside class="notes">The second test is the ratchet, which turns one way only. It compares the findings with the register. It fails on any finding missing from the register. And it fails on any row whose finding has gone, so the register stays true.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/d41f33a33ba67e71.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today, no register yet</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the checks over the old tests, with no register yet</li></ul><p class="callout">9 anti-patterns in 8 of 13 tests, each with its file and line. None is written down yet.</p></section><figure class="code" style="--code-size: 15px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 116, "height": 23, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:anti-patterns-in-existing-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:anti-patterns-in-existing-tests:test -Pcode=today\r\n"]
 [6.761, "o", "AntiPatternChecksTest > refusesAnyAntiPatternTheRegisterDoesNotHold() \u001b[31mFAILED\u001b[0m\r\n"]

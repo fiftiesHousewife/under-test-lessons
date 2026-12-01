@@ -265,14 +265,35 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   6      /** Sends money back to a card. */
   7      void refund(Refund refund);
   8  }</pre></figure></main><aside class="notes">The shop reaches the card provider through an interface of its own, called card payments. It is the one place money leaves the shop. So this interface, and not the provider's library, is what the tests will replace.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/8a8c8476a05c2181.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's refunds</li><li class="point">Look at what it sends to the card</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>today's refunds</figcaption><pre> 21      @Override
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test works out the refund</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's refunds</li><li class="point">It works out the price of the items that came back</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>today's refunds</figcaption><pre> 21      @Override
+ 22      public int refund(final String orderId, final List&lt;String&gt; returnedItems) {
+<mark> 23          final Order order = orders.find(orderId);</mark>
+<mark> 24          final int cents = order.priceOf(returnedItems);</mark>
+ 25          payments.refund(new Refund(order.card(), order.total()));
+<mark> 26          return cents;</mark>
+ 27      }</pre></figure></main><aside class="notes">Here is the code under test, today's refunds. It finds the order in the order book. Then it works out the price of the items that came back. That price is what it reports, at the end.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/cc053a653505ba2a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What it sends to the card</h1><div class="rule"></div><ul class="scene-points"><li class="point">Now look at what it sends to the card</li></ul></section><figure class="code" style="--code-size: 21px"><figcaption>today's refunds</figcaption><pre> 21      @Override
  22      public int refund(final String orderId, final List&lt;String&gt; returnedItems) {
  23          final Order order = orders.find(orderId);
  24          final int cents = order.priceOf(returnedItems);
 <mark> 25          payments.refund(new Refund(order.card(), order.total()));</mark>
  26          return cents;
- 27      }</pre></figure></main><aside class="notes">Here is the code under test, today's refunds. It finds the order, and works out the price of the items that came back. Now look at line 25. It sends the card a refund of the whole order's total, not the price it has just worked out. So the receipt says 12 dollars 50, and the card gets 37 dollars 50.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/65ed761ffe5ee0ae.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Everything is a mock, and it checks the calls were made</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the weak test</figcaption><pre> 15  class MockEverythingTest {
+ 27      }</pre></figure></main><aside class="notes">Look at the line in between. It sends the card a refund of the whole order's total, not the price it has just worked out. So the receipt says 12 dollars 50, and the card gets 37 dollars 50.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/2f135f18a2d93181.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's mocks</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak test</li><li class="point">Everything is a mock, told what to answer</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the weak test</figcaption><pre> 15  class MockEverythingTest {
+ 16  
+<mark> 17      private final OrderBook orders = mock(OrderBook.class);</mark>
+<mark> 18      private final CardPayments payments = mock(CardPayments.class);</mark>
+ 19  
+ 20      @Test
+ 21      void refundsTheReturnedMug() {
+<mark> 22          when(orders.find(&quot;A-1&quot;)).thenReturn(Shop.MUG_AND_TEAPOT);</mark>
+ 23  
+ 24          Shop.refunds(orders, payments).refund(&quot;A-1&quot;, List.of(&quot;mug&quot;));
+ 25  
+ 26          verify(orders).find(&quot;A-1&quot;);
+ 27          verify(payments).refund(any(Refund.class));
+ 28      }</pre></figure></main><aside class="notes">Next, the weak test. Everything around the refunds is a mock, made with Mockito: the order book, and the card payments. The test tells the order book what to answer when the code asks for the order.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/1b938a70a5a51bdc.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it checks the calls were made</li><li class="point">Any refund will do</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the weak test</figcaption><pre> 15  class MockEverythingTest {
  16  
  17      private final OrderBook orders = mock(OrderBook.class);
  18      private final CardPayments payments = mock(CardPayments.class);
@@ -281,14 +302,30 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  21      void refundsTheReturnedMug() {
  22          when(orders.find(&quot;A-1&quot;)).thenReturn(Shop.MUG_AND_TEAPOT);
  23  
- 24          Shop.refunds(orders, payments).refund(&quot;A-1&quot;, List.of(&quot;mug&quot;));
+<mark> 24          Shop.refunds(orders, payments).refund(&quot;A-1&quot;, List.of(&quot;mug&quot;));</mark>
  25  
 <mark> 26          verify(orders).find(&quot;A-1&quot;);</mark>
 <mark> 27          verify(payments).refund(any(Refund.class));</mark>
- 28      }</pre></figure></main><aside class="notes">Next, the weak test. Everything around the refunds is a mock, made with Mockito. It tells the order book what to answer, then checks that the code asked the order book, and sent some refund. Those checks repeat the code, line by line, so they agree with its mistakes. And any refund will do, whatever its amount.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/9f563456bdb9c2b5.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A fake order book, one mock where money leaves, and an argument captor</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 17  class CapturedRefundTest {
+ 28      }</pre></figure></main><aside class="notes">Then it asks for a refund of the mug, and checks two calls. Did the code ask the order book for the order? And did it send some refund? Those checks repeat the code, line by line, so they agree with its mistakes. And any refund will do, whatever its amount.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/9be7d208fabc4cd9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A fake order book</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong test</li><li class="point">A fake order book, holding one real order</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 17  class CapturedRefundTest {
  18  
 <mark> 19      private static final OrderBook ORDERS = Map.of(&quot;A-1&quot;, Shop.MUG_AND_TEAPOT)::get;</mark>
+ 20  
+ 21      private final CardPayments payments = mock(CardPayments.class);
+ 22      private final ArgumentCaptor&lt;Refund&gt; sent = ArgumentCaptor.forClass(Refund.class);
+ 23  
+ 24      @Test
+ 25      void refundsOnlyTheReturnedMug() {
+ 26          final int refunded = Shop.refunds(ORDERS, payments).refund(&quot;A-1&quot;, List.of(&quot;mug&quot;));
+ 27  
+ 28          assertAll(
+ 29                  () -&gt; verify(payments).refund(sent.capture()),
+ 30                  () -&gt; assertThat(refunded).as(&quot;cents refunded&quot;).isEqualTo(1250),
+ 31                  () -&gt; assertThat(sent.getValue()).as(&quot;refund sent&quot;).isEqualTo(new Refund(&quot;card ending 4242&quot;, 1250)));
+ 32      }</pre></figure></main><aside class="notes">And the strong test. The order book is a fake, a small working stand-in: a map holding a real order, with nothing to stub. So the test doesn't repeat the code, by telling a mock what to answer.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/e6a61d60fea4ab44.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>One mock, and a captor</h1><div class="rule"></div><ul class="scene-points"><li class="point">One mock, where money leaves, and an argument captor beside it</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 17  class CapturedRefundTest {
+ 18  
+ 19      private static final OrderBook ORDERS = Map.of(&quot;A-1&quot;, Shop.MUG_AND_TEAPOT)::get;
  20  
 <mark> 21      private final CardPayments payments = mock(CardPayments.class);</mark>
 <mark> 22      private final ArgumentCaptor&lt;Refund&gt; sent = ArgumentCaptor.forClass(Refund.class);</mark>
@@ -298,10 +335,26 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  26          final int refunded = Shop.refunds(ORDERS, payments).refund(&quot;A-1&quot;, List.of(&quot;mug&quot;));
  27  
  28          assertAll(
-<mark> 29                  () -&gt; verify(payments).refund(sent.capture()),</mark>
+ 29                  () -&gt; verify(payments).refund(sent.capture()),
  30                  () -&gt; assertThat(refunded).as(&quot;cents refunded&quot;).isEqualTo(1250),
+ 31                  () -&gt; assertThat(sent.getValue()).as(&quot;refund sent&quot;).isEqualTo(new Refund(&quot;card ending 4242&quot;, 1250)));
+ 32      }</pre></figure></main><aside class="notes">Calling Mockito's mock method makes the one stand-in, for card payments, where money leaves. Next to it sits an argument captor, which catches the value the code passes to a mock.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/6cd65a5c9389cb54.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The refund the code sent</h1><div class="rule"></div><ul class="scene-points"><li class="point">The captor catches the refund the code sent</li><li class="point">Its amount must be the mug's price</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 17  class CapturedRefundTest {
+ 18  
+ 19      private static final OrderBook ORDERS = Map.of(&quot;A-1&quot;, Shop.MUG_AND_TEAPOT)::get;
+ 20  
+ 21      private final CardPayments payments = mock(CardPayments.class);
+ 22      private final ArgumentCaptor&lt;Refund&gt; sent = ArgumentCaptor.forClass(Refund.class);
+ 23  
+ 24      @Test
+ 25      void refundsOnlyTheReturnedMug() {
+<mark> 26          final int refunded = Shop.refunds(ORDERS, payments).refund(&quot;A-1&quot;, List.of(&quot;mug&quot;));</mark>
+ 27  
+ 28          assertAll(
+<mark> 29                  () -&gt; verify(payments).refund(sent.capture()),</mark>
+<mark> 30                  () -&gt; assertThat(refunded).as(&quot;cents refunded&quot;).isEqualTo(1250),</mark>
 <mark> 31                  () -&gt; assertThat(sent.getValue()).as(&quot;refund sent&quot;).isEqualTo(new Refund(&quot;card ending 4242&quot;, 1250)));</mark>
- 32      }</pre></figure></main><aside class="notes">And the strong test. The order book is a fake, a small working stand-in: a map holding a real order, with nothing to stub. Calling Mockito's mock method makes the one stand-in, for card payments, where money leaves. Next to it sits an argument captor. When the test checks that a refund went to the card, the captor catches the refund the code really sent. Then the test checks that refund's card and amount, as well as the amount the code reports.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/0074fe20c36914c1.m4a"></audio></section>
+ 32      }</pre></figure></main><aside class="notes">The test asks for a refund of the mug. When it checks that a refund went to the card, the captor catches the refund the code really sent. Then the test checks that refund's card, and its exact amount: 1250 cents, the mug's price. It checks the amount the code reports, too. The exact amount is what catches a wrong refund.</aside><audio class="voice" preload="none" src="mockito-well-used.deck-voice/ac1059ed86e50bf4.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The captor finds the bug</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run both tests against today's refunds</li></ul><p class="callout">The weak test passes. The captor shows the card got the whole order back: 3750 cents, not 1250.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 12, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:mockito-well-used:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:mockito-well-used:test -Pcode=today\r\n"]
 [5.663, "o", "CapturedRefundTest > refundsOnlyTheReturnedMug() \u001b[31mFAILED\u001b[0m\r\n"]

@@ -13,28 +13,44 @@ show libs.versions.toml "/liquibase|embedded-postgres|postgresql|^h2/" gradle/li
 note "Step 2: Liquibase is a main dependency, since the application applies its own changes. The tests get both databases."
 show lessons/database-changes-with-liquibase/example/build.gradle.kts "/^dependencies/" "lesson build file" --mark 9 --zoom 12-14
 
-## Scene 3: the code under test
-note "The code under test: today's changelog. The second change was written as *raw SQL*."
+## Scene 3: the code under test, the change set
+note "The code under test: today's changelog. Each change set has an id and an author."
+show lessons/database-changes-with-liquibase/example/src/main/resources/db/changelog-today.yaml 11 15 "today's changelog" --zoom 12-13
+
+## Scene 4: the change as raw SQL
+note "The second change was written as *raw SQL*, for a very small number type."
 show lessons/database-changes-with-liquibase/example/src/main/resources/db/changelog-today.yaml 11 15 "today's changelog" --zoom 15
 
-## Scene 4: the test on an in-memory database
-note "A test applies every change to *H2*, the in-memory database the developers use."
+## Scene 5: the test on an in-memory database
+note "The first test starts *H2*, the in-memory database the developers use."
+show InMemoryChangesTest 13 21 "the test on H2" --zoom 15-16
+
+## Scene 6: the test applies the changes
+note "It applies every change, and checks the new column is there."
 show InMemoryChangesTest 13 21 "the test on H2" --zoom 18-19
 
-## Scene 5: the code that applies the changes
-note "The code that applies the changes runs Liquibase's *update* command, as the application does when it starts."
-show DatabaseChanges 23 30 "the code that applies the changes" --mark 27-30
+## Scene 7: which database it is
+note "The code that applies the changes first asks Liquibase which kind of database it is talking to."
+show DatabaseChanges 23 30 "the code that applies the changes" --zoom 25-26
 
-## Scene 6: the test on real PostgreSQL
-note "The same changes applied to *real PostgreSQL*, started by the test from jars."
-show RealPostgresChangesTest 17 24 "the test on PostgreSQL" --zoom 19-21
+## Scene 8: Liquibase's update command
+note "Then it runs Liquibase's *update* command, as the application does when it starts."
+show DatabaseChanges 23 30 "the code that applies the changes" --zoom 27-30
 
-## Scene 7: PostgreSQL refuses the change
+## Scene 9: the test starts real PostgreSQL
+note "The second test starts *real PostgreSQL* itself, from jars."
+show RealPostgresChangesTest 17 24 "the test on PostgreSQL" --zoom 19-20
+
+## Scene 10: the same changes on PostgreSQL
+note "It applies the same changes, and checks the same column."
+show RealPostgresChangesTest 17 24 "the test on PostgreSQL" --zoom 21-22
+
+## Scene 11: PostgreSQL refuses the change
 note "Run the tests against today's changelog:"
 run_live "./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today"
 callout "H2 takes the change. PostgreSQL has no TINYINT type: this release would have failed in production."
 
-## Scene 8: the fixed changelog
+## Scene 12: the fixed changelog
 note "The change written as a Liquibase change, which writes the right SQL for each database:"
 show lessons/database-changes-with-liquibase/example/src/main/resources/db/changelog.yaml 11 18 "the fixed changelog" --zoom 15-18
 run_live "./gradlew :lessons:database-changes-with-liquibase:test"

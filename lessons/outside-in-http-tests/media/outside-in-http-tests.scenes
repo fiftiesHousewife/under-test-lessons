@@ -13,29 +13,53 @@ show libs.versions.toml "/rest-assured|^jackson3\\s|jackson3-databind/" gradle/l
 note "Step 2: Jackson for the service's JSON. REST Assured as a test dependency."
 show lessons/outside-in-http-tests/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
 
-## Scene 3: the code under test
-note "The code under test: today's booking service. It always answers *200 OK*, even when it refuses a booking."
-show TodaysBookingHandler 13 21 "today's booking service" --zoom 17-19
+## Scene 3: the code under test, a booking
+note "The code under test: today's booking service. A booking it accepts gets *200 OK*, and no address."
+show TodaysBookingHandler 13 21 "today's booking service" --zoom 15-17
 
-## Scene 4: the tests from inside
-note "Tests from *inside*: they call the service's classes directly."
-show BookingRulesTest 9 19 "tests from inside" --zoom 15-17
+## Scene 4: the code under test, a refusal
+note "A booking it refuses gets *200 OK* too, with the error only in the body."
+show TodaysBookingHandler 13 21 "today's booking service" --zoom 18-19
 
-## Scene 5: starting the service
+## Scene 5: the tests from inside, the price
+note "Tests from *inside*: they call the service's classes directly. First, the price."
+show BookingRulesTest 9 19 "tests from inside" --zoom 15
+
+## Scene 6: the tests from inside, the refusal
+note "Then the refusal, as the class throws it. No request, and no status code."
+show BookingRulesTest 9 19 "tests from inside" --zoom 16-17
+
+## Scene 7: starting the service
 note "Tests from *outside* start the real service before each test, and stop it after."
 show BookingApiTest 10 18 "starting the service" --mark 13,17
 
-## Scene 6: the tests from outside
+## Scene 8: the tests from outside send a request
 note "REST Assured sends real HTTP requests to the running service, as a caller would."
-show BookingApiTest 20 35 "tests from outside" --zoom 22-26 --mark 31-34
+show BookingApiTest 20 35 "tests from outside" --zoom 22-23
 
-## Scene 7: the outside tests get what callers get
+## Scene 9: the tests from outside check the answer
+note "Then it checks what the caller gets: the status code, the new booking's address, the price."
+show BookingApiTest 20 35 "tests from outside" --zoom 24-26
+
+## Scene 10: the tests from outside check a refusal
+note "The second test books no nights, and expects *400 Bad Request* with the reason."
+show BookingApiTest 20 35 "tests from outside" --zoom 31-34
+
+## Scene 11: the outside tests get what callers get
 note "Run the tests against today's service:"
 run_live "./gradlew :lessons:outside-in-http-tests:test -Pcode=today"
 callout "The inside tests pass. Callers get 200 OK for a refused booking, and no address for a new one."
 
-## Scene 8: the fixed service
-note "The service that answers 201 Created, or 400 Bad Request:"
+## Scene 12: the fixed service, a missing field
+note "The service that answers 201 Created, or 400 Bad Request. A request without nights gets a 400."
+show BookingHandler 20 35 "the fixed service" --zoom 22-26
+
+## Scene 13: the fixed service, a new booking
+note "A new booking gets its address, and *201 Created*."
 show BookingHandler 20 35 "the fixed service" --zoom 29-31
+
+## Scene 14: the fixed service, a refusal
+note "A refused booking gets *400 Bad Request*, with the reason."
+show BookingHandler 20 35 "the fixed service" --zoom 32-33
 run_live "./gradlew :lessons:outside-in-http-tests:test"
 callout "The API now tells callers what happened, and the outside tests keep it that way."

@@ -285,7 +285,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  10      public int percent() {
  11          return 5;
  12      }</pre></figure></main><aside class="notes">The standard rate carries the mark, and gives 20%. The reduced rate gives 5%, and has no mark at all.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/ffe6e047328925f8.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's checkout</li><li class="point">It asks the container for a tax rate</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's checkout</figcaption><pre>  9  @ApplicationScoped
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test asks for a rate</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's checkout</li><li class="point">It asks the container for a tax rate, not which one</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's checkout</figcaption><pre>  9  @ApplicationScoped
  10  public class TodaysCheckout implements Checkout {
  11  
  12      private final TaxRate rate;
@@ -298,12 +298,26 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  19      @Override
  20      public int totalCents(final int netCents) {
  21          return Checkout.withVat(netCents, rate);
- 22      }</pre></figure></main><aside class="notes">Here is the code under test, today's checkout. It asks the container for a tax rate, without saying which. The reduced rate came along, and the checkout never changed.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/cfd1bf4227901dd6.m4a"></audio></section>
+ 22      }</pre></figure></main><aside class="notes">Here is the code under test, today's checkout. Its constructor takes a tax rate, and the container supplies it. The highlighted lines ask for any tax rate, without saying which. That was fine while there was only one rate. Then the reduced rate came along, and the checkout never changed.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/a547f46494468b69.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test adds the tax</h1><div class="rule"></div><ul class="scene-points"><li class="point">The total adds tax at whichever rate the container handed over</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's checkout</figcaption><pre>  9  @ApplicationScoped
+ 10  public class TodaysCheckout implements Checkout {
+ 11  
+ 12      private final TaxRate rate;
+ 13  
+ 14      @Inject
+ 15      public TodaysCheckout(final TaxRate rate) {
+ 16          this.rate = rate;
+ 17      }
+ 18  
+ 19      @Override
+<mark> 20      public int totalCents(final int netCents) {</mark>
+<mark> 21          return Checkout.withVat(netCents, rate);</mark>
+ 22      }</pre></figure></main><aside class="notes">The total is one line. It adds tax to the net amount, at whatever rate the checkout was given. So the sum itself is right. What's missing is the choice of rate, back in the constructor.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/3e2e44d699708a04.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test by hand</h1><div class="rule"></div><ul class="scene-points"><li class="point">A unit test builds the checkout by hand, and hands it the standard rate itself</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the test by hand</figcaption><pre> 10      @Test
  11      void addsVatAtTheStandardRate() {
 <mark> 12          assertThat(Checkouts.byHand(new StandardRate()).totalCents(1000)).isEqualTo(1200);</mark>
- 13      }</pre></figure></main><aside class="notes">This is a unit test that builds the checkout by hand, and hands it the standard rate itself. So it checks the sums, but never gets the rate the server chooses.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/1858c56b8b308bc4.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test in a container</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test in a container</li><li class="point">Weld starts inside the test, and wires the beans as the server would</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the test in a container</figcaption><pre> 15  @ExtendWith(WeldJunit5Extension.class)
+ 13      }</pre></figure></main><aside class="notes">This is a unit test that builds the checkout by hand, and hands it the standard rate itself. So it checks the sums, but never gets the rate the server chooses. That's why the missing choice went unnoticed.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/0914b6c50c125381.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The container starts in the test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A test in a container</li><li class="point">Weld starts inside the test, with the parts it lists</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the test in a container</figcaption><pre><mark> 15  @ExtendWith(WeldJunit5Extension.class)</mark>
  16  class CheckoutInContainerTest {
  17  
 <mark> 18      @WeldSetup</mark>
@@ -311,8 +325,18 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  20  
  21      @Test
  22      void addsVatAtTheStandardRate() {
+ 23          assertThat(weld.select(Checkouts.chosen()).get().totalCents(1000)).as(&quot;€10 with VAT&quot;).isEqualTo(1200);
+ 24      }</pre></figure></main><aside class="notes">Next, a test in a container. Weld's JUnit extension starts Weld for each test. The highlighted setup lists the parts the test needs: the checkout and both rates. Weld reads their marks, just as the server would.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/ece497db28163930.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The container wires the checkout</h1><div class="rule"></div><ul class="scene-points"><li class="point">Weld wires the checkout as the server would</li><li class="point">Then the test checks the total</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the test in a container</figcaption><pre> 15  @ExtendWith(WeldJunit5Extension.class)
+ 16  class CheckoutInContainerTest {
+ 17  
+ 18      @WeldSetup
+ 19      WeldInitiator weld = WeldInitiator.of(Checkouts.chosen(), StandardRate.class, ReducedRate.class);
+ 20  
+ 21      @Test
+ 22      void addsVatAtTheStandardRate() {
 <mark> 23          assertThat(weld.select(Checkouts.chosen()).get().totalCents(1000)).as(&quot;€10 with VAT&quot;).isEqualTo(1200);</mark>
- 24      }</pre></figure></main><aside class="notes">Next, a test in a container. Weld's JUnit extension starts Weld for each test. The test lists the parts it needs: the checkout and both rates. Then it asks Weld for the checkout, wired as the server would wire it, and checks that 10 euros comes to 12 euros.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/7f0dc5c16bca636d.m4a"></audio></section>
+ 24      }</pre></figure></main><aside class="notes">The test then asks Weld for the checkout, wired as the server would wire it. It doesn't pick a rate itself. It checks that 10 euros comes to 12 euros.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/115f5d92ecff7b68.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The container finds the wiring bug</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's checkout</li></ul><p class="callout">By hand, it's right. In the container, the checkout gets the reduced rate: 5% instead of 20%.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 82, "height": 10, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:embedded-jakarta-ee-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:embedded-jakarta-ee-tests:test -Pcode=today\r\n"]
 [5.057, "o", "CheckoutByHandTest > addsVatAtTheStandardRate() \u001b[32mPASSED\u001b[0m\r\n"]

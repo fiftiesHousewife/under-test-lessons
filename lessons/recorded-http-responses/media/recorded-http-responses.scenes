@@ -21,42 +21,85 @@ show TodaysPostcodeClient 16 19 "today's postcode client" --zoom 18
 note "A test against the supplier's *real* service: it needs the network and an account."
 show RealSupplierTest 14 18 "the test against the real service" --zoom 15
 
-## Scene 5: a recorded answer
+## Scene 5: the real service gives the happy answer
+note "When it runs, it asks for a known postcode, the one answer the real service gives on demand."
+show RealSupplierTest 14 18 "the test against the real service" --zoom 17
+
+## Scene 6: a recorded answer
 note "A *recorded* answer: the request, and what the supplier sent back. Here, an outage."
 show lessons/recorded-http-responses/example/src/test/resources/supplier/mappings/supplier-outage.json 1 8 "recorded answer" --zoom 4-6
 
-## Scene 6: the tests with recordings
-note "The tests with WireMock: it replays every recording on a local port, rare answers included."
+## Scene 7: WireMock replays the recordings
+note "The tests with WireMock: it replays every recording on a local port."
 show RecordedSupplierTest 18 45 "tests with recorded answers" --zoom 18-19
 
-## Scene 7: the stand-in supplier
+## Scene 8: a known and an unknown postcode
+note "A known postcode gives its town. An unknown one gives *no* town."
+show RecordedSupplierTest 18 45 "tests with recorded answers" --zoom 31-39
+
+## Scene 9: an outage
+note "An outage must say the supplier is unavailable, in a clear error."
+show RecordedSupplierTest 18 45 "tests with recorded answers" --zoom 41-45
+
+## Scene 10: the stand-in supplier
 note "The second problem is in the test tools. To record, a second WireMock plays the supplier on this machine."
-show RecordingTest 49 60 "two WireMock servers: the stand-in supplier and the recorder" --mark 51-52,55-59
+show RecordingTest 49 60 "two WireMock servers: the stand-in supplier and the recorder" --zoom 51-54
 
-## Scene 8: recording
-note "The recorder passes each question to the supplier and keeps the answer. Each one is masked, then saved."
-show RecordingTest 77 92 "making recordings" --mark 79-82,84,86-89
+## Scene 11: the stand-in's answers name a person
+note "The stand-in answers two postcodes, and each answer names a made-up person."
+show RecordingTest 49 60 "two WireMock servers: the stand-in supplier and the recorder" --zoom 55-59
 
-## Scene 9: the masking test
-note "The masking test: no name, email address or token in the saved files, and the same substitute for the name."
-show RecordingTest 68 75 "the masking test" --zoom 70-74
+## Scene 12: recording two questions
+note "The recorder passes each question on to the stand-in, and keeps its password token."
+show RecordingTest 77 92 "making recordings" --zoom 79-82
 
-## Scene 10: the credentials test
-note "A second check: a recording holding every kind of password or key keeps none of them once masked."
-show CredentialsTest 30 34 "the credentials test" --zoom 32-33
+## Scene 13: waiting for the recorder
+note "Awaitility waits until the recorder has noted both questions."
+show RecordingTest 77 92 "making recordings" --zoom 84
 
-## Scene 11: two separate faults
+## Scene 14: masking and saving
+note "Each recording goes through the masking step, then into a file."
+show RecordingTest 77 92 "making recordings" --zoom 86-90
+
+## Scene 15: the masking test
+note "The masking test: no name, email address or token in the saved files."
+show RecordingTest 68 75 "the masking test" --zoom 70-72
+
+## Scene 16: the same substitute twice
+note "And the same substitute in place of the name, in both files."
+show RecordingTest 68 75 "the masking test" --zoom 73-74
+
+## Scene 17: a recording with every credential
+note "A second check starts from a recording holding every kind of password or key."
+show CredentialsTest 20 34 "the credentials test" --zoom 22-27
+
+## Scene 18: none left once masked
+note "Once masked, the recording must keep none of them."
+show CredentialsTest 20 34 "the credentials test" --zoom 32-33
+
+## Scene 19: two separate faults
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:recorded-http-responses:test -Pcode=today"
 callout "Two separate faults. The replay tests catch the client's two bugs. The masking tests catch the personal data."
 
-## Scene 12: the client's fix
+## Scene 20: the client's fix reads a town only from a 200
 note "The first fix, in the client: check what the supplier said before reading a town."
-show PostcodeClient 18 26 "the fixed client" --zoom 21-24
+show PostcodeClient 18 26 "the fixed client" --zoom 20-22
 
-## Scene 13: the masking step's fix
-note "The second fix, in the test tools: drop the token, and swap each name and email for a *keyed* substitute."
-show KeyedRecordingCleaner 43 63 "the masking step" --zoom 57
+## Scene 21: the client's fix handles the rest
+note "A 404 gives no town. Any other answer says the supplier is unavailable."
+show PostcodeClient 18 26 "the fixed client" --zoom 23-24
+
+## Scene 22: the masking step drops credentials
+note "The second fix, in the test tools: the masking step drops every credential, both ways."
+show KeyedRecordingCleaner 43 63 "the masking step" --zoom 46-48
+
+## Scene 23: the masking step swaps personal data
+note "It swaps each name and email address in the answer for a *keyed* substitute."
+show KeyedRecordingCleaner 43 63 "the masking step" --zoom 49,55-58
+
+## Scene 24: the keyed substitute
+note "The substitute: a short code from the value and a secret test key."
 show KeyedRecordingCleaner 100 110 "the keyed substitute" --mark 103-105
 run_live "./gradlew :lessons:recorded-http-responses:test"
 callout "Every recorded answer is handled, and no personal data is saved, with no network and no account."

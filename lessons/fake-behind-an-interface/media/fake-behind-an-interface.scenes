@@ -25,28 +25,48 @@ show BrokerMessageQueue 11 28 "the real connection code" --mark 11,21,26
 note "An ArchUnit rule: only the connection code may use the queue's client library."
 show QueueClientRuleTest 23 30 "the architecture rule" --zoom 25-28
 
-## Scene 6: the code under test
-note "The code under test: today's order placement. Look at where it *commits*."
-show TodaysOrderPlacement 16 22 "today's order placement" --zoom 18-20
+## Scene 6: the code under test tells the warehouse
+note "The code under test: today's order placement. First it tells the warehouse about the order."
+show TodaysOrderPlacement 16 22 "today's order placement" --zoom 17
 
-## Scene 7: the mock test
-note "A test with a *mock* queue, made by Mockito: it checks each call was made."
+## Scene 7: the code under test commits
+note "Then it *commits*, so the queue delivers what was sent so far."
+show TodaysOrderPlacement 16 22 "today's order placement" --zoom 18
+
+## Scene 8: the code under test sends the fraud check
+note "Only after the commit does a big order go to the fraud check."
+show TodaysOrderPlacement 16 22 "today's order placement" --zoom 19-21
+
+## Scene 9: the mock queue
+note "A test with a *mock* queue, made by Mockito. It places one big order."
+show MockedQueueTest 15 24 "the mock test" --zoom 15,19
+
+## Scene 10: the mock test's checks
+note "It checks each call was made. Not their order, and not what the queue delivered."
 show MockedQueueTest 15 24 "the mock test" --mark 15 --zoom 21-23
 
-## Scene 8: the fake
-note "A *fake* queue: it holds messages until commit, then delivers them, like the real queue."
+## Scene 11: the fake holds each message
+note "A *fake* queue, in memory. Sending only puts a message on a waiting list."
+show InMemoryMessageQueue 10 29 "the fake queue" --zoom 16-17
+
+## Scene 12: the fake delivers on commit
+note "Committing delivers every waiting message, like the real queue."
 show InMemoryMessageQueue 10 29 "the fake queue" --zoom 21-23
 
-## Scene 9: the fake test
-note "A test with the *fake*: it checks what was *delivered*."
+## Scene 13: the fake test places an order
+note "A test with the *fake*: it places the same big order."
+show FakeQueueTest 13 20 "the fake test" --zoom 15
+
+## Scene 14: the fake test's checks
+note "It checks what was *delivered* on each topic, not which calls were made."
 show FakeQueueTest 13 20 "the fake test" --zoom 18-19
 
-## Scene 10: the fake finds the bug
+## Scene 15: the fake finds the bug
 note "Run the tests against today's order placement:"
 run_live "./gradlew :lessons:fake-behind-an-interface:test -Pcode=today"
 callout "The mock test passes. The fake shows the fraud check never arrives: it was sent after the commit."
 
-## Scene 11: the fixed order placement
+## Scene 16: the fixed order placement
 note "The order placement that commits once, at the end:"
 show FixedOrderPlacement 16 22 "the fixed order placement" --zoom 21
 run_live "./gradlew :lessons:fake-behind-an-interface:test"

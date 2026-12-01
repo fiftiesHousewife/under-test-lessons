@@ -307,24 +307,33 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  29              server.start();
  30              log.info(&quot;Order service listening on port {}&quot;, server.getAddress().getPort());
  31              return new ShopApplication(server);</pre></figure></main><aside class="notes">Before we test the service from outside, let's see how it starts. Its main method reads a settings file, and starts the service from it. Starting it connects to the database at the address in the settings, and creates the warehouse client with the warehouse's address. Then it opens the web server on the port the settings give. Those three settings are the edges a black-box test can move.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/7e511b55086c9975.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code that saves orders today</li><li class="point">Two rows in one transaction, and no commit</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>today's code that saves orders</figcaption><pre> 19      @Override
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test opens a transaction</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code that saves orders today</li><li class="point">One connection, and the two rows in one transaction</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>today's code that saves orders</figcaption><pre> 19      @Override
  20      public void save(final PlacedOrder order) {
- 21          try (Connection connection = database.connect()) {
+<mark> 21          try (Connection connection = database.connect()) {</mark>
 <mark> 22              connection.setAutoCommit(false);</mark>
-<mark> 23              OrderRows.insert(connection, order);</mark>
+ 23              OrderRows.insert(connection, order);
  24          } catch (SQLException e) {
  25              throw new IllegalStateException(&quot;can't save order &quot; + order.orderId(), e);
  26          }
- 27      }</pre></figure></main><aside class="notes">Here is the code under test, the code that saves orders today. It turns off automatic commits, so the two inserts form one transaction. Then it inserts the order and its line. And then the method ends, with no commit. When the connection closes, the database throws both rows away.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/6c16b47feb319b15.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unit tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">The order rules, with a stub for the warehouse and a fake for the database</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the unit tests</figcaption><pre><mark> 17      private final List&lt;PlacedOrder&gt; kept = new ArrayList&lt;&gt;();</mark>
+ 27      }</pre></figure></main><aside class="notes">Here is the code under test, the code that saves orders today. It opens a connection to the database. Then it turns off automatic commits, so the two inserts form one transaction.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/aca2b1d7fa75642d.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test never commits</h1><div class="rule"></div><ul class="scene-points"><li class="point">It inserts the order and its line, then ends with no commit</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>today's code that saves orders</figcaption><pre> 19      @Override
+ 20      public void save(final PlacedOrder order) {
+ 21          try (Connection connection = database.connect()) {
+ 22              connection.setAutoCommit(false);
+<mark> 23              OrderRows.insert(connection, order);</mark>
+<mark> 24          } catch (SQLException e) {</mark>
+ 25              throw new IllegalStateException(&quot;can't save order &quot; + order.orderId(), e);
+ 26          }
+ 27      }</pre></figure></main><aside class="notes">Next, it inserts the order and its line. And then the method ends, with no commit. When the connection closes, the database throws both rows away. Nothing reports an error.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/03dfff0f613bbf3a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unit tests' stand-ins</h1><div class="rule"></div><ul class="scene-points"><li class="point">The unit tests</li><li class="point">The order rules, with a stub for the warehouse and a fake for the database</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the unit tests</figcaption><pre><mark> 17      private final List&lt;PlacedOrder&gt; kept = new ArrayList&lt;&gt;();</mark>
  18  
  19      @Test
  20      void anOrderWithStockIsPlacedAndKept() {
 <mark> 21          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.of(&quot;W-881&quot;), kept::add);</mark>
- 22          final Optional&lt;PlacedOrder&gt; placed = orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 3));
- 23          assertAll(
- 24                  () -&gt; assertThat(placed).map(PlacedOrder::orderId).contains(&quot;O-1001&quot;),
- 25                  () -&gt; assertThat(kept).extracting(PlacedOrder::reservationId).containsExactly(&quot;W-881&quot;));
+<mark> 22          final Optional&lt;PlacedOrder&gt; placed = orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 3));</mark>
+<mark> 23          assertAll(</mark>
+<mark> 24                  () -&gt; assertThat(placed).map(PlacedOrder::orderId).contains(&quot;O-1001&quot;),</mark>
+<mark> 25                  () -&gt; assertThat(kept).extracting(PlacedOrder::reservationId).containsExactly(&quot;W-881&quot;));</mark>
  26      }
  27  
  28      @Test
@@ -333,7 +342,25 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  31          assertAll(
  32                  () -&gt; assertThat(orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 300))).isEmpty(),
  33                  () -&gt; assertThat(kept).isEmpty());
- 34      }</pre></figure></main><aside class="notes">These are the unit tests. They build the order-taking class themselves. A stub stands in for the warehouse: a lambda that always says there's stock. A fake stands in for the code that saves orders: a list. The first test checks the order is placed, and that the list kept it. The second checks an order without stock is refused. They pass, because a list keeps whatever it's given. The code with the missing commit never runs.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/fc5be8034cf31b76.m4a"></audio></section>
+ 34      }</pre></figure></main><aside class="notes">These are the unit tests. The fake for the code that saves orders is a plain list, at the top. The first test builds the order-taking class itself. A stub stands in for the warehouse: a lambda that always says there's stock. The list stands in for the database. The test checks the order is placed, and that the list kept it.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/3b638759c1a76e12.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The unit test of a refused order</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second unit test</li><li class="point">No stock</li><li class="point">The order rules refuse the order, and the list stays empty</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the unit tests</figcaption><pre> 17      private final List&lt;PlacedOrder&gt; kept = new ArrayList&lt;&gt;();
+ 18  
+ 19      @Test
+ 20      void anOrderWithStockIsPlacedAndKept() {
+ 21          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.of(&quot;W-881&quot;), kept::add);
+ 22          final Optional&lt;PlacedOrder&gt; placed = orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 3));
+ 23          assertAll(
+ 24                  () -&gt; assertThat(placed).map(PlacedOrder::orderId).contains(&quot;O-1001&quot;),
+ 25                  () -&gt; assertThat(kept).extracting(PlacedOrder::reservationId).containsExactly(&quot;W-881&quot;));
+ 26      }
+ 27  
+ 28      @Test
+ 29      void anOrderWithoutStockIsRefusedAndNotKept() {
+<mark> 30          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.empty(), kept::add);</mark>
+<mark> 31          assertAll(</mark>
+<mark> 32                  () -&gt; assertThat(orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 300))).isEmpty(),</mark>
+<mark> 33                  () -&gt; assertThat(kept).isEmpty());</mark>
+ 34      }</pre></figure></main><aside class="notes">The second test gives the warehouse no stock. It checks the order is refused, and the list stays empty. They pass, because a list keeps whatever it's given. The code with the missing commit never runs.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/c89ff6ec4f293bde.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Setting up WireMock</h1><div class="rule"></div><ul class="scene-points"><li class="point">WireMock stands in for the warehouse, on any free port, started and stopped around each test</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>WireMock, set up for each test</figcaption><pre><mark> 34      private final WireMockServer warehouse = new WireMockServer(options().dynamicPort());</mark>
  35      private EmbeddedPostgres postgres;
  36      private ShopApplication service;
@@ -402,20 +429,48 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 24                  properties.getProperty(&quot;database.url&quot;),</mark>
 <mark> 25                  URI.create(properties.getProperty(&quot;warehouse.url&quot;)));</mark>
  26      }</pre></figure></main><aside class="notes">Then the settings file. The test writes one just like the file the service ships with. Port zero, so the service takes any free port. The database's address, from the library, with its user. And WireMock's address, in place of the real warehouse. The service reads that file the same way it reads its real one. Then the test starts the service through its entry point, exactly as it ships.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/7f592f5a4f412e06.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The request and the checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">The black-box test sends an order and checks what comes out</li><li class="point">The answer and the warehouse call</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the black-box test</figcaption><pre> 52      @Test
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The warehouse's answer</h1><div class="rule"></div><ul class="scene-points"><li class="point">The black-box test starts by telling WireMock how the warehouse answers</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the black-box test</figcaption><pre> 52      @Test
  53      void anOrderIsReservedAnsweredAndKept() throws SQLException {
 <mark> 54          warehouse.stubFor(post(urlEqualTo(&quot;/reservations&quot;))</mark>
 <mark> 55                  .willReturn(okJson(&quot;{\&quot;reservationId\&quot;: \&quot;W-881\&quot;}&quot;).withStatus(201)));</mark>
+ 56          final ValidatableResponse answer = given().port(service.port()).contentType(&quot;application/json&quot;)
+ 57                  .body(&quot;{\&quot;customer\&quot;: \&quot;C-42\&quot;, \&quot;sku\&quot;: \&quot;PEN-01\&quot;, \&quot;quantity\&quot;: 3}&quot;)
+ 58                  .when().post(&quot;/orders&quot;).then();
+ 59          assertAll(
+ 60                  () -&gt; answer.statusCode(201).header(&quot;Location&quot;, &quot;/orders/O-1001&quot;).body(&quot;orderId&quot;, equalTo(&quot;O-1001&quot;)),
+ 61                  () -&gt; warehouse.verify(postRequestedFor(urlEqualTo(&quot;/reservations&quot;))
+ 62                          .withRequestBody(equalToJson(&quot;{\&quot;sku\&quot;: \&quot;PEN-01\&quot;, \&quot;quantity\&quot;: 3}&quot;))),
+ 63                  () -&gt; assertThat(ShopUnderTest.rowsWritten(postgres)).as(&quot;rows written&quot;)
+ 64                          .isEqualTo(List.of(&quot;O-1001 C-42 W-881 PEN-01 3&quot;)));
+ 65      }</pre></figure></main><aside class="notes">The test itself knows nothing about the classes inside. First, it tells WireMock to answer as the warehouse would, putting the stock aside.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/3917fa665ad58209.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The request</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it sends an order from outside, to the port the service took</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the black-box test</figcaption><pre> 52      @Test
+ 53      void anOrderIsReservedAnsweredAndKept() throws SQLException {
+ 54          warehouse.stubFor(post(urlEqualTo(&quot;/reservations&quot;))
+ 55                  .willReturn(okJson(&quot;{\&quot;reservationId\&quot;: \&quot;W-881\&quot;}&quot;).withStatus(201)));
 <mark> 56          final ValidatableResponse answer = given().port(service.port()).contentType(&quot;application/json&quot;)</mark>
 <mark> 57                  .body(&quot;{\&quot;customer\&quot;: \&quot;C-42\&quot;, \&quot;sku\&quot;: \&quot;PEN-01\&quot;, \&quot;quantity\&quot;: 3}&quot;)</mark>
 <mark> 58                  .when().post(&quot;/orders&quot;).then();</mark>
+ 59          assertAll(
+ 60                  () -&gt; answer.statusCode(201).header(&quot;Location&quot;, &quot;/orders/O-1001&quot;).body(&quot;orderId&quot;, equalTo(&quot;O-1001&quot;)),
+ 61                  () -&gt; warehouse.verify(postRequestedFor(urlEqualTo(&quot;/reservations&quot;))
+ 62                          .withRequestBody(equalToJson(&quot;{\&quot;sku\&quot;: \&quot;PEN-01\&quot;, \&quot;quantity\&quot;: 3}&quot;))),
+ 63                  () -&gt; assertThat(ShopUnderTest.rowsWritten(postgres)).as(&quot;rows written&quot;)
+ 64                          .isEqualTo(List.of(&quot;O-1001 C-42 W-881 PEN-01 3&quot;)));
+ 65      }</pre></figure></main><aside class="notes">Then REST Assured posts an order for 3 pens, as JSON, to the port the service took. It goes in the way a customer's order would.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/810e3b2f0afc1639.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The answer and the warehouse call</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks what comes out</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the black-box test</figcaption><pre> 52      @Test
+ 53      void anOrderIsReservedAnsweredAndKept() throws SQLException {
+ 54          warehouse.stubFor(post(urlEqualTo(&quot;/reservations&quot;))
+ 55                  .willReturn(okJson(&quot;{\&quot;reservationId\&quot;: \&quot;W-881\&quot;}&quot;).withStatus(201)));
+ 56          final ValidatableResponse answer = given().port(service.port()).contentType(&quot;application/json&quot;)
+ 57                  .body(&quot;{\&quot;customer\&quot;: \&quot;C-42\&quot;, \&quot;sku\&quot;: \&quot;PEN-01\&quot;, \&quot;quantity\&quot;: 3}&quot;)
+ 58                  .when().post(&quot;/orders&quot;).then();
  59          assertAll(
 <mark> 60                  () -&gt; answer.statusCode(201).header(&quot;Location&quot;, &quot;/orders/O-1001&quot;).body(&quot;orderId&quot;, equalTo(&quot;O-1001&quot;)),</mark>
 <mark> 61                  () -&gt; warehouse.verify(postRequestedFor(urlEqualTo(&quot;/reservations&quot;))</mark>
 <mark> 62                          .withRequestBody(equalToJson(&quot;{\&quot;sku\&quot;: \&quot;PEN-01\&quot;, \&quot;quantity\&quot;: 3}&quot;))),</mark>
  63                  () -&gt; assertThat(ShopUnderTest.rowsWritten(postgres)).as(&quot;rows written&quot;)
  64                          .isEqualTo(List.of(&quot;O-1001 C-42 W-881 PEN-01 3&quot;)));
- 65      }</pre></figure></main><aside class="notes">The test itself knows nothing about the classes inside. First, it tells WireMock to answer as the warehouse would, putting the stock aside. Then REST Assured posts an order for 3 pens, to the port the service took. The test checks the answer: a 201, with the order's address and id. And WireMock has recorded every request, so the test checks the call the warehouse got.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/6caed4eaabd92391.m4a"></audio></section>
+ 65      }</pre></figure></main><aside class="notes">Two checks follow. The answer must be a 201, with the order's address and id. And WireMock has recorded every request, so the test checks the call the warehouse got: 3 pens to put aside.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/1ed1b43f4cda54e4.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Reading the rows written</h1><div class="rule"></div><ul class="scene-points"><li class="point">Last, the rows written</li><li class="point">Read straight from the service's database</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the third check</figcaption><pre> 59          assertAll(
  60                  () -&gt; answer.statusCode(201).header(&quot;Location&quot;, &quot;/orders/O-1001&quot;).body(&quot;orderId&quot;, equalTo(&quot;O-1001&quot;)),
  61                  () -&gt; warehouse.verify(postRequestedFor(urlEqualTo(&quot;/reservations&quot;))

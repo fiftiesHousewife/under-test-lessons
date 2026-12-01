@@ -18,24 +18,48 @@ note "The end-of-day *export*: the day's orders into orders.csv, in the folder i
 show OrdersExport 7 15 "the export" --zoom 13-14
 
 ## Scene 4: the code under test
-note "The code under test: today's export. It meant to skip a cancelled order, but it returns."
-show TodaysOrdersExport 11 25 "today's export" --zoom 18-20
+note "The code under test: today's export. It starts with the header, and adds a line for each order."
+show TodaysOrdersExport 11 25 "today's export" --zoom 16-17,21
 
-## Scene 5: tests with a fixed folder
-note "Tests with a *fixed folder*: both write to the same place, and nothing cleans it up."
+## Scene 5: a cancelled order
+note "On a cancelled order, it means to skip it and carry on. It returns instead."
+show TodaysOrdersExport 11 25 "today's export" --mark 17 --zoom 18-20
+
+## Scene 6: the file comes last
+note "The file is written only at the end, so returning early writes no file at all."
+show TodaysOrdersExport 11 25 "today's export" --mark 18-20 --zoom 23
+
+## Scene 7: tests with a fixed folder
+note "Tests with a *fixed folder*: one folder under the build, shared by both tests, never cleaned up."
 show FixedFolderTest 14 36 "tests with a fixed folder" --zoom 18
 
-## Scene 6: tests with a temporary folder
-note "The same tests with *@TempDir*: each test gets its own empty folder, removed afterwards."
-show TempDirTest 14 32 "tests with a temporary folder" --zoom 27
+## Scene 8: the first test writes the file
+note "The first test exports 2 orders there, and checks the file."
+show FixedFolderTest 14 36 "tests with a fixed folder" --mark 18 --zoom 21-25
 
-## Scene 7: the leftover file hides the bug
+## Scene 9: the second reads what is there
+note "The second adds a cancelled order, then reads whatever file the folder holds."
+show FixedFolderTest 14 36 "tests with a fixed folder" --mark 18 --zoom 29-34
+
+## Scene 10: tests with a temporary folder
+note "The same tests with *@TempDir*: each asks JUnit for a folder of its own."
+show TempDirTest 14 32 "tests with a temporary folder" --zoom 20,27
+
+## Scene 11: only its own folder
+note "Each test writes into its own folder, and reads only from it."
+show TempDirTest 14 32 "tests with a temporary folder" --mark 20,27 --zoom 21-22,28-30
+
+## Scene 12: the leftover file hides the bug
 note "Run both sets of tests against today's export:"
 run_live "./gradlew :lessons:junit-temporary-folders:test -Pcode=today"
 callout "The fixed folder's leftover file hid the bug. The temporary folder was empty, so the test failed."
 
-## Scene 8: the fixed export
-note "The export that leaves cancelled orders out, and always writes the file:"
-show FixedOrdersExport 11 19 "the fixed export" --zoom 16-17
+## Scene 13: the fixed export leaves cancelled orders out
+note "The fixed export keeps only the orders that weren't cancelled."
+show FixedOrdersExport 11 19 "the fixed export" --zoom 16
+
+## Scene 14: and always writes the file
+note "Then it always writes the file, header first."
+show FixedOrdersExport 11 19 "the fixed export" --mark 16 --zoom 17
 run_live "./gradlew :lessons:junit-temporary-folders:test"
 callout "Every test passes. Each one wrote, and read, only its own folder."

@@ -261,26 +261,45 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 11      compileOnly(libs.spotbugs.annotations)</mark>
 <mark> 12      testCompileOnly(libs.spotbugs.annotations)</mark>
  13  }</pre></figure></main><aside class="notes">Step two. Add it to the lesson. The code itself asks the flag, so it is an ordinary dependency, not just a test one. The annotations are needed only to compile.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/36153cc9bc0f7e00.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The checkout and its flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">The checkout asks a flag which shipping rules to use</li><li class="point">The old ones, or the new ones</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the checkout</figcaption><pre> 18      public int shippingCents(final int basketCents) {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The checkout asks its flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">The checkout asks a flag whether to use the new shipping rules</li><li class="point">Unless it's set, the answer is no</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the checkout</figcaption><pre> 18      public int shippingCents(final int basketCents) {
 <mark> 19          final boolean useNew = flags.getBooleanValue(&quot;new-shipping&quot;, false);</mark>
  20          return (useNew ? replacement : classic).cents(basketCents);
- 21      }</pre></figure></main><aside class="notes">The checkout asks a feature flag which rules to use: the old ones, or the new ones. A feature flag is a setting, read while the code runs. Ours is called new shipping. The checkout asks an OpenFeature client for its value, and gives a default: off. So the flag stays off until the shop switches it on.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/f7b78f8a4118b96a.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's new shipping rules, behind the flag</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's new rules</figcaption><pre><mark>  8      private static final int FREE_FROM_EUROS = 50;</mark>
+ 21      }</pre></figure></main><aside class="notes">The checkout asks a feature flag which rules to use. A feature flag is a setting, read while the code runs. Ours is called new shipping. On the highlighted line, the checkout asks an OpenFeature client for its value, and gives a default: off. So the flag stays off until the shop switches it on.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/bb54d2742a34eb7a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The checkout picks its rules</h1><div class="rule"></div><ul class="scene-points"><li class="point">The answer picks the rules</li><li class="point">The new ones, or the old ones</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the checkout</figcaption><pre> 18      public int shippingCents(final int basketCents) {
+ 19          final boolean useNew = flags.getBooleanValue(&quot;new-shipping&quot;, false);
+<mark> 20          return (useNew ? replacement : classic).cents(basketCents);</mark>
+ 21      }</pre></figure></main><aside class="notes">The next line uses the answer. With the flag on, the checkout charges by the new rules. With it off, by the old ones, which customers get today.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/2a8102db5914a07d.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test names its threshold</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's new shipping rules</li><li class="point">The free delivery threshold now has a name</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's new rules</figcaption><pre><mark>  8      private static final int FREE_FROM_EUROS = 50;</mark>
   9      private static final int CHARGE_CENTS = 399;
  10  
  11      @Override
  12      public int cents(final int basketCents) {
  13          return basketCents &gt;= FREE_FROM_EUROS ? 0 : CHARGE_CENTS;
- 14      }</pre></figure></main><aside class="notes">Here is the code under test, today's new shipping rules, waiting behind the flag. The threshold for free delivery now has a name.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/3988221ae378d312.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Tests with the default flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">Tests that never set the flag</li><li class="point">They only run the old rules</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>tests with the default flag</figcaption><pre> 11      @Test
+ 14      }</pre></figure></main><aside class="notes">Here is the code under test, today's new shipping rules, waiting behind the flag. The threshold for free delivery now has a name, and a value: 50. That's 50 euros.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/08b80884b0750aaa.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test compares</h1><div class="rule"></div><ul class="scene-points"><li class="point">The rules compare the basket with that threshold</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's new rules</figcaption><pre><mark>  8      private static final int FREE_FROM_EUROS = 50;</mark>
+  9      private static final int CHARGE_CENTS = 399;
+ 10  
+ 11      @Override
+ 12      public int cents(final int basketCents) {
+<mark> 13          return basketCents &gt;= FREE_FROM_EUROS ? 0 : CHARGE_CENTS;</mark>
+ 14      }</pre></figure></main><aside class="notes">The rules compare the basket with the threshold. Below it, delivery costs 3 euros 99. At or above it, delivery is free. But the basket arrives in cents. So the code compares cents with euros, and almost every basket ships free.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/e15c5454ef53027a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Tests with the default flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">Tests that never set the flag</li><li class="point">The checkout they build reads its default</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>tests with the default flag</figcaption><pre> 11      @Test
  12      void smallBasketPaysForDeliveryAndBigBasketDoesNot() {
 <mark> 13          final Checkout checkout = Checkouts.withDefaultFlags();</mark>
  14  
  15          assertAll(
  16                  () -&gt; assertThat(checkout.shippingCents(2000)).as(&quot;a €20 basket&quot;).isEqualTo(399),
  17                  () -&gt; assertThat(checkout.shippingCents(6000)).as(&quot;a €60 basket&quot;).isZero());
- 18      }</pre></figure></main><aside class="notes">These are tests that never set the flag. So they only ever run the old rules, which is what customers get today. The new rules wait, untested, for the day the shop switches them on in production.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/e95cd6294759455e.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Tests both ways</h1><div class="rule"></div><ul class="scene-points"><li class="point">Tests that run both ways</li><li class="point">The same checks with the flag off, then on</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>tests both ways</figcaption><pre> 12      @ParameterizedTest(name = &quot;new shipping rules switched on: {0}&quot;)
+ 18      }</pre></figure></main><aside class="notes">These are tests that never set the flag. Their checkout has no flag anywhere, so it reads the default, and the default is off.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/833803c823caa4d4.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The default tests' checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">A small basket pays for delivery, a big one doesn't</li><li class="point">Checked only with the old rules</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>tests with the default flag</figcaption><pre> 11      @Test
+ 12      void smallBasketPaysForDeliveryAndBigBasketDoesNot() {
+ 13          final Checkout checkout = Checkouts.withDefaultFlags();
+ 14  
+<mark> 15          assertAll(</mark>
+<mark> 16                  () -&gt; assertThat(checkout.shippingCents(2000)).as(&quot;a €20 basket&quot;).isEqualTo(399),</mark>
+<mark> 17                  () -&gt; assertThat(checkout.shippingCents(6000)).as(&quot;a €60 basket&quot;).isZero());</mark>
+ 18      }</pre></figure></main><aside class="notes">Then come the checks. A basket of 20 euros must pay 3 euros 99, and a basket of 60 euros must pay nothing. Good checks. But they only ever run the old rules. The new rules wait, untested, for the day the shop switches them on in production.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/73f8c34ab6668c2f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Tests both ways</h1><div class="rule"></div><ul class="scene-points"><li class="point">Tests that run both ways</li><li class="point">JUnit runs the same test with the flag off, then on</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>tests both ways</figcaption><pre><mark> 12      @ParameterizedTest(name = &quot;new shipping rules switched on: {0}&quot;)</mark>
 <mark> 13      @ValueSource(booleans = {false, true})</mark>
 <mark> 14      void smallBasketPaysForDeliveryAndBigBasketDoesNot(final boolean newShipping) {</mark>
 <mark> 15          final Checkout checkout = Checkouts.withNewShipping(newShipping);</mark>
@@ -288,8 +307,32 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  17          assertAll(
  18                  () -&gt; assertThat(checkout.shippingCents(2000)).as(&quot;a €20 basket&quot;).isEqualTo(399),
  19                  () -&gt; assertThat(checkout.shippingCents(6000)).as(&quot;a €60 basket&quot;).isZero());
- 20      }</pre></figure></main><aside class="notes">Next, tests that run both ways. JUnit runs the same test twice, with the flag off, and then on. Both times, a basket of 20 euros must pay 3 euros 99, and a basket of 60 euros must pay nothing.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/5dee4704192b1c1b.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Setting the flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">The test helper sets the flag in OpenFeature's in-memory provider</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>setting the flag</figcaption><pre> 29      /** A checkout with the &quot;new-shipping&quot; flag switched on or off. */
+ 20      }</pre></figure></main><aside class="notes">Next, tests that run both ways. JUnit runs the same test twice, with the flag off, and then on. Each time, it builds a checkout with the flag set that way.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/38917c8a399869a3.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The both ways checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same checks each time</li><li class="point">Until the old rules go, both ways must agree</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>tests both ways</figcaption><pre> 12      @ParameterizedTest(name = &quot;new shipping rules switched on: {0}&quot;)
+ 13      @ValueSource(booleans = {false, true})
+ 14      void smallBasketPaysForDeliveryAndBigBasketDoesNot(final boolean newShipping) {
+ 15          final Checkout checkout = Checkouts.withNewShipping(newShipping);
+ 16  
+<mark> 17          assertAll(</mark>
+<mark> 18                  () -&gt; assertThat(checkout.shippingCents(2000)).as(&quot;a €20 basket&quot;).isEqualTo(399),</mark>
+<mark> 19                  () -&gt; assertThat(checkout.shippingCents(6000)).as(&quot;a €60 basket&quot;).isZero());</mark>
+ 20      }</pre></figure></main><aside class="notes">The checks are the ones the default tests make. Both times, a basket of 20 euros must pay 3 euros 99, and a basket of 60 euros must pay nothing. Until the old rules are removed, both ways must agree.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/a134bf00199f7c03.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Building the flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">The test helper builds the flag, on or off</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>setting the flag</figcaption><pre> 29      /** A checkout with the &quot;new-shipping&quot; flag switched on or off. */
+ 30      public static Checkout withNewShipping(final boolean on) {
+<mark> 31          final Flag&lt;Boolean&gt; flag = Flag.&lt;Boolean&gt;builder().variant(&quot;on&quot;, true).variant(&quot;off&quot;, false)</mark>
+<mark> 32                  .defaultVariant(on ? &quot;on&quot; : &quot;off&quot;).build();</mark>
+ 33          return checkout(new InMemoryProvider(Map.of(&quot;new-shipping&quot;, flag)));
+ 34      }
+ 35  
+ 36      /* Each checkout gets a domain of its own, so tests never share a provider, even when they run at once. */
+ 37      private static Checkout checkout(final FeatureProvider provider) {
+ 38          final String domain = &quot;checkout-&quot; + DOMAINS.incrementAndGet();
+ 39          OpenFeatureAPI.getInstance().setProviderAndWait(domain, provider);
+ 40          final ShippingRules replacement = Set.of(&quot;today&quot;, &quot;answer&quot;).contains(System.getProperty(&quot;code&quot;))
+ 41                  ? new TodaysNewShipping() : new NewShipping();
+ 42          return new Checkout(OpenFeatureAPI.getInstance().getClient(domain), new ClassicShipping(), replacement);
+ 43      }</pre></figure></main><aside class="notes">The test helper builds the flag itself. It has two values, on and off, and the test chooses which one it gives.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/13118dff8984ecc1.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Setting the flag</h1><div class="rule"></div><ul class="scene-points"><li class="point">It sets the flag in OpenFeature's in-memory provider, and the checkout reads from it</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>setting the flag</figcaption><pre> 29      /** A checkout with the &quot;new-shipping&quot; flag switched on or off. */
  30      public static Checkout withNewShipping(final boolean on) {
 <mark> 31          final Flag&lt;Boolean&gt; flag = Flag.&lt;Boolean&gt;builder().variant(&quot;on&quot;, true).variant(&quot;off&quot;, false)</mark>
 <mark> 32                  .defaultVariant(on ? &quot;on&quot; : &quot;off&quot;).build();</mark>
@@ -303,7 +346,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  40          final ShippingRules replacement = Set.of(&quot;today&quot;, &quot;answer&quot;).contains(System.getProperty(&quot;code&quot;))
  41                  ? new TodaysNewShipping() : new NewShipping();
 <mark> 42          return new Checkout(OpenFeatureAPI.getInstance().getClient(domain), new ClassicShipping(), replacement);</mark>
- 43      }</pre></figure></main><aside class="notes">The test helper builds the flag, on or off, and hands it to OpenFeature's in-memory provider. In production, a flag service answers instead. Then the helper gives the checkout a client that reads from that provider.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/dafc6f61653d025b.m4a"></audio></section>
+ 43      }</pre></figure></main><aside class="notes">From there, the flag goes to OpenFeature's in-memory provider, which keeps flags in memory. In production, a flag service answers instead. Then the helper gives the checkout a client that reads from that provider.</aside><audio class="voice" preload="none" src="feature-flags.deck-voice/4bf646e139d0395f.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Both ways finds the bug</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's new rules</li></ul><p class="callout">With the flag on, a €20 basket ships free: the threshold is in euros, compared with cents.</p></section><figure class="code" style="--code-size: 15px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 118, "height": 11, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:feature-flags:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:feature-flags:test -Pcode=today\r\n"]
 [5.26, "o", "BothWaysTest > smallBasketPaysForDeliveryAndBigBasketDoesNot(boolean) > new shipping rules switched on: false \u001b[32mPASSED\u001b[0m\r\n"]

@@ -18,47 +18,63 @@ note "The order service as it ships: its entry point reads a *settings file*, th
 show OrderService 13 20 "the entry point" --mark 15
 show ShopApplication 21 31 "starting the service from its settings" --mark 22,24,27
 
-## Scene 4: the code under test
-note "The code that saves orders today: two rows in one transaction, and *no commit*."
-show TodaysOrderTables 19 27 "today's code that saves orders" --mark 22-23
+## Scene 4: the code under test opens a transaction
+note "The code that saves orders today: one connection, and the two rows in *one transaction*."
+show TodaysOrderTables 19 27 "today's code that saves orders" --zoom 21-22
 
-## Scene 5: the unit tests
+## Scene 5: the code under test never commits
+note "It inserts the order and its line, then ends with *no commit*."
+show TodaysOrderTables 19 27 "today's code that saves orders" --zoom 23-24
+
+## Scene 6: the unit tests' stand-ins
 note "The *unit tests*: the order rules, with a stub for the warehouse and a fake for the database."
-show OrderTakingTest 17 34 "the unit tests" --mark 17,21
+show OrderTakingTest 17 34 "the unit tests" --zoom 17,21-25
 
-## Scene 6: setting up WireMock
+## Scene 7: the unit test of a refused order
+note "The second unit test: no stock. The order rules refuse the order, and the list stays empty."
+show OrderTakingTest 17 34 "the unit tests" --zoom 30-33
+
+## Scene 8: setting up WireMock
 note "WireMock stands in for the warehouse, on any free port, started and stopped around each test."
 show OrderServiceTest 34 50 "WireMock, set up for each test" --mark 34,41,48
 
-## Scene 7: starting real PostgreSQL
+## Scene 9: starting real PostgreSQL
 note "The test starts *real PostgreSQL* itself, from a library: a fresh, empty server for each test, with no Docker."
 show OrderServiceTest 34 50 "a fresh PostgreSQL for each test" --mark 35,40,49
 show ShopUnderTest 29 32 "starting PostgreSQL from the library" --mark 31
 
-## Scene 8: the service creates its own tables
+## Scene 10: the service creates its own tables
 note "The service creates its own tables when it starts, as it ships, so its own SQL runs on PostgreSQL."
 show OrderDatabase 21 31 "the service creating its tables" --mark 24,26
 
-## Scene 9: starting the service from its settings
+## Scene 11: starting the service from its settings
 note "The test writes a *settings file*, as the service expects one, and starts the service from it."
 show ShopUnderTest 34 42 "writing the settings and starting the service" --mark 37-39
 show Settings 15 26 "the service reading its settings" --mark 23-25
 
-## Scene 10: the request and the checks
-note "The black-box test sends an order and checks what comes out: the *answer* and the *warehouse call*."
-show OrderServiceTest 52 65 "the black-box test" --mark 54-55,56-58,60-62
+## Scene 12: the warehouse's answer
+note "The black-box test starts by telling WireMock how the warehouse answers."
+show OrderServiceTest 52 65 "the black-box test" --zoom 54-55
 
-## Scene 11: reading the rows written
+## Scene 13: the request
+note "Then it sends an order from outside, to the port the service took."
+show OrderServiceTest 52 65 "the black-box test" --zoom 56-58
+
+## Scene 14: the answer and the warehouse call
+note "It checks what comes out: the *answer* and the *warehouse call*."
+show OrderServiceTest 52 65 "the black-box test" --zoom 60-62
+
+## Scene 15: reading the rows written
 note "Last, the *rows written*: read straight from the service's database."
 show OrderServiceTest 59 65 "the third check" --mark 63-64
 show ShopUnderTest 44 57 "reading the rows written" --mark 47-50
 
-## Scene 12: the order is lost
+## Scene 16: the order is lost
 note "Run the unit tests and the black-box tests against today's code:"
 run_live "./gradlew :lessons:black-box-tests:test -Pcode=today"
 callout "The answer said 201 Created and the stock was put aside, but PostgreSQL kept no rows: the order is lost."
 
-## Scene 13: the fixed code that saves orders
+## Scene 17: the fixed code that saves orders
 note "The fixed code commits the transaction:"
 show OrderTables 19 28 "the fixed code that saves orders" --mark 24
 run_live "./gradlew :lessons:black-box-tests:test"

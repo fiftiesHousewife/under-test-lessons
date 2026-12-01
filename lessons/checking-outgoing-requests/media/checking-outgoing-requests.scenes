@@ -13,33 +13,53 @@ show libs.versions.toml "/^wiremock\\s|^jackson3\\s|jackson3-databind/" gradle/l
 note "Step 2: Jackson for the client's JSON. WireMock as a test dependency."
 show lessons/checking-outgoing-requests/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
 
-## Scene 3: the code under test
-note "The code under test: today's refund client. It sends the amount in *pounds*, and no Idempotency-Key header."
-show TodaysRefundClient 23 36 "today's refund client" --zoom 30
+## Scene 3: the code under test builds the refund
+note "The code under test: today's refund client. It builds the refund as JSON, with the amount in *pounds*."
+show TodaysRefundClient 23 36 "today's refund client" --zoom 28-31
 
-## Scene 4: the weak test
-note "The *weak* test: a stand-in provider answers, and the test checks the answer was handled."
+## Scene 4: the code under test sends it
+note "Then it posts the refund to the provider, with no Idempotency-Key header."
+show TodaysRefundClient 23 36 "today's refund client" --zoom 32-35
+
+## Scene 5: the weak test's stand-in provider
+note "The *weak* test: a stand-in provider answers 201, with a refund id."
+show RefundResponseTest 35 39 "the weak test" --zoom 37
+
+## Scene 6: the weak test checks the answer
+note "It checks the client hands that id back, and nothing about what it sent."
 show RefundResponseTest 35 39 "the weak test" --zoom 38
 
-## Scene 5: WireMock as the provider
+## Scene 7: WireMock as the provider
 note "The *strong* test starts WireMock as the provider, before each test, and stops it after."
 show RefundRequestTest 22 33 "the stand-in provider" --zoom 22,26-27
 
-## Scene 6: checking the request it received
-note "Then WireMock verifies the request the code really sent."
-show RefundRequestTest 35 44 "the strong test" --zoom 38-43
+## Scene 8: checking the request's headers
+note "It sends one refund, then WireMock checks the request it received: method, address and headers."
+show RefundRequestTest 35 44 "the strong test" --zoom 37-41
 
-## Scene 7: each refund has its own key
-note "A second *strong* test: each refund has its own key, and a retry repeats it."
-show RefundKeyTest 23 42 "the key test" --mark 24 --zoom 34-36,38-41
+## Scene 9: checking the request's body
+note "The body must match this JSON, field by field: the amount in pence."
+show RefundRequestTest 35 44 "the strong test" --zoom 42-43
 
-## Scene 8: the request is wrong
+## Scene 10: three refunds, one a retry
+note "A second *strong* test sends two refunds on one order, then the second again, as a retry would."
+show RefundKeyTest 23 42 "the key test" --mark 24 --zoom 33-36
+
+## Scene 11: each refund has its own key
+note "Each refund has its own key, and the retry repeats it."
+show RefundKeyTest 23 42 "the key test" --zoom 38-41
+
+## Scene 12: the request is wrong
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:checking-outgoing-requests:test -Pcode=today"
 callout "The answer was handled. The request was wrong: no Idempotency-Key header, and 12.5 where the provider expects 1250 pence."
 
-## Scene 9: the fixed client
-note "The client that sends pence, and the Idempotency-Key header:"
-show RefundClient 19 29 "the fixed client" --zoom 22-26
+## Scene 13: the fix sends pence
+note "The fixed client sends the amount as it is, in pence."
+show RefundClient 19 29 "the fixed client" --zoom 22
+
+## Scene 14: the fix sends the key
+note "It adds the Idempotency-Key header, made from the refund's own id."
+show RefundClient 19 29 "the fixed client" --zoom 26
 run_live "./gradlew :lessons:checking-outgoing-requests:test"
 callout "The request is the one the provider expects: method, address, headers and body."

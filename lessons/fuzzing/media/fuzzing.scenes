@@ -25,29 +25,45 @@ show lessons/fuzzing/example/build.gradle.kts 41 62 "lesson build file" --mark 4
 note "Step 5: a *fuzz* task, which turns searching on for the fuzz test."
 show lessons/fuzzing/example/build.gradle.kts 64 76 "lesson build file" --mark 67,73-75
 
-## Scene 6: the code under test
-note "The code under test: *today's* label reader."
-show TodaysLabelReader 12 24 "today's label reader" --zoom 20-22
+## Scene 6: the code under test counts the fields
+note "The code under test: *today's* label reader. It splits the line, and refuses one without 3 fields."
+show TodaysLabelReader 12 24 "today's label reader" --zoom 16-19
 
-## Scene 7: the example tests
-note "The *example* tests: lines a person typed."
+## Scene 7: the code under test takes the area
+note "It takes the postcode's area, up to its space. It never checks there is a space."
+show TodaysLabelReader 12 24 "today's label reader" --zoom 20-21
+
+## Scene 8: the code under test reads the weight
+note "Last, it reads the weight as a number."
+show TodaysLabelReader 12 24 "today's label reader" --mark 20-21 --zoom 22
+
+## Scene 9: the example tests' good label
+note "The *example* tests: lines a person typed. First, a good label."
 show LabelExamplesTest 12 31 "the example tests" --zoom 17-18
 
-## Scene 8: the fuzz test
-note "The *fuzz* test: read the line, or refuse it. Nothing else."
-show LabelReaderFuzzTest 12 24 "the fuzz test" --zoom 16-23
+## Scene 10: the example tests' mistakes
+note "Then the two mistakes they thought of: a missing field, and a weight that isn't a number."
+show LabelExamplesTest 12 31 "the example tests" --mark 17-18 --zoom 22-23,27-29
 
-## Scene 9: the fuzzer finds a crash
+## Scene 11: the fuzz test's input
+note "The *fuzz* test: Jazzer hands it bytes, for up to 30 seconds."
+show LabelReaderFuzzTest 12 24 "the fuzz test" --zoom 16-17
+
+## Scene 12: read the line, or refuse it
+note "The reader may read the line, or refuse it. Nothing else."
+show LabelReaderFuzzTest 12 24 "the fuzz test" --zoom 18-22
+
+## Scene 13: the fuzzer finds a crash
 note "Fuzz today's reader:"
 run_live "./gradlew :lessons:fuzzing:fuzz -Pcode=today"
 callout "Jazzer found a line no person would type: an empty postcode crashes the reader."
 
-## Scene 10: the crash, kept as a test
+## Scene 14: the crash, kept as a test
 note "Keep the line Jazzer found, and replay it in every test run:"
 run_live "./gradlew :lessons:fuzzing:test -Pcode=today"
 callout "The example tests pass. The kept line fails, naming the exception."
 
-## Scene 11: the fixed reader
+## Scene 15: the fixed reader
 note "The *fixed* reader refuses what it can't read:"
 show FixedLabelReader 17 29 "the fixed reader" --zoom 24-27
 run_live "./gradlew :lessons:fuzzing:test"

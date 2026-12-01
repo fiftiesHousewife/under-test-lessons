@@ -309,21 +309,43 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  13      String phone;
 <mark> 14      Address billingAddress;</mark>
  15  }</pre></figure></main><aside class="notes">Before any test, here is the data the tests build. An order has a customer, and an address to deliver to. The customer has an address of their own, where the bills go. So every order holds two addresses, each with six fields. Usually they're the same. Not always.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/b73727a44d4bc6b8.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's delivery charge</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the delivery rates</figcaption><pre> 13      /** What delivery to the country costs, for goods of the subtotal. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The delivery rates</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test starts from the rates</li><li class="point">One for Australia, free from 100 dollars, one for abroad</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the delivery rates</figcaption><pre> 13      /** What delivery to the country costs, for goods of the subtotal. */
  14      public static long charge(final String country, final long subtotal) {
 <mark> 15          if (!&quot;Australia&quot;.equals(country)) {</mark>
 <mark> 16              return OVERSEAS;</mark>
 <mark> 17          }</mark>
 <mark> 18          return subtotal &gt;= FREE_FROM ? 0 : DOMESTIC;</mark>
- 19      }</pre><figcaption>today's dispatch</figcaption><pre>  9  /** TODAY: charges by the country of the customer's billing address, and labels the parcel without the second line. */
+ 19      }</pre></figure></main><aside class="notes">Now the code under test, so we know what the tests check. It starts from the rates, and they're simple. Within Australia, delivery is 9 Australian dollars 95, and free from 100 dollars. Anywhere else, it's 29 dollars 95.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/a7c672a61c062179.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Where today's dispatch looks</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's dispatch takes the country from the customer's billing address</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>today's dispatch</figcaption><pre>  9  /** TODAY: charges by the country of the customer's billing address, and labels the parcel without the second line. */
  10  public final class TodaysDispatch implements Dispatch {
  11  
  12      @Override
  13      public long chargeFor(final Order order) {
 <mark> 14          final Address billedTo = order.getCustomer().getBillingAddress();</mark>
- 15          return DeliveryRates.charge(billedTo.getCountry(), order.getSubtotal());
- 16      }</pre></figure></main><aside class="notes">Now the code under test, so we know what the tests check. The rates are simple. Within Australia, delivery is 9 Australian dollars 95, and free from 100 dollars. Anywhere else, it's 29 dollars 95. Today's dispatch looks up the country, then the rate. But look at where it takes the country from. The customer's billing address, not the delivery address.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/c95161f2b0571bcb.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The hand-built tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every field typed out, in every test</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the hand-built tests</figcaption><pre> 13      @Test
+<mark> 15          return DeliveryRates.charge(billedTo.getCountry(), order.getSubtotal());</mark>
+ 16      }</pre></figure></main><aside class="notes">Today's dispatch looks up the country, then the rate. But look at where it takes the country from. The customer's billing address, not the delivery address.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/fa539cf4b1abdac9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The hand-built address</h1><div class="rule"></div><ul class="scene-points"><li class="point">The hand-built tests type out every field of an address</li><li class="point">The second line is always empty</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the hand-built tests</figcaption><pre> 13      @Test
+ 14      void aSmallOrderInAustraliaPaysTheDomesticRate() {
+<mark> 15          final Address home = Address.builder().line1(&quot;12 Harbour Street&quot;).line2(&quot;&quot;).suburb(&quot;Sydney&quot;)</mark>
+<mark> 16                  .state(&quot;NSW&quot;).postcode(&quot;2000&quot;).country(&quot;Australia&quot;).build();</mark>
+ 17          final Customer ava = Customer.builder().name(&quot;Ava Nguyen&quot;).email(&quot;ava.nguyen@example.com&quot;)
+ 18                  .phone(&quot;0412 345 678&quot;).billingAddress(home).build();
+ 19          final Order order = Order.builder().orderNumber(&quot;A-1001&quot;).customer(ava).deliveryAddress(home)
+ 20                  .subtotal(4_500).placedOn(LocalDate.of(2026, 3, 2)).build();
+ 21          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge&quot;).isEqualTo(995);
+ 22      }
+ 23  
+ 24      @Test
+ 25      void anOrderOf100DollarsOrMoreShipsFreeInAustralia() {
+<mark> 26          final Address flat = Address.builder().line1(&quot;7 Collins Lane&quot;).line2(&quot;&quot;).suburb(&quot;Melbourne&quot;)</mark>
+<mark> 27                  .state(&quot;VIC&quot;).postcode(&quot;3000&quot;).country(&quot;Australia&quot;).build();</mark>
+ 28          final Customer liam = Customer.builder().name(&quot;Liam Walker&quot;).email(&quot;liam.walker@example.com&quot;)
+ 29                  .phone(&quot;0423 456 789&quot;).billingAddress(flat).build();
+ 30          final Order order = Order.builder().orderNumber(&quot;A-1002&quot;).customer(liam).deliveryAddress(flat)
+ 31                  .subtotal(12_000).placedOn(LocalDate.of(2026, 3, 9)).build();
+ 32          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge&quot;).isZero();
+ 33      }</pre></figure></main><aside class="notes">On to the hand-built tests. Each one starts by typing out a whole address, field by field. Look at the second address line. It's empty, in every test.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/37e67035ac82d854.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>One address, used twice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same address goes in twice</li><li class="point">Where the bills go, and where the parcel goes</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the hand-built tests</figcaption><pre> 13      @Test
  14      void aSmallOrderInAustraliaPaysTheDomesticRate() {
 <mark> 15          final Address home = Address.builder().line1(&quot;12 Harbour Street&quot;).line2(&quot;&quot;).suburb(&quot;Sydney&quot;)</mark>
  16                  .state(&quot;NSW&quot;).postcode(&quot;2000&quot;).country(&quot;Australia&quot;).build();
@@ -336,16 +358,89 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  23  
  24      @Test
  25      void anOrderOf100DollarsOrMoreShipsFreeInAustralia() {
+<mark> 26          final Address flat = Address.builder().line1(&quot;7 Collins Lane&quot;).line2(&quot;&quot;).suburb(&quot;Melbourne&quot;)</mark>
+ 27                  .state(&quot;VIC&quot;).postcode(&quot;3000&quot;).country(&quot;Australia&quot;).build();
+ 28          final Customer liam = Customer.builder().name(&quot;Liam Walker&quot;).email(&quot;liam.walker@example.com&quot;)
+<mark> 29                  .phone(&quot;0423 456 789&quot;).billingAddress(flat).build();</mark>
+<mark> 30          final Order order = Order.builder().orderNumber(&quot;A-1002&quot;).customer(liam).deliveryAddress(flat)</mark>
+ 31                  .subtotal(12_000).placedOn(LocalDate.of(2026, 3, 9)).build();
+ 32          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge&quot;).isZero();
+ 33      }</pre></figure></main><aside class="notes">Then each test builds a customer, billed at that address. And it builds an order, delivered to the very same address. So the two addresses are always equal, and no test can tell which one the code reads.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/f44da6eb2a053039.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Then one check</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only after all that set-up does each test check one charge</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the hand-built tests</figcaption><pre> 13      @Test
+ 14      void aSmallOrderInAustraliaPaysTheDomesticRate() {
+ 15          final Address home = Address.builder().line1(&quot;12 Harbour Street&quot;).line2(&quot;&quot;).suburb(&quot;Sydney&quot;)
+ 16                  .state(&quot;NSW&quot;).postcode(&quot;2000&quot;).country(&quot;Australia&quot;).build();
+ 17          final Customer ava = Customer.builder().name(&quot;Ava Nguyen&quot;).email(&quot;ava.nguyen@example.com&quot;)
+<mark> 18                  .phone(&quot;0412 345 678&quot;).billingAddress(home).build();</mark>
+<mark> 19          final Order order = Order.builder().orderNumber(&quot;A-1001&quot;).customer(ava).deliveryAddress(home)</mark>
+ 20                  .subtotal(4_500).placedOn(LocalDate.of(2026, 3, 2)).build();
+<mark> 21          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge&quot;).isEqualTo(995);</mark>
+ 22      }
+ 23  
+ 24      @Test
+ 25      void anOrderOf100DollarsOrMoreShipsFreeInAustralia() {
  26          final Address flat = Address.builder().line1(&quot;7 Collins Lane&quot;).line2(&quot;&quot;).suburb(&quot;Melbourne&quot;)
  27                  .state(&quot;VIC&quot;).postcode(&quot;3000&quot;).country(&quot;Australia&quot;).build();
  28          final Customer liam = Customer.builder().name(&quot;Liam Walker&quot;).email(&quot;liam.walker@example.com&quot;)
- 29                  .phone(&quot;0423 456 789&quot;).billingAddress(flat).build();
- 30          final Order order = Order.builder().orderNumber(&quot;A-1002&quot;).customer(liam).deliveryAddress(flat)
+<mark> 29                  .phone(&quot;0423 456 789&quot;).billingAddress(flat).build();</mark>
+<mark> 30          final Order order = Order.builder().orderNumber(&quot;A-1002&quot;).customer(liam).deliveryAddress(flat)</mark>
  31                  .subtotal(12_000).placedOn(LocalDate.of(2026, 3, 9)).build();
- 32          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge&quot;).isZero();
- 33      }</pre></figure></main><aside class="notes">These are the hand-built tests. Each one types out a whole address, a whole customer and a whole order, and only then checks one charge. Look at the lines marked. The same address goes in as the billing address and as the delivery address, in every test. And every second address line is empty. So no test can tell which address the code reads. The set-up is longer than the check, and it hides an assumption.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/3152cc77f687664c.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The Instancio tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each sets only what its check depends on</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the Instancio tests</figcaption><pre> 13  /* AFTER: each test sets only the fields it is about; Instancio fills in the rest, differently on each run. */
+<mark> 32          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge&quot;).isZero();</mark>
+ 33      }</pre></figure></main><aside class="notes">Only then does each test check one charge. The set-up is longer than the check, and it hides an assumption. The bug is in today's dispatch. The set-up is why these tests pass anyway.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/0c3d96c6e992305d.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Instancio's extension</h1><div class="rule"></div><ul class="scene-points"><li class="point">The Instancio tests</li><li class="point">One line at the top reports the seed of any test that fails</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the Instancio tests</figcaption><pre> 13  /* AFTER: each test sets only the fields it is about; Instancio fills in the rest, differently on each run. */
 <mark> 14  @ExtendWith(InstancioExtension.class)</mark>
+ 15  class GeneratedDispatchTest {
+ 16  
+ 17      private static final TargetSelector DELIVERY_COUNTRY =
+ 18              field(Address::getCountry).within(scope(Order::getDeliveryAddress));
+ 19  
+ 20      private final Dispatch dispatch = Dispatches.chosen();
+ 21  
+ 22      @Test
+ 23      void aSmallOrderInAustraliaPaysTheDomesticRate() {
+ 24          final Order order = Instancio.of(Order.class)
+ 25                  .set(DELIVERY_COUNTRY, &quot;Australia&quot;)
+ 26                  .set(field(Order::getSubtotal), 4_500L)
+ 27                  .create();
+ 28          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isEqualTo(995);
+ 29      }
+ 30  
+ 31      @Test
+ 32      void anOrderOf100DollarsOrMoreShipsFreeInAustralia() {
+ 33          final Order order = Instancio.of(Order.class)
+ 34                  .set(DELIVERY_COUNTRY, &quot;Australia&quot;)
+ 35                  .set(field(Order::getSubtotal), 10_000L)
+ 36                  .create();
+ 37          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isZero();
+ 38      }</pre></figure></main><aside class="notes">And these are the same tests with Instancio. The extension at the top reports the seed of any test that fails. The seed sets Instancio's random choices, so a failed test can get the very same data again.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/f5e56a1e01614b59.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The delivery country</h1><div class="rule"></div><ul class="scene-points"><li class="point">A selector names one field</li><li class="point">The country, inside the delivery address only</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the Instancio tests</figcaption><pre> 13  /* AFTER: each test sets only the fields it is about; Instancio fills in the rest, differently on each run. */
+<mark> 14  @ExtendWith(InstancioExtension.class)</mark>
+ 15  class GeneratedDispatchTest {
+ 16  
+<mark> 17      private static final TargetSelector DELIVERY_COUNTRY =</mark>
+<mark> 18              field(Address::getCountry).within(scope(Order::getDeliveryAddress));</mark>
+ 19  
+ 20      private final Dispatch dispatch = Dispatches.chosen();
+ 21  
+ 22      @Test
+ 23      void aSmallOrderInAustraliaPaysTheDomesticRate() {
+ 24          final Order order = Instancio.of(Order.class)
+ 25                  .set(DELIVERY_COUNTRY, &quot;Australia&quot;)
+ 26                  .set(field(Order::getSubtotal), 4_500L)
+ 27                  .create();
+ 28          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isEqualTo(995);
+ 29      }
+ 30  
+ 31      @Test
+ 32      void anOrderOf100DollarsOrMoreShipsFreeInAustralia() {
+ 33          final Order order = Instancio.of(Order.class)
+ 34                  .set(DELIVERY_COUNTRY, &quot;Australia&quot;)
+ 35                  .set(field(Order::getSubtotal), 10_000L)
+ 36                  .create();
+ 37          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isZero();
+ 38      }</pre></figure></main><aside class="notes">Next comes a selector. It picks one field: the country, but only inside the delivery address. The billing address has a country too, and the selector leaves it alone.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/266cb89a5066f66a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Set only what matters</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each test sets what its check depends on</li><li class="point">Instancio fills in everything else, differently each run</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the Instancio tests</figcaption><pre> 13  /* AFTER: each test sets only the fields it is about; Instancio fills in the rest, differently on each run. */
+ 14  @ExtendWith(InstancioExtension.class)
  15  class GeneratedDispatchTest {
  16  
 <mark> 17      private static final TargetSelector DELIVERY_COUNTRY =</mark>
@@ -359,7 +454,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 25                  .set(DELIVERY_COUNTRY, &quot;Australia&quot;)</mark>
 <mark> 26                  .set(field(Order::getSubtotal), 4_500L)</mark>
 <mark> 27                  .create();</mark>
- 28          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isEqualTo(995);
+<mark> 28          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isEqualTo(995);</mark>
  29      }
  30  
  31      @Test
@@ -369,7 +464,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  35                  .set(field(Order::getSubtotal), 10_000L)
  36                  .create();
  37          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isZero();
- 38      }</pre></figure></main><aside class="notes">And these are the same tests with Instancio. The extension at the top reports the seed of any test that fails. The selector picks one field: the country, but only inside the delivery address. Each test sets the delivery country, and the value of the goods where the rate depends on it. Nothing else. Instancio fills in every other field, the billing address too, with new values on every run.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/ef7a789b2b58614a.m4a"></audio></section>
+ 38      }</pre></figure></main><aside class="notes">Each test sets the delivery country, and the value of the goods where the rate depends on it. Nothing else. Instancio fills in every other field, the billing address too, with new values on every run. Then each test checks the charge, as before.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/6e9b743522265cf0.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's dispatch</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run every test on today's dispatch</li></ul><p class="callout">The hand-built tests pass. Instancio bills the customer abroad, and an order to Australia pays the overseas rate.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 160, "height": 21, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:generated-test-data:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:generated-test-data:test -Pcode=today\r\n"]
 [9.4, "o", "GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]

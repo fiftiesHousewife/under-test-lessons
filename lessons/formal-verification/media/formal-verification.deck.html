@@ -323,11 +323,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  37      }
  38      outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
  39  }</pre></figure></main><aside class="notes">Step three. Two settings for the test run. KeY reads Java source, not compiled classes, so we tell it where the source is. And KeY keeps a settings folder of its own, by default in your home folder. Its key home setting moves that folder into the build folder, so a run changes nothing outside the lesson.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/c7e7a5f599225133.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The contract</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's binary search, with its contract written in JML</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's binary search</figcaption><pre> 11      /*@ public normal_behavior
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What the search requires</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's binary search</li><li class="point">Its contract, in JML, starts with what it requires</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's binary search</figcaption><pre> 11      /*@ public normal_behavior
 <mark> 12        @ requires sorted != null;</mark>
 <mark> 13        @ requires (\forall int i, j; 0 &lt;= i &amp;&amp; i &lt; j &amp;&amp; j &lt; sorted.length; sorted[i] &lt;= sorted[j]);</mark>
-<mark> 14        @ ensures \result == -1 || 0 &lt;= \result &amp;&amp; \result &lt; sorted.length &amp;&amp; sorted[\result] == key;</mark>
-<mark> 15        @ ensures \result == -1 ==&gt; (\forall int i; 0 &lt;= i &amp;&amp; i &lt; sorted.length; sorted[i] != key);</mark>
+ 14        @ ensures \result == -1 || 0 &lt;= \result &amp;&amp; \result &lt; sorted.length &amp;&amp; sorted[\result] == key;
+ 15        @ ensures \result == -1 ==&gt; (\forall int i; 0 &lt;= i &amp;&amp; i &lt; sorted.length; sorted[i] != key);
  16        @ assignable \strictly_nothing;
  17        @*/
  18      @Override
@@ -351,8 +351,79 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  36              }
  37          }
  38          return -1;
- 39      }</pre></figure></main><aside class="notes">Here is the code under test, today's binary search, and its contract. Take it slowly. The comment above the method is JML. The first two lines say what the method requires. The array isn't null, and every number is no larger than the next, so it's sorted. The next two say what it ensures. Either the answer is a place in the array that holds the number, or it's minus one. And when it's minus one, no place in the array holds the number. The last line says the method changes nothing.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/e6432d8600519f14.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The loop invariants</h1><div class="rule"></div><ul class="scene-points"><li class="point">What stays true every time round the loop</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>today's binary search</figcaption><pre> 19      public int indexOf(final int[] sorted, final int key) {
+ 39      }</pre></figure></main><aside class="notes">Here is the code under test, today's binary search, and its contract. Take it slowly. The comment above the method is JML, a language for writing what Java code must do. The first two lines say what the method requires. The array isn't null. And every number is no larger than the next, so it's sorted.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/b17309685e413af4.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What the search ensures</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then what it ensures</li><li class="point">The right place, or minus one only when the number isn't there</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>today's binary search</figcaption><pre> 11      /*@ public normal_behavior
+<mark> 12        @ requires sorted != null;</mark>
+<mark> 13        @ requires (\forall int i, j; 0 &lt;= i &amp;&amp; i &lt; j &amp;&amp; j &lt; sorted.length; sorted[i] &lt;= sorted[j]);</mark>
+<mark> 14        @ ensures \result == -1 || 0 &lt;= \result &amp;&amp; \result &lt; sorted.length &amp;&amp; sorted[\result] == key;</mark>
+<mark> 15        @ ensures \result == -1 ==&gt; (\forall int i; 0 &lt;= i &amp;&amp; i &lt; sorted.length; sorted[i] != key);</mark>
+<mark> 16        @ assignable \strictly_nothing;</mark>
+ 17        @*/
+ 18      @Override
+ 19      public int indexOf(final int[] sorted, final int key) {
+ 20          int low = 0;
+ 21          int high = sorted.length - 1;
+ 22          /*@ loop_invariant 0 &lt;= low &amp;&amp; low &lt;= high + 1 &amp;&amp; high &lt; sorted.length;
+ 23            @ loop_invariant (\forall int i; 0 &lt;= i &amp;&amp; i &lt; low; sorted[i] &lt; key);
+ 24            @ loop_invariant (\forall int i; high &lt; i &amp;&amp; i &lt; sorted.length; sorted[i] &gt; key);
+ 25            @ decreases high - low + 1;
+ 26            @ assignable \strictly_nothing;
+ 27            @*/
+ 28          while (low &lt;= high) {
+ 29              final int mid = midpoint(low, high);
+ 30              if (sorted[mid] &lt; key) {
+ 31                  low = mid + 1;
+ 32              } else if (sorted[mid] &gt; key) {
+ 33                  high = mid - 1;
+ 34              } else {
+ 35                  return mid;
+ 36              }
+ 37          }
+ 38          return -1;
+ 39      }</pre></figure></main><aside class="notes">The next two lines say what it ensures. Either the answer is a place in the array that holds the number, or it's minus one. And when it's minus one, no place in the array holds the number. The last line says the method changes nothing.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/70857854a503d04e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Where low and high stay</h1><div class="rule"></div><ul class="scene-points"><li class="point">The loop invariants</li><li class="point">What stays true every time round the loop</li><li class="point">First, where low and high stay</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>today's binary search</figcaption><pre> 19      public int indexOf(final int[] sorted, final int key) {
+ 20          int low = 0;
+ 21          int high = sorted.length - 1;
+<mark> 22          /*@ loop_invariant 0 &lt;= low &amp;&amp; low &lt;= high + 1 &amp;&amp; high &lt; sorted.length;</mark>
+ 23            @ loop_invariant (\forall int i; 0 &lt;= i &amp;&amp; i &lt; low; sorted[i] &lt; key);
+ 24            @ loop_invariant (\forall int i; high &lt; i &amp;&amp; i &lt; sorted.length; sorted[i] &gt; key);
+ 25            @ decreases high - low + 1;
+ 26            @ assignable \strictly_nothing;
+ 27            @*/
+ 28          while (low &lt;= high) {
+ 29              final int mid = midpoint(low, high);
+ 30              if (sorted[mid] &lt; key) {
+ 31                  low = mid + 1;
+ 32              } else if (sorted[mid] &gt; key) {
+ 33                  high = mid - 1;
+ 34              } else {
+ 35                  return mid;
+ 36              }
+ 37          }
+ 38          return -1;
+ 39      }</pre></figure></main><aside class="notes">On to the loop, and its invariants, in the comment just above it. An invariant is something that stays true every time round. The first says where low and high may go. Low stays at zero or more, and no more than one past high. And high stays inside the array.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/e68ff957ba126ae5.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What the search has passed</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every number before low is too small</li><li class="point">Every number after high is too large</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>today's binary search</figcaption><pre> 19      public int indexOf(final int[] sorted, final int key) {
+ 20          int low = 0;
+ 21          int high = sorted.length - 1;
+<mark> 22          /*@ loop_invariant 0 &lt;= low &amp;&amp; low &lt;= high + 1 &amp;&amp; high &lt; sorted.length;</mark>
+<mark> 23            @ loop_invariant (\forall int i; 0 &lt;= i &amp;&amp; i &lt; low; sorted[i] &lt; key);</mark>
+<mark> 24            @ loop_invariant (\forall int i; high &lt; i &amp;&amp; i &lt; sorted.length; sorted[i] &gt; key);</mark>
+ 25            @ decreases high - low + 1;
+ 26            @ assignable \strictly_nothing;
+ 27            @*/
+ 28          while (low &lt;= high) {
+ 29              final int mid = midpoint(low, high);
+ 30              if (sorted[mid] &lt; key) {
+ 31                  low = mid + 1;
+ 32              } else if (sorted[mid] &gt; key) {
+ 33                  high = mid - 1;
+ 34              } else {
+ 35                  return mid;
+ 36              }
+ 37          }
+ 38          return -1;
+ 39      }</pre></figure></main><aside class="notes">Two more say what the search has already ruled out. Every number before low is smaller than the one we want. Every number after high is larger. So if the number is anywhere, it's between low and high.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/e3229e3f2a5861d7.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Why the loop ends</h1><div class="rule"></div><ul class="scene-points"><li class="point">The gap between low and high shrinks every turn</li><li class="point">And each turn asks for the midpoint</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>today's binary search</figcaption><pre> 19      public int indexOf(final int[] sorted, final int key) {
  20          int low = 0;
  21          int high = sorted.length - 1;
 <mark> 22          /*@ loop_invariant 0 &lt;= low &amp;&amp; low &lt;= high + 1 &amp;&amp; high &lt; sorted.length;</mark>
@@ -372,8 +443,17 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  36              }
  37          }
  38          return -1;
- 39      }</pre></figure></main><aside class="notes">Now the loop, and its invariants, in the comment just above it. Low stays at zero or more, and no more than one past high, and high stays inside the array. Every number before low is smaller than the one we want. Every number after high is larger. The line that starts with decreases says how far apart low and high are, and it gets smaller every turn. That's how the verifier knows the loop ends. Inside the loop, each turn asks for the midpoint.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/317c5fd179829dfd.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The midpoint and its contract</h1><div class="rule"></div><ul class="scene-points"><li class="point">The midpoint has a contract of its own</li><li class="point">The answer lies between low and high</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's midpoint</figcaption><pre> 41      /*@ public normal_behavior
+ 39      }</pre></figure></main><aside class="notes">The line that starts with decreases says how far apart low and high are, and it gets smaller every turn. That's how the verifier knows the loop ends. Inside the loop, each turn asks for the midpoint.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/170cf7e397efc106.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The midpoint's contract</h1><div class="rule"></div><ul class="scene-points"><li class="point">The midpoint has a contract of its own</li><li class="point">The answer lies between low and high</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's midpoint</figcaption><pre> 41      /*@ public normal_behavior
+<mark> 42        @ requires 0 &lt;= low &amp;&amp; low &lt;= high;</mark>
+<mark> 43        @ ensures low &lt;= \result &amp;&amp; \result &lt;= high;</mark>
+ 44        @ assignable \strictly_nothing;
+ 45        @*/
+ 46      @Override
+ 47      public int midpoint(final int low, final int high) {
+ 48          return (low + high) / 2;
+ 49      }</pre></figure></main><aside class="notes">The midpoint has its own small contract. It requires low to be zero or more, and no more than high. It ensures the answer lies between low and high.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/dd219a487b6a02d8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The midpoint's code</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's midpoint adds low and high, then halves the sum</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's midpoint</figcaption><pre> 41      /*@ public normal_behavior
 <mark> 42        @ requires 0 &lt;= low &amp;&amp; low &lt;= high;</mark>
 <mark> 43        @ ensures low &lt;= \result &amp;&amp; \result &lt;= high;</mark>
  44        @ assignable \strictly_nothing;
@@ -381,8 +461,29 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  46      @Override
  47      public int midpoint(final int low, final int high) {
 <mark> 48          return (low + high) / 2;</mark>
- 49      }</pre></figure></main><aside class="notes">The midpoint has its own small contract. It requires low to be zero or more, and no more than high. It ensures the answer lies between low and high. And here's today's code for it. Add low and high, then divide by two. This is the line that overflows.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/e7dc15f6726e07f0.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The example tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Seven order numbers, found at the start, the middle and the end, and one that isn't there</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the example tests</figcaption><pre> 11  class BinarySearchExamplesTest {
+ 49      }</pre></figure></main><aside class="notes">And here's today's code for it. Add low and high, then divide by two. For small numbers, that's right. But the sum is an int, and an int has a largest value. This is the line that overflows.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/e18e484985a2bf1a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The example tests' numbers</h1><div class="rule"></div><ul class="scene-points"><li class="point">The example tests start from seven order numbers, sorted</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the example tests</figcaption><pre> 11  class BinarySearchExamplesTest {
+ 12  
+<mark> 13      private static final int[] ORDER_NUMBERS = {1001, 1004, 1009, 1012, 1020, 1033, 1047};</mark>
+ 14  
+ 15      private final BinarySearch search = Searches.current();
+ 16  
+ 17      @Test
+ 18      void findsTheFirstNumber() {
+ 19          assertThat(search.indexOf(ORDER_NUMBERS, 1001)).isZero();
+ 20      }
+ 21  
+ 22      @Test
+ 23      void findsTheMiddleAndTheLastNumbers() {
+ 24          assertThat(new int[] {search.indexOf(ORDER_NUMBERS, 1012), search.indexOf(ORDER_NUMBERS, 1047)})
+ 25                  .containsExactly(3, 6);
+ 26      }
+ 27  
+ 28      @Test
+ 29      void saysMinusOneForANumberThatIsNotThere() {
+ 30          assertThat(search.indexOf(ORDER_NUMBERS, 1010)).isEqualTo(-1);
+ 31      }</pre></figure></main><aside class="notes">These are the example tests the search has today. They search an array of seven order numbers, sorted, each just over a thousand.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/f973f47765802c60.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The example tests' checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">They find the first, the middle and the last, and get minus one for a number that isn't there</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the example tests</figcaption><pre> 11  class BinarySearchExamplesTest {
  12  
 <mark> 13      private static final int[] ORDER_NUMBERS = {1001, 1004, 1009, 1012, 1020, 1033, 1047};</mark>
  14  
@@ -395,20 +496,20 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  21  
  22      @Test
  23      void findsTheMiddleAndTheLastNumbers() {
- 24          assertThat(new int[] {search.indexOf(ORDER_NUMBERS, 1012), search.indexOf(ORDER_NUMBERS, 1047)})
+<mark> 24          assertThat(new int[] {search.indexOf(ORDER_NUMBERS, 1012), search.indexOf(ORDER_NUMBERS, 1047)})</mark>
 <mark> 25                  .containsExactly(3, 6);</mark>
  26      }
  27  
  28      @Test
  29      void saysMinusOneForANumberThatIsNotThere() {
 <mark> 30          assertThat(search.indexOf(ORDER_NUMBERS, 1010)).isEqualTo(-1);</mark>
- 31      }</pre></figure></main><aside class="notes">These are the example tests the search has today. They search an array of seven order numbers. They find the first, the middle and the last, and get minus one for a number that isn't there. They pass on today's code, and on the fix. No sum here comes anywhere near the largest int.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/e77c2c22a49b3348.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Running KeY from a test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A small helper runs KeY without its windows, and lists the proofs it couldn't close</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>running KeY</figcaption><pre> 31      // The methods of the type whose proofs stay open under the rules, by name: none when every one is proved.
+ 31      }</pre></figure></main><aside class="notes">They find the first, the middle and the last, and get minus one for a number that isn't there. They pass on today's code, and on the fix. No sum here comes anywhere near the largest int.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/2a97810bdeeee2bf.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>KeY's rules and the source</h1><div class="rule"></div><ul class="scene-points"><li class="point">A small helper runs KeY without its windows</li><li class="point">First, it sets the rules for int and loads the source</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>running KeY</figcaption><pre> 31      // The methods of the type whose proofs stay open under the rules, by name: none when every one is proved.
  32      static List&lt;String&gt; stillOpen(final Class&lt;?&gt; type, final IntegerRules rules) throws ProblemLoaderException {
 <mark> 33          useRules(rules);</mark>
 <mark> 34          final KeYEnvironment&lt;?&gt; key = KeYEnvironment.load(SOURCES);</mark>
  35          try {
-<mark> 36              return contractsOf(key, type).stream().filter(contract -&gt; !proved(key, contract))</mark>
+ 36              return contractsOf(key, type).stream().filter(contract -&gt; !proved(key, contract))
  37                      .map(contract -&gt; type.getSimpleName() + &quot;.&quot; + methodOf(contract)).toList();
  38          } finally {
  39              key.dispose();
@@ -422,17 +523,42 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  47          final ChoiceSettings settings = ProofSettings.DEFAULT_SETTINGS.getChoiceSettings();
 <mark> 48          final Map&lt;String, String&gt; choices = MiscTools.getDefaultTacletOptions();</mark>
 <mark> 49          choices.putAll(rules.choices());</mark>
+<mark> 50          settings.setDefaultChoices(choices);</mark>
+ 51      }</pre></figure></main><aside class="notes">This helper runs KeY from a test, without KeY's windows, in the way KeY's own example program does. First, it sets the rules for an int, laid over KeY's own defaults. Then it loads the lesson's source.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/66e3d3fd3501bd97.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The proofs left open</h1><div class="rule"></div><ul class="scene-points"><li class="point">It tries to prove each contract, and lists the methods whose proofs it couldn't close</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>running KeY</figcaption><pre> 31      // The methods of the type whose proofs stay open under the rules, by name: none when every one is proved.
+ 32      static List&lt;String&gt; stillOpen(final Class&lt;?&gt; type, final IntegerRules rules) throws ProblemLoaderException {
+<mark> 33          useRules(rules);</mark>
+<mark> 34          final KeYEnvironment&lt;?&gt; key = KeYEnvironment.load(SOURCES);</mark>
+ 35          try {
+<mark> 36              return contractsOf(key, type).stream().filter(contract -&gt; !proved(key, contract))</mark>
+<mark> 37                      .map(contract -&gt; type.getSimpleName() + &quot;.&quot; + methodOf(contract)).toList();</mark>
+ 38          } finally {
+ 39              key.dispose();
+ 40          }
+ 41      }
+ 42  
+ 43      private static void useRules(final IntegerRules rules) throws ProblemLoaderException {
+ 44          if (!ProofSettings.isChoiceSettingInitialised()) {
+ 45              KeYEnvironment.load(SOURCES).dispose();
+ 46          }
+ 47          final ChoiceSettings settings = ProofSettings.DEFAULT_SETTINGS.getChoiceSettings();
+ 48          final Map&lt;String, String&gt; choices = MiscTools.getDefaultTacletOptions();
+ 49          choices.putAll(rules.choices());
  50          settings.setDefaultChoices(choices);
- 51      }</pre></figure></main><aside class="notes">This helper runs KeY from a test, without KeY's windows, in the way KeY's own example program does. It sets the rules for an int, loads the lesson's source, and asks KeY to prove each contract of the class with its automatic prover. It returns the methods whose proofs stayed open. An empty list means every contract is proved.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/dfd6a3377ffcbc00.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Two sets of rules</h1><div class="rule"></div><ul class="scene-points"><li class="point">Two sets of rules for int</li><li class="point">KeY's default, and Java's</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the two sets of rules</figcaption><pre> 10  enum IntegerRules {
+ 51      }</pre></figure></main><aside class="notes">Next, it asks KeY to prove each contract of the class with its automatic prover. It keeps the methods whose proofs stayed open, and returns their names. An empty list means every contract is proved.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/36845bbebb2ebe7a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>KeY's default rules</h1><div class="rule"></div><ul class="scene-points"><li class="point">Two sets of rules for int</li><li class="point">The first is KeY's default</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the two sets of rules</figcaption><pre> 10  enum IntegerRules {
  11  
 <mark> 12      KEYS_DEFAULT(Map.of()),</mark>
-<mark> 13      JAVAS(Map.of(&quot;intRules&quot;, &quot;intRules:javaSemantics&quot;));</mark></pre></figure></main><aside class="notes">These are the two sets of rules. The first changes nothing, so KeY uses its default, where an int never overflows. The second switches on Java's own rules for an int.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/71c88f38dbc7ea77.m4a"></audio></section>
+ 13      JAVAS(Map.of(&quot;intRules&quot;, &quot;intRules:javaSemantics&quot;));</pre></figure></main><aside class="notes">KeY can prove with either of two sets of rules. The first changes nothing, so KeY uses its default. Under it, an int is a whole number with no largest value, so adding two never overflows.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/3354f57befea0d0d.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Java's rules</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second is Java's own rules for int</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the two sets of rules</figcaption><pre> 10  enum IntegerRules {
+ 11  
+<mark> 12      KEYS_DEFAULT(Map.of()),</mark>
+<mark> 13      JAVAS(Map.of(&quot;intRules&quot;, &quot;intRules:javaSemantics&quot;));</mark></pre></figure></main><aside class="notes">The second switches on Java's own rules for an int. An int has 32 bits, and a sum past the largest wraps round to a negative number.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/6c954d0c17afc9df.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The proof test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The proof test asks KeY for the proofs still open, and expects none</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the proof with KeY's default rules</figcaption><pre> 14      @Test
  15      void keyProvesEveryContractWithItsDefaultRules() throws ProblemLoaderException {
  16          final Class&lt;?&gt; search = Searches.current().getClass();
 <mark> 17          assertThat(KeyProofs.stillOpen(search, IntegerRules.KEYS_DEFAULT)).as(&quot;proofs KeY couldn't close&quot;).isEmpty();</mark>
- 18      }</pre></figure></main><aside class="notes">Here is the first proof test. It asks for the proofs still open with KeY's default rules, and expects none. The second proof test is the same, with Java's rules.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/8912b4656062eac1.m4a"></audio></section>
+ 18      }</pre></figure></main><aside class="notes">Then come the proof tests themselves. The first asks for the proofs still open with KeY's default rules, and expects none. The second proof test is the same, with Java's rules.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/c578758955b82170.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>KeY's default rules on today's code</h1><div class="rule"></div><ul class="scene-points"><li class="point">Prove today's code with KeY's default rules</li></ul><p class="callout">Proved, and wrong: by default KeY treats an int as a number that never overflows.</p></section><figure class="code" style="--code-size: 20px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 5, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest"}
 [0.0, "o", "$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest\r\n"]
 [23.038, "o", "DefaultRulesProofTest > keyProvesEveryContractWithItsDefaultRules() \u001b[32mPASSED\u001b[0m\r\n"]
@@ -445,13 +571,20 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [27.218, "o", "    Expecting empty but was: [\"TodaysBinarySearch.midpoint\"]\r\n"]
 [27.33, "o", "\u001b[1m1 test completed, 1 failed\u001b[0m\r\n"]
 </script></div></figure></main><aside class="notes">Now the same proof of today's code, with Java's rules for an int. This time it fails. One proof stays open, the proof of today's midpoint. Notice that the search itself is still proved. KeY proves each method on its own, and trusts the contracts of the methods it calls. So the search is correct, as long as the midpoint keeps its contract. And the midpoint can't be proved to keep it.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/8015cc6b1ef5d820.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A test of the midpoint</h1><div class="rule"></div><ul class="scene-points"><li class="point">An open proof isn't a counterexample</li><li class="point">A plain test supplies one</li><li class="point">Two large indexes</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the midpoint test</figcaption><pre><mark> 13      private static final int LOW = 1_200_000_000;</mark>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Two large indexes</h1><div class="rule"></div><ul class="scene-points"><li class="point">An open proof isn't a counterexample</li><li class="point">A plain test supplies one</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the midpoint test</figcaption><pre><mark> 13      private static final int LOW = 1_200_000_000;</mark>
+<mark> 14      private static final int HIGH = 1_500_000_000;</mark>
+ 15  
+ 16      @Test
+ 17      void theMidpointOfTwoLargeIndexesLiesBetweenThem() {
+ 18          assertThat(Searches.current().midpoint(LOW, HIGH)).as(&quot;the midpoint of %,d and %,d&quot;, LOW, HIGH)
+ 19                  .isBetween(LOW, HIGH);</pre></figure></main><aside class="notes">An open proof says KeY couldn't finish. It doesn't say why, or give us a failing input. So we write a plain test, with two indexes we chose. 1.2 billion and 1.5 billion. They're places in an array of a billion and a half numbers.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/8fbfdf10cbc53e9d.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The midpoint must lie between them</h1><div class="rule"></div><ul class="scene-points"><li class="point">It asks for their midpoint alone, with no array, and expects it between them</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the midpoint test</figcaption><pre><mark> 13      private static final int LOW = 1_200_000_000;</mark>
 <mark> 14      private static final int HIGH = 1_500_000_000;</mark>
  15  
  16      @Test
  17      void theMidpointOfTwoLargeIndexesLiesBetweenThem() {
 <mark> 18          assertThat(Searches.current().midpoint(LOW, HIGH)).as(&quot;the midpoint of %,d and %,d&quot;, LOW, HIGH)</mark>
-<mark> 19                  .isBetween(LOW, HIGH);</mark></pre></figure></main><aside class="notes">An open proof says KeY couldn't finish. It doesn't say why, or give us a failing input. So we write a plain test, with two indexes we chose. 1.2 billion and 1.5 billion. They're places in an array of a billion and a half numbers, but the test needs no array. It asks only for their midpoint, and expects it between them.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/6b30bfb9aba65dea.m4a"></audio></section>
+<mark> 19                  .isBetween(LOW, HIGH);</mark></pre></figure></main><aside class="notes">But the test needs no array. It asks only for the midpoint of the two, and expects it between them. That's the midpoint's own contract, checked for one input.</aside><audio class="voice" preload="none" src="formal-verification.deck-voice/f77d42ced4e202f4.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The open proof, made concrete</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the midpoint test on today's code</li></ul><p class="callout">1.2 billion plus 1.5 billion is past the largest int, so the sum wraps round to a negative number.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 81, "height": 10, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest"}
 [0.0, "o", "$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest\r\n"]
 [11.661, "o", "MidpointTest > theMidpointOfTwoLargeIndexesLiesBetweenThem() \u001b[31mFAILED\u001b[0m\r\n"]

@@ -17,32 +17,56 @@ show lessons/spring-tests-in-slices/example/build.gradle.kts "/^dependencies/" "
 note "The code under test: today's delivery answer. A change for the printed notes gave the date a *pattern*."
 show TodaysDeliveryView 8 17 "today's delivery answer" --zoom 12
 
-## Scene 4: the whole application, with WireMock
-note "The weak tests' base class starts the *whole application*. WireMock answers as the courier, and a setting gives its address."
-show WholeApplication 21 43 "the whole application, with WireMock as the courier" --mark 21,24-26,35-36,40-43
+## Scene 4: the whole application
+note "The weak tests' base class starts the *whole application*, on a free port."
+show WholeApplication 21 43 "the whole application, with WireMock as the courier" --zoom 21-22
 
-## Scene 5: the weak tests
-note "The *weak* tests: each one starts the whole application, and looks for words in the answer."
-show DeliveriesApplicationTest 11 27 "the whole application, in every test" --mark 15,20,25
+## Scene 5: WireMock as the courier
+note "WireMock answers as the courier. It starts once, and a setting gives the application its address."
+show WholeApplication 21 43 "the whole application, with WireMock as the courier" --zoom 24-26,40-43
 
-## Scene 6: the web slice
-note "The *web* slice: only the controller and Spring's web layer, with a Mockito stub for the service."
-show DeliveryWebSliceTest 17 34 "the web slice" --zoom 17,23-24,28-29,31-33
+## Scene 6: the weak tests look for references
+note "The *weak* tests ask the running service for Ann's deliveries, and look for words in the answer."
+show DeliveriesApplicationTest 11 27 "the whole application, in every test" --zoom 15
 
-## Scene 7: the data slice
-note "The *data* slice: only the repository and H2, an in-memory database."
-show DeliveryDataSliceTest 14 30 "the data slice" --zoom 14,25,27-29
+## Scene 7: none reads the date
+note "The other two look for words too. None reads the date."
+show DeliveriesApplicationTest 11 27 "the whole application, in every test" --zoom 20,25
 
-## Scene 8: the JSON slice
-note "The *JSON* slice: only Jackson, checking the answer field by field."
-show DeliveryJsonSliceTest 16 28 "the JSON slice" --zoom 16,26-27
+## Scene 8: the web slice
+note "The *web* slice starts only the controller and Spring's web layer."
+show DeliveryWebSliceTest 17 34 "the web slice" --zoom 17
 
-## Scene 9: the JSON slice names the date
+## Scene 9: a stub for the service
+note "A Mockito stub stands in for the service, with one answer to give."
+show DeliveryWebSliceTest 17 34 "the web slice" --zoom 23-24,28-29
+
+## Scene 10: the web slice's checks
+note "It checks the address, the status and the list of references."
+show DeliveryWebSliceTest 17 34 "the web slice" --zoom 31-33
+
+## Scene 11: the data slice
+note "The *data* slice: only the repository and H2, an in-memory database. The test saves four deliveries."
+show DeliveryDataSliceTest 14 30 "the data slice" --zoom 14,25
+
+## Scene 12: the query's answer
+note "The query must give Ann's two still to come, earliest first."
+show DeliveryDataSliceTest 14 30 "the data slice" --zoom 27-29
+
+## Scene 13: the JSON slice
+note "The *JSON* slice: only Jackson, writing the answer for one delivery."
+show DeliveryJsonSliceTest 16 28 "the JSON slice" --zoom 16,24
+
+## Scene 14: field by field
+note "The JSON must match the description field by field, the date year first."
+show DeliveryJsonSliceTest 16 28 "the JSON slice" --zoom 26-27
+
+## Scene 15: the JSON slice names the date
 note "Run the tests against today's service:"
 run_live "./gradlew :lessons:spring-tests-in-slices:test -Pcode=today"
 callout "Every whole-application test passes. Only the JSON slice looks at the date: 23/11/2026, where the description says 2026-11-23."
 
-## Scene 10: the fixed service
+## Scene 16: the fixed service
 note "The answer with the date as the description gives it:"
 show DeliveryView 7 12 "the fixed delivery answer" --zoom 8
 run_live "./gradlew :lessons:spring-tests-in-slices:test"

@@ -5,32 +5,56 @@
 #   run_live "<command>"  a live run, played from its cast in differential-testing.outputs/
 #   callout "<text>"      a boxed sentence saying what a result means
 
-## Scene 1: the old calculator
-note "The *old* postage calculator: a chain of ifs, in use for years. Its answers are the prices the business means."
-show LegacyPostage 8 23 "the old calculator"
+## Scene 1: the old calculator refuses
+note "The *old* postage calculator, in use for years. Its answers are the prices the business means."
+show LegacyPostage 8 23 "the old calculator" --zoom 10-12
 
-## Scene 2: the rewrite
+## Scene 2: the old calculator's bands
+note "A chain of ifs, one for each band, from 100 g to a kilogram."
+show LegacyPostage 8 23 "the old calculator" --zoom 13-21
+
+## Scene 3: above a kilogram
+note "Above a kilogram, each extra half kilo costs a little more."
+show LegacyPostage 8 23 "the old calculator" --zoom 22
+
+## Scene 4: the rewrite finds the band
 note "The code under test: the *rewrite*. It reads the same prices from a price list."
 show RewrittenPostage 17 30 "the rewrite" --zoom 22-23
 
-## Scene 3: the rewrite's own tests
+## Scene 5: the rewrite above the last band
+note "Above the last band, it adds the same price for each extra half kilo."
+show RewrittenPostage 17 30 "the rewrite" --zoom 26-29
+
+## Scene 6: the rewrite's own weights
 note "The rewrite's *own tests*: one typical weight from each row of the price list."
-show RewriteExamplesTest 8 16 "the rewrite's own tests" --zoom 12
+show RewriteExamplesTest 8 16 "the rewrite's own tests" --zoom 11-12
 
-## Scene 4: the differential test
-note "A *differential* test: one row for each band of the price list, and no weight where the two disagree."
-show OldAndNewAgreeTest 22 37 "the differential test" --mark 25,37
+## Scene 7: the rewrite's own check
+note "Each weight must cost the price the test lists for it."
+show RewriteExamplesTest 8 16 "the rewrite's own tests" --zoom 14
 
-## Scene 5: every weight, asked of both
-note "Every weight in the band, asked of both calculators. Each stretch where they differ is listed once."
-show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 42-43,58
+## Scene 8: one row for each band
+note "A *differential* test: one row for each band of the post office's price list."
+show OldAndNewAgreeTest 22 37 "the differential test" --zoom 22-25
 
-## Scene 6: the comparison finds a gap
+## Scene 9: no weight where they disagree
+note "Each row checks that its band holds no weight where the two calculators disagree."
+show OldAndNewAgreeTest 22 37 "the differential test" --mark 25 --zoom 36-37
+
+## Scene 10: every weight, asked of both
+note "Every weight in the band, asked of both calculators."
+show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 42,57-58
+
+## Scene 11: each stretch listed once
+note "Each stretch where they differ is listed once, with both prices."
+show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 43-45
+
+## Scene 12: the comparison finds a gap
 note "Run the tests against the rewrite as it is today:"
 run_live "./gradlew :lessons:differential-testing:test -Pcode=today"
 callout "Every example passes. The comparison finds 50 weights, 451 g to 500 g, where the rewrite charges more."
 
-## Scene 7: the corrected price list
+## Scene 13: the corrected price list
 note "The price list, checked against the printed one:"
 show PriceList 8 12 "the price list" --zoom 9-12
 run_live "./gradlew :lessons:differential-testing:test"

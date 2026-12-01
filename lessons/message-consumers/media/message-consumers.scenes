@@ -18,49 +18,76 @@ note "Example messages, *browsed* from a test environment's queue, then *masked*
 note "One, from an old till, gives dollars instead of cents: no code can ever read it."
 show lessons/message-consumers/example/src/test/resources/example-messages/payments.txt 1 7 "example messages" --zoom 6
 
-## Scene 4: the code under test
-note "The code under test: today's consumer. It *acknowledges* each message as it is received."
-show TodaysPaymentConsumer 30 50 "today's consumer" --zoom 33-38
+## Scene 4: the code under test, its session
+note "The code under test: today's consumer. Its session *acknowledges* each message as it arrives."
+show TodaysPaymentConsumer 30 50 "today's consumer" --zoom 33
 
-## Scene 5: the fake payment book
+## Scene 5: the code under test, its loop
+note "It takes each waiting message in turn, already acknowledged."
+show TodaysPaymentConsumer 30 50 "today's consumer" --zoom 36-38
+
+## Scene 6: the code under test, a failure
+note "When the book can't record a payment, the consumer logs it and moves on."
+show TodaysPaymentConsumer 30 50 "today's consumer" --zoom 45-49
+
+## Scene 7: the fake payment book
 note "A *fake* payment book, in memory: busy the first time it gets each order it was given."
 show BusyOnceBook 8 24 "the fake payment book" --zoom 20-22
 
-## Scene 6: the test with a hand-built message
-note "A unit test with a *hand-built* message: one good payment, and no broker."
-show PaymentByHandTest 20 28 "the test with a hand-built message" --zoom 22-25
+## Scene 8: the hand-built message
+note "A unit test with a *hand-built* message: a mock that holds one good payment."
+show PaymentByHandTest 20 28 "the test with a hand-built message" --zoom 22-23
 
-## Scene 7: a real broker in the test
+## Scene 9: the hand-built test's check
+note "It hands the message to the consumer, with no broker, and checks the book."
+show PaymentByHandTest 20 28 "the test with a hand-built message" --zoom 25,27
+
+## Scene 10: a real broker in the test
 note "A *real* broker, started inside each test: no network, nothing on disk."
-note "Set up as production's: 3 tries, then the dead-letter queue."
-show EmbeddedBroker 26 53 "the broker in the test" --zoom 42-43 --mark 31,35,37,40,46,52
+show EmbeddedBroker 26 53 "the broker in the test" --zoom 36-40,46 --mark 52
 
-## Scene 8: each test registers the broker
+## Scene 11: the broker's set-up
+note "Set up as production's: 3 tries, then the dead-letter queue."
+show EmbeddedBroker 26 53 "the broker in the test" --zoom 41-43 --mark 44-45
+
+## Scene 12: each test registers the broker
 note "Each test class registers the broker as a JUnit extension."
 show PaymentsOnABrokerTest 14 17 "each test registers the broker" --mark 16-17
 
-## Scene 9: the book is busy once
-note "The first test on the broker: the book is busy once, and must still record every payment."
-show PaymentsOnABrokerTest 19 28 "the busy book" --zoom 21-24 --mark 26-27
+## Scene 13: the book is busy once
+note "The first test on the broker: the book is busy once, and the example messages go to the queue."
+show PaymentsOnABrokerTest 19 28 "the busy book" --zoom 21-22
 
-## Scene 10: the unreadable message
+## Scene 14: every payment recorded
+note "The consumer takes them from the broker. The book must still hold every payment."
+show PaymentsOnABrokerTest 19 28 "the busy book" --zoom 24,26-27
+
+## Scene 15: the unreadable message
 note "The second: the message no code can read must end up in the dead-letter queue."
 show PaymentsOnABrokerTest 30 38 "the dead-letter queue" --zoom 32 --mark 36-37
 
-## Scene 11: the same payment twice
+## Scene 16: the same payment twice
 note "The third: the same payment, sent twice, is recorded once."
 show PaymentsOnABrokerTest 40 49 "the same payment twice" --zoom 43-44 --mark 48
 
-## Scene 12: the broker finds lost payments
+## Scene 17: the broker finds lost payments
 note "Run the tests against today's consumer:"
 run_live "./gradlew :lessons:message-consumers:test -Pcode=today"
 callout "The hand-built test passes. On the broker, a payment is lost and the unreadable message vanishes."
 
-## Scene 13: the fixed consumer
-note "The consumer with a *transacted* session: commit after recording, roll back on failure."
-show FixedPaymentConsumer 30 43 "the fixed consumer" --zoom 32,37-41
+## Scene 18: the fixed consumer, its session
+note "The fix: a consumer with a *transacted* session."
+show FixedPaymentConsumer 30 43 "the fixed consumer" --zoom 32
 
-## Scene 14: each payment recorded once
+## Scene 19: commit after recording
+note "It commits each message only after the book records its payment."
+show FixedPaymentConsumer 30 43 "the fixed consumer" --zoom 37-39
+
+## Scene 20: roll back on failure
+note "On a failure, it rolls back, and the message goes back on the queue."
+show FixedPaymentConsumer 30 43 "the fixed consumer" --zoom 40-41
+
+## Scene 21: each payment recorded once
 note "A payment already in the book is not recorded again:"
 show FixedPaymentConsumer 51 57 "each payment recorded once" --mark 54-56
 run_live "./gradlew :lessons:message-consumers:test"

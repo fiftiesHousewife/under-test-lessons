@@ -268,7 +268,21 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  13  tasks.test {
  14      useJUnitPlatform() // run the tests on the JUnit Platform
  15  }</pre></figure></main><aside class="notes">Step two. Add JUnit Jupiter to the tests. Most builds have it already. It brings parameterised tests with it, so there is nothing more to add.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/340282c9cb292071.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's refund rules, as the tills run them</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's refunds</figcaption><pre>  8  /** TODAY: the refunds the tills give. &quot;Within 30 days&quot; is counted as fewer than 30 days after buying. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test counts the days</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's refund rules, as the tills run them</li><li class="point">In time means fewer than 30 days</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's refunds</figcaption><pre>  8  /** TODAY: the refunds the tills give. &quot;Within 30 days&quot; is counted as fewer than 30 days after buying. */
+  9  public final class TodaysRefundPolicy implements RefundPolicy {
+ 10  
+ 11      private static final int RETURN_DAYS = 30;
+ 12  
+ 13      @Override
+ 14      public Refund refundFor(final ReturnedItem item) {
+<mark> 15          final long days = ChronoUnit.DAYS.between(item.bought(), item.returned());</mark>
+<mark> 16          final boolean inTime = days &lt; RETURN_DAYS;</mark>
+ 17          if (inTime &amp;&amp; item.receipt()) {
+ 18              return Refund.TO_CARD;
+ 19          }
+ 20          return inTime || item.receipt() ? Refund.STORE_CREDIT : Refund.NOTHING;
+ 21      }</pre></figure></main><aside class="notes">Here is the code under test, today's refund rules, as the tills run them. First, it counts the days between buying and returning. Then it decides whether the item came back in time. In time means fewer than 30 days.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/eb7f913e31026177.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test gives its answer</h1><div class="rule"></div><ul class="scene-points"><li class="point">In time with a receipt</li><li class="point">A refund to the card</li><li class="point">Otherwise store credit, or nothing</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>today's refunds</figcaption><pre>  8  /** TODAY: the refunds the tills give. &quot;Within 30 days&quot; is counted as fewer than 30 days after buying. */
   9  public final class TodaysRefundPolicy implements RefundPolicy {
  10  
  11      private static final int RETURN_DAYS = 30;
@@ -276,13 +290,13 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  13      @Override
  14      public Refund refundFor(final ReturnedItem item) {
  15          final long days = ChronoUnit.DAYS.between(item.bought(), item.returned());
-<mark> 16          final boolean inTime = days &lt; RETURN_DAYS;</mark>
- 17          if (inTime &amp;&amp; item.receipt()) {
- 18              return Refund.TO_CARD;
- 19          }
- 20          return inTime || item.receipt() ? Refund.STORE_CREDIT : Refund.NOTHING;
- 21      }</pre></figure></main><aside class="notes">Here is the code under test, today's refund rules, as the tills run them. It counts the days between buying and returning. If the item comes back in time, with a receipt, the customer gets a refund to their card. In time means fewer than 30 days.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/74ee3ac3271f35a2.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Weak tests, written by reading the code</li><li class="point">5 days and 60 days, far from the 30-day boundary</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>tests written from the code</figcaption><pre> 19      @Test
+ 16          final boolean inTime = days &lt; RETURN_DAYS;
+<mark> 17          if (inTime &amp;&amp; item.receipt()) {</mark>
+<mark> 18              return Refund.TO_CARD;</mark>
+<mark> 19          }</mark>
+<mark> 20          return inTime || item.receipt() ? Refund.STORE_CREDIT : Refund.NOTHING;</mark>
+ 21      }</pre></figure></main><aside class="notes">Next comes the answer. If the item came back in time, with a receipt, the customer gets a refund to their card. In time without a receipt, or late with one, they get store credit. Late without a receipt, nothing. So day 30 counts as late, and that one comparison decides it.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/184aa1ef1361fd53.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak tests with a receipt</h1><div class="rule"></div><ul class="scene-points"><li class="point">Weak tests, written by reading the code</li><li class="point">5 days and 60 days, with a receipt</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>tests written from the code</figcaption><pre> 19      @Test
  20      void refundsDependOnDaysAndReceipt() {
  21          assertAll(
 <mark> 22                  () -&gt; assertThat(policy.refundFor(new ReturnedItem(BOUGHT, BOUGHT.plusDays(5), true)))</mark>
@@ -293,22 +307,52 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  27                          .isEqualTo(Refund.STORE_CREDIT),
  28                  () -&gt; assertThat(policy.refundFor(new ReturnedItem(BOUGHT, BOUGHT.plusDays(60), false)))
  29                          .isEqualTo(Refund.NOTHING));
- 30      }</pre></figure></main><aside class="notes">These are the weak tests. Returned after 5 days, or after 60 days, with and without a receipt. Both are far from the 30 day boundary. No test tries day 30, or day 31.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/371ffa5758e269e8.m4a"></audio></section>
+ 30      }</pre></figure></main><aside class="notes">These are the weak tests, written by reading the code. Returned after 5 days with a receipt, the item gets a refund to the card. After 60 days, store credit.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/5aeb89f3f315cc2e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak tests without a receipt</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same days without a receipt</li><li class="point">Every one is far from the 30-day boundary</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>tests written from the code</figcaption><pre> 19      @Test
+ 20      void refundsDependOnDaysAndReceipt() {
+ 21          assertAll(
+ 22                  () -&gt; assertThat(policy.refundFor(new ReturnedItem(BOUGHT, BOUGHT.plusDays(5), true)))
+ 23                          .isEqualTo(Refund.TO_CARD),
+ 24                  () -&gt; assertThat(policy.refundFor(new ReturnedItem(BOUGHT, BOUGHT.plusDays(60), true)))
+ 25                          .isEqualTo(Refund.STORE_CREDIT),
+<mark> 26                  () -&gt; assertThat(policy.refundFor(new ReturnedItem(BOUGHT, BOUGHT.plusDays(5), false)))</mark>
+<mark> 27                          .isEqualTo(Refund.STORE_CREDIT),</mark>
+<mark> 28                  () -&gt; assertThat(policy.refundFor(new ReturnedItem(BOUGHT, BOUGHT.plusDays(60), false)))</mark>
+<mark> 29                          .isEqualTo(Refund.NOTHING));</mark>
+ 30      }</pre></figure></main><aside class="notes">The other two try the same days without a receipt: store credit, then nothing. Every one is far from the 30 day boundary. No test tries day 30, or day 31. So the tests agree with the code, whatever it does at the boundary.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/150a1c3a78a533d4.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The returns team's examples</h1><div class="rule"></div><ul class="scene-points"><li class="point">The rules as the returns team wrote them down</li><li class="point">One named example per row, a table they can edit</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the returns team's examples</figcaption><pre>  1  example,                                   bought,     returned,   receipt, refund
   2  returned the next day with a receipt,      2027-03-01, 2027-03-02, yes,     refund to card
 <mark>  3  returned on the 30th day with a receipt,   2027-03-01, 2027-03-31, yes,     refund to card</mark>
   4  returned on the 31st day with a receipt,   2027-03-01, 2027-04-01, yes,     store credit
   5  returned within 30 days without a receipt, 2027-03-01, 2027-03-10, no,      store credit
   6  returned after 30 days without a receipt,  2027-03-01, 2027-04-15, no,      nothing</pre></figure></main><aside class="notes">The returns team owns the refund rules. They wrote them down as 5 examples, in a table they can open in a spreadsheet. Each row has a name in their own words, the situation, and the one answer they expect. One says an item returned on the 30th day, with a receipt, gets a refund to the card.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/2f537b411579a917.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong test reads the team's table</li><li class="point">Each row is its own test, reported by the team's name for it</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the returns team's examples, as a test</figcaption><pre><mark> 19      @ParameterizedTest(name = &quot;{0}&quot;, quoteTextArguments = false)</mark>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong test runs once per row</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong test reads the team's table</li><li class="point">Each row is its own test, reported by the team's name for it</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the returns team's examples, as a test</figcaption><pre><mark> 19      @ParameterizedTest(name = &quot;{0}&quot;, quoteTextArguments = false)</mark>
 <mark> 20      @CsvFileSource(resources = &quot;/returns-team-examples.csv&quot;, numLinesToSkip = 1)</mark>
-<mark> 21      void returnsTeamExample(final ArgumentsAccessor row) {</mark>
+ 21      void returnsTeamExample(final ArgumentsAccessor row) {
  22          final String example = row.getString(0);
  23          final ReturnedItem item = new ReturnedItem(row.get(1, LocalDate.class), row.get(2, LocalDate.class),
  24                  &quot;yes&quot;.equals(row.getString(3)));
  25  
  26          assertThat(policy.refundFor(item).words()).as(example).isEqualTo(row.getString(4));
- 27      }</pre></figure></main><aside class="notes">The strong test reads the team's table. JUnit's parameterised test annotation runs it once for each row, and reports each run by the team's name for it. Below it, the file source annotation reads the rows, after the header. The test only turns a row into a returned item, and compares the refund with the team's words. So the code has to agree with the team, not the other way round.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/411b63a86235f2bc.m4a"></audio></section>
+ 27      }</pre></figure></main><aside class="notes">The strong test reads the team's table. JUnit's parameterised test annotation runs it once for each row, and reports each run by the team's name for it. Below it, the file source annotation reads the rows, after the header.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/e81a599120f16126.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A row becomes a returned item</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each row becomes a returned item</li><li class="point">When it was bought, when it came back, and the receipt</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the returns team's examples, as a test</figcaption><pre> 19      @ParameterizedTest(name = &quot;{0}&quot;, quoteTextArguments = false)
+ 20      @CsvFileSource(resources = &quot;/returns-team-examples.csv&quot;, numLinesToSkip = 1)
+ 21      void returnsTeamExample(final ArgumentsAccessor row) {
+<mark> 22          final String example = row.getString(0);</mark>
+<mark> 23          final ReturnedItem item = new ReturnedItem(row.get(1, LocalDate.class), row.get(2, LocalDate.class),</mark>
+<mark> 24                  &quot;yes&quot;.equals(row.getString(3)));</mark>
+ 25  
+ 26          assertThat(policy.refundFor(item).words()).as(example).isEqualTo(row.getString(4));
+ 27      }</pre></figure></main><aside class="notes">Inside, the test only turns a row into a returned item: the day it was bought, the day it came back, and whether there's a receipt.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/cf88d9b699ddaf9f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The team's words decide</h1><div class="rule"></div><ul class="scene-points"><li class="point">The refund must match the team's own words</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the returns team's examples, as a test</figcaption><pre> 19      @ParameterizedTest(name = &quot;{0}&quot;, quoteTextArguments = false)
+ 20      @CsvFileSource(resources = &quot;/returns-team-examples.csv&quot;, numLinesToSkip = 1)
+ 21      void returnsTeamExample(final ArgumentsAccessor row) {
+ 22          final String example = row.getString(0);
+ 23          final ReturnedItem item = new ReturnedItem(row.get(1, LocalDate.class), row.get(2, LocalDate.class),
+ 24                  &quot;yes&quot;.equals(row.getString(3)));
+ 25  
+<mark> 26          assertThat(policy.refundFor(item).words()).as(example).isEqualTo(row.getString(4));</mark>
+ 27      }</pre></figure></main><aside class="notes">The last line compares the refund the code gives with the team's own words for it. So the code has to agree with the team, not the other way round.</aside><audio class="voice" preload="none" src="behaviour-as-examples.deck-voice/4401c50c9251dffc.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The examples and the code disagree</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's code</li></ul><p class="callout">The team's example and the code disagree. That is a question for the returns team, not a test to delete.</p></section><figure class="code" style="--code-size: 15px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 116, "height": 13, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:behaviour-as-examples:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:behaviour-as-examples:test -Pcode=today\r\n"]
 [6.454, "o", "RefundPolicyTest > refundsDependOnDaysAndReceipt() \u001b[32mPASSED\u001b[0m\r\n"]

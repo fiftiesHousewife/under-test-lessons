@@ -274,14 +274,22 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   9          return item + &quot;  &quot; + (includeVat ? Prices.withVat(netPence, vatPercent) : Prices.withoutVat(netPence));
  10      }
  11  }</pre></figure></main><aside class="notes">Here is a line on a shop receipt. It reads two of the shop-wide settings: whether prices include VAT, and the VAT rate. Any code in the program can change them.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/ee39af772335105a.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's trade invoice</li><li class="point">It switches a shop-wide setting off, and leaves it off</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's trade invoice</figcaption><pre>  8  public final class TodaysTradeInvoice implements TradeInvoice {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test switches VAT off</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's trade invoice</li><li class="point">First, it switches the shop-wide VAT setting off</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's trade invoice</figcaption><pre>  8  public final class TodaysTradeInvoice implements TradeInvoice {
   9  
  10      @Override
  11      public String line(final String item, final long netPence) {
 <mark> 12          ShopSettings.set(ShopSettings.PRICES_INCLUDE_VAT, &quot;false&quot;);</mark>
  13          return new ShopReceipt().line(item, netPence);
  14      }
- 15  }</pre></figure></main><aside class="notes">Here is the code under test, today's trade invoice. To reuse the receipt's line, it switches the shop-wide setting for VAT off, and never switches it back.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/0e62cd4f0006e4d5.m4a"></audio></section>
+ 15  }</pre></figure></main><aside class="notes">The code under test is today's trade invoice. A trade customer's price leaves VAT out. So its first step switches the shop-wide setting for VAT off.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/33076537c90d107d.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>And leaves it off</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it reuses the receipt's line, and returns</li><li class="point">Nothing switches the setting back</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's trade invoice</figcaption><pre>  8  public final class TodaysTradeInvoice implements TradeInvoice {
+  9  
+ 10      @Override
+ 11      public String line(final String item, final long netPence) {
+<mark> 12          ShopSettings.set(ShopSettings.PRICES_INCLUDE_VAT, &quot;false&quot;);</mark>
+<mark> 13          return new ShopReceipt().line(item, netPence);</mark>
+ 14      }
+ 15  }</pre></figure></main><aside class="notes">Then it hands the item to the receipt's line, which reads that setting, and returns what the receipt writes. It never switches the setting back. Every receipt written after it leaves VAT out.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/3e357bb77d7e35cc.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Set-up by hand</h1><div class="rule"></div><ul class="scene-points"><li class="point">Tests with set-up by hand</li><li class="point">The settings set once, before all the tests, and never put back</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>tests set up by hand</figcaption><pre> 12  @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
  13  class HandSetUpTest {
  14  
@@ -302,8 +310,92 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  29      void shopReceiptShowsPriceWithVat() {
  30          assertThat(new ShopReceipt().line(&quot;Car seat&quot;, 10_000)).isEqualTo(&quot;Car seat  £120.00&quot;);
  31      }
- 32  }</pre></figure></main><aside class="notes">These are tests with set-up by hand, the way many old tests do it. They set the shop's settings once, before all the tests, and never put them back. The trade invoice test runs first, and leaves VAT switched off. So the receipt test, run second, gets 100 pounds plus VAT, not 120 pounds.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/92f6426f6e6e3815.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The extension</h1><div class="rule"></div><ul class="scene-points"><li class="point">A JUnit extension</li><li class="point">Standard settings before each test, put back after, and a check nothing leaked</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the extension</figcaption><pre><mark> 11  public final class StandardShopSettings implements BeforeEachCallback, AfterEachCallback {</mark>
+ 32  }</pre></figure></main><aside class="notes">These are tests with set-up by hand, the way many old tests do it. They set the shop's settings once, before all the tests: prices include VAT, at 20%. Nothing ever puts them back.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/cebfb659544c22b9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The trade invoice test runs first</h1><div class="rule"></div><ul class="scene-points"><li class="point">The example fixes the order the tests run in</li><li class="point">The trade invoice test goes first</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>tests set up by hand</figcaption><pre><mark> 12  @TestMethodOrder(MethodOrderer.OrderAnnotation.class)</mark>
+ 13  class HandSetUpTest {
+ 14  
+<mark> 15      @BeforeAll</mark>
+ 16      static void setUpShopSettings() {
+ 17          ShopSettings.set(ShopSettings.PRICES_INCLUDE_VAT, &quot;true&quot;);
+ 18          ShopSettings.set(ShopSettings.VAT_PERCENT, &quot;20&quot;);
+ 19      }
+ 20  
+<mark> 21      @Test</mark>
+<mark> 22      @Order(1)</mark>
+<mark> 23      void tradeInvoiceShowsPriceWithoutVat() {</mark>
+<mark> 24          assertThat(Invoices.current().line(&quot;Car seat&quot;, 10_000)).isEqualTo(&quot;Car seat  £100.00 + VAT&quot;);</mark>
+ 25      }
+ 26  
+ 27      @Test
+ 28      @Order(2)
+ 29      void shopReceiptShowsPriceWithVat() {
+ 30          assertThat(new ShopReceipt().line(&quot;Car seat&quot;, 10_000)).isEqualTo(&quot;Car seat  £120.00&quot;);
+ 31      }
+ 32  }</pre></figure></main><aside class="notes">The example fixes the order the tests run in, so we get the same result every time. The trade invoice test runs first, and checks its line: 100 pounds plus VAT. It passes, and leaves VAT switched off.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/6580ea826996184b.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The receipt test runs second</h1><div class="rule"></div><ul class="scene-points"><li class="point">The receipt test runs second, and expects the price with VAT</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>tests set up by hand</figcaption><pre> 12  @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
+ 13  class HandSetUpTest {
+ 14  
+<mark> 15      @BeforeAll</mark>
+ 16      static void setUpShopSettings() {
+ 17          ShopSettings.set(ShopSettings.PRICES_INCLUDE_VAT, &quot;true&quot;);
+ 18          ShopSettings.set(ShopSettings.VAT_PERCENT, &quot;20&quot;);
+ 19      }
+ 20  
+ 21      @Test
+<mark> 22      @Order(1)</mark>
+ 23      void tradeInvoiceShowsPriceWithoutVat() {
+ 24          assertThat(Invoices.current().line(&quot;Car seat&quot;, 10_000)).isEqualTo(&quot;Car seat  £100.00 + VAT&quot;);
+ 25      }
+ 26  
+<mark> 27      @Test</mark>
+<mark> 28      @Order(2)</mark>
+<mark> 29      void shopReceiptShowsPriceWithVat() {</mark>
+<mark> 30          assertThat(new ShopReceipt().line(&quot;Car seat&quot;, 10_000)).isEqualTo(&quot;Car seat  £120.00&quot;);</mark>
+ 31      }
+ 32  }</pre></figure></main><aside class="notes">The receipt test runs second. It expects 120 pounds, the price with VAT. But VAT is still switched off, so it gets 100 pounds plus VAT. The bug is in the trade invoice. The set-up by hand is why the failure lands on the receipt.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/13c380eeb00d2351.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The extension</h1><div class="rule"></div><ul class="scene-points"><li class="point">A JUnit extension</li><li class="point">A class JUnit calls back, holding the shop's standard settings</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the extension</figcaption><pre><mark> 11  public final class StandardShopSettings implements BeforeEachCallback, AfterEachCallback {</mark>
+ 12  
+<mark> 13      private static final Map&lt;String, String&gt; STANDARD =</mark>
+<mark> 14              Map.of(ShopSettings.PRICES_INCLUDE_VAT, &quot;true&quot;, ShopSettings.VAT_PERCENT, &quot;20&quot;);</mark>
+ 15      private static final ExtensionContext.Namespace SAVED =
+ 16              ExtensionContext.Namespace.create(StandardShopSettings.class);
+ 17  
+ 18      @Override
+ 19      public void beforeEach(final ExtensionContext context) {
+ 20          context.getStore(SAVED).put(Snapshot.class, new Snapshot(ShopSettings.all()));
+ 21          ShopSettings.replaceAll(STANDARD);
+ 22      }
+ 23  
+ 24      @Override
+ 25      public void afterEach(final ExtensionContext context) {
+ 26          final Map&lt;String, String&gt; left = ShopSettings.all();
+ 27          ShopSettings.replaceAll(savedBefore(context));
+ 28          if (!left.equals(STANDARD)) {
+ 29              throw new AssertionError(&quot;The test left a shop setting changed: &quot; + changes(left));
+ 30          }
+ 31      }</pre></figure></main><aside class="notes">Next, the extension itself. It's a class with 2 methods that JUnit calls back, one before each test and one after. It also holds the shop's standard settings: prices include VAT, at 20%.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/02cddde29c7cc00e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Before each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Before each test, it saves the settings, and sets the standard ones</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the extension</figcaption><pre><mark> 11  public final class StandardShopSettings implements BeforeEachCallback, AfterEachCallback {</mark>
+ 12  
+ 13      private static final Map&lt;String, String&gt; STANDARD =
+ 14              Map.of(ShopSettings.PRICES_INCLUDE_VAT, &quot;true&quot;, ShopSettings.VAT_PERCENT, &quot;20&quot;);
+ 15      private static final ExtensionContext.Namespace SAVED =
+ 16              ExtensionContext.Namespace.create(StandardShopSettings.class);
+ 17  
+<mark> 18      @Override</mark>
+<mark> 19      public void beforeEach(final ExtensionContext context) {</mark>
+<mark> 20          context.getStore(SAVED).put(Snapshot.class, new Snapshot(ShopSettings.all()));</mark>
+<mark> 21          ShopSettings.replaceAll(STANDARD);</mark>
+<mark> 22      }</mark>
+ 23  
+ 24      @Override
+ 25      public void afterEach(final ExtensionContext context) {
+ 26          final Map&lt;String, String&gt; left = ShopSettings.all();
+ 27          ShopSettings.replaceAll(savedBefore(context));
+ 28          if (!left.equals(STANDARD)) {
+ 29              throw new AssertionError(&quot;The test left a shop setting changed: &quot; + changes(left));
+ 30          }
+ 31      }</pre></figure></main><aside class="notes">Before each test, it saves the settings as they are, in a store JUnit keeps for it. Then it sets the standard ones.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/1ca94a11e566d471.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>After each test</h1><div class="rule"></div><ul class="scene-points"><li class="point">After each test, it puts the settings back, and fails a test that left one changed</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>the extension</figcaption><pre><mark> 11  public final class StandardShopSettings implements BeforeEachCallback, AfterEachCallback {</mark>
  12  
  13      private static final Map&lt;String, String&gt; STANDARD =
  14              Map.of(ShopSettings.PRICES_INCLUDE_VAT, &quot;true&quot;, ShopSettings.VAT_PERCENT, &quot;20&quot;);
@@ -316,14 +408,14 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 21          ShopSettings.replaceAll(STANDARD);</mark>
  22      }
  23  
- 24      @Override
- 25      public void afterEach(final ExtensionContext context) {
+<mark> 24      @Override</mark>
+<mark> 25      public void afterEach(final ExtensionContext context) {</mark>
 <mark> 26          final Map&lt;String, String&gt; left = ShopSettings.all();</mark>
 <mark> 27          ShopSettings.replaceAll(savedBefore(context));</mark>
 <mark> 28          if (!left.equals(STANDARD)) {</mark>
 <mark> 29              throw new AssertionError(&quot;The test left a shop setting changed: &quot; + changes(left));</mark>
- 30          }
- 31      }</pre></figure></main><aside class="notes">Next, the extension itself. It has 2 methods that JUnit calls back. Before each test, it saves the settings, and sets the standard ones: prices include VAT, at 20%. After each test, it puts back what was there, and fails the test if it left any setting changed, saying which one.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/afad3c235b2aa83c.m4a"></audio></section>
+<mark> 30          }</mark>
+ 31      }</pre></figure></main><aside class="notes">After each test, it puts back what was there. Then it fails the test if it left any setting changed, saying which one. So no test can pass while it leaks a change.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/9d32490c3f00a907.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Tests that use it</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same tests, with no set-up of their own</li><li class="point">One line asks JUnit to use the extension</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>tests that use the extension</figcaption><pre> 11  /* AFTER: an extension sets the shop's settings before each test, puts them back after, and fails a test that leaks. */
 <mark> 12  @ExtendWith(StandardShopSettings.class)</mark>
  13  @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
@@ -354,7 +446,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [5.227, "o", "PricesTest > aCreditIsWrittenWithItsSignInFront() \u001b[32mPASSED\u001b[0m\r\n"]
 [5.237, "o", "PricesTest > vatIsRoundedToTheNearestPenny() \u001b[32mPASSED\u001b[0m\r\n"]
 [5.247, "o", "\u001b[1m6 tests completed, 2 failed\u001b[0m\r\n"]
-</script></div></figure></main><aside class="notes">We run both sets of tests against today's trade invoice. The tests set up by hand blame the receipt, whose code is fine. And the failure shows only when the tests run in that order, so it comes and goes. The real culprit, the trade invoice, passes. With the extension, the trade invoice test fails, and names the setting it left changed: it was true, and is now false. And the receipt test passes, because the extension put the settings back.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/0777f38f8d0aa14f.m4a"></audio></section>
+</script></div></figure></main><aside class="notes">We run both sets of tests against today's trade invoice. The tests set up by hand blame the receipt, whose code is fine. The failure shows only when the tests run in that order. Here the order is fixed. In a real project it isn't, so the failure comes and goes. The real culprit, the trade invoice, passes. With the extension, the trade invoice test fails, and names the setting it left changed: it was true, and is now false. And the receipt test passes, because the extension put the settings back.</aside><audio class="voice" preload="none" src="junit-extensions.deck-voice/55470376ef70183d.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fixed trade invoice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The trade invoice that writes its own price without VAT, and leaves the settings alone</li></ul><p class="callout">Every test passes. The extension sets up and cleans up for every test that uses it.</p></section><figure class="code" style="--code-size: 22px"><figcaption>the fixed trade invoice</figcaption><pre>  7  public final class FixedTradeInvoice implements TradeInvoice {
   8  
   9      @Override

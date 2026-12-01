@@ -263,15 +263,15 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  57      systemProperty(&quot;statement.version&quot;, statement)
  58      outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching printers never shows a stale result
 <mark> 59      finalizedBy(approvalSummary)</mark></pre></figure></main><aside class="notes">Step three. When an approval fails, the test's message names only the two files. So the build has a task, the approval summary, that prints how the received file differs from the approved one, line by line. Gradle runs it after every test run.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/dc184790e64271ce.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A statement printer that has run for years without tests</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>LegacyStatement.java</figcaption><pre> 14      @Override
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test moves the balance</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">A statement printer that has run for years without tests</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>LegacyStatement.java</figcaption><pre> 14      @Override
  15      public String print(final String account, final List&lt;Transaction&gt; transactions) {
  16          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + account + &quot;\n&quot;);
  17          int balance = 0;
- 18          for (final Transaction t : transactions) {
- 19              balance += t.amount();
- 20              out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), t.description(), t.amount(), balance));
-<mark> 21              if (balance &lt;= 0 &amp;&amp; t.amount() &lt; 0) {</mark>
-<mark> 22                  balance -= OVERDRAFT_FEE;</mark>
+<mark> 18          for (final Transaction t : transactions) {</mark>
+<mark> 19              balance += t.amount();</mark>
+<mark> 20              out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), t.description(), t.amount(), balance));</mark>
+ 21              if (balance &lt;= 0 &amp;&amp; t.amount() &lt; 0) {
+ 22                  balance -= OVERDRAFT_FEE;
  23                  out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE,
  24                          balance));
  25              }
@@ -280,8 +280,53 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));
  29          }
  30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();
- 31      }</pre></figure></main><aside class="notes">Here is the printer's loop, which has run for years without a real test. Each transaction moves the running balance and prints a line. The highlighted rule charges the 25 pound fee when a payment takes the balance to zero or below. After the loop, interest goes on a closing balance over 1000.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/5825ba03b003f9d9.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test</h1><div class="rule"></div><ul class="scene-points"><li class="point">A weak test, the kind legacy code often has</li><li class="point">It checks only that something came back</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>StatementWeakTest.java</figcaption><pre> 16      @Test
+ 31      }</pre></figure></main><aside class="notes">Here is the code under test, the printer's loop, which has run for years without a real test. Each transaction moves the running balance. Then it prints a line: the date, the description, the amount, and the new balance.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/27cc5c2eaac9db0a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fee rule</h1><div class="rule"></div><ul class="scene-points"><li class="point">A payment that leaves the balance at zero or below</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>LegacyStatement.java</figcaption><pre> 14      @Override
+ 15      public String print(final String account, final List&lt;Transaction&gt; transactions) {
+ 16          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + account + &quot;\n&quot;);
+ 17          int balance = 0;
+ 18          for (final Transaction t : transactions) {
+ 19              balance += t.amount();
+ 20              out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), t.description(), t.amount(), balance));
+<mark> 21              if (balance &lt;= 0 &amp;&amp; t.amount() &lt; 0) {</mark>
+<mark> 22                  balance -= OVERDRAFT_FEE;</mark>
+<mark> 23                  out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE,</mark>
+<mark> 24                          balance));</mark>
+<mark> 25              }</mark>
+ 26          }
+ 27          if (balance &gt; INTEREST_THRESHOLD) {
+ 28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));
+ 29          }
+ 30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();
+ 31      }</pre></figure></main><aside class="notes">The highlighted rule charges the 25 pound fee when a payment takes the balance to zero or below. Zero itself counts. The fee goes on a line of its own, and comes off the balance.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/ba13a3aef2f1e39b.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Interest and the closing balance</h1><div class="rule"></div><ul class="scene-points"><li class="point">After the loop</li><li class="point">Interest on a high balance, then the closing balance</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>LegacyStatement.java</figcaption><pre> 14      @Override
+ 15      public String print(final String account, final List&lt;Transaction&gt; transactions) {
+ 16          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + account + &quot;\n&quot;);
+ 17          int balance = 0;
+ 18          for (final Transaction t : transactions) {
+ 19              balance += t.amount();
+ 20              out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), t.description(), t.amount(), balance));
+ 21              if (balance &lt;= 0 &amp;&amp; t.amount() &lt; 0) {
+ 22                  balance -= OVERDRAFT_FEE;
+ 23                  out.append(String.format(&quot;%s  %-24s %6d  balance %6d%n&quot;, t.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE,
+ 24                          balance));
+ 25              }
+ 26          }
+<mark> 27          if (balance &gt; INTEREST_THRESHOLD) {</mark>
+<mark> 28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));</mark>
+<mark> 29          }</mark>
+<mark> 30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();</mark>
+ 31      }</pre></figure></main><aside class="notes">After the loop, interest goes on a closing balance over 1000. Last comes the closing balance line.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/e7b60fe4f5a66d83.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's month</h1><div class="rule"></div><ul class="scene-points"><li class="point">A weak test, the kind legacy code often has</li><li class="point">A salary in, and the rent out</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>StatementWeakTest.java</figcaption><pre> 16      @Test
+ 17      void printsSomething() {
+<mark> 18          final String statement = new LegacyStatement().print(&quot;J. Smith&quot;, List.of(</mark>
+<mark> 19                  new Transaction(&quot;01 Mar&quot;, &quot;Salary&quot;, 1200), new Transaction(&quot;02 Mar&quot;, &quot;Rent&quot;, -1200)));</mark>
+ 20  
+ 21          assertAll(
+ 22                  () -&gt; assertNotNull(statement),
+ 23                  () -&gt; assertTrue(statement.contains(&quot;Closing balance&quot;)));
+ 24      }</pre></figure></main><aside class="notes">Next, a weak test, the kind old code often has. It prints a short statement: a salary in, and the same amount out for the rent. That leaves the balance at exactly zero, so the printer charges the fee.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/b7512720b20d476f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks only that something came back</li><li class="point">No amount, and no fee</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>StatementWeakTest.java</figcaption><pre> 16      @Test
  17      void printsSomething() {
  18          final String statement = new LegacyStatement().print(&quot;J. Smith&quot;, List.of(
  19                  new Transaction(&quot;01 Mar&quot;, &quot;Salary&quot;, 1200), new Transaction(&quot;02 Mar&quot;, &quot;Rent&quot;, -1200)));
@@ -289,8 +334,26 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  21          assertAll(
 <mark> 22                  () -&gt; assertNotNull(statement),</mark>
 <mark> 23                  () -&gt; assertTrue(statement.contains(&quot;Closing balance&quot;)));</mark>
- 24      }</pre></figure></main><aside class="notes">Next, a weak test, the kind old code often has. It prints a short statement, then checks only that a statement came back with a closing balance line. It would pass whatever the amounts were.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/e14a0f3e7ed8e0e0.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The characterisation test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Print a month that reaches every rule, and approve the whole statement</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>StatementCharacterisationTest.java</figcaption><pre> 16      private static final List&lt;Transaction&gt; MONTH = List.of(
+ 24      }</pre></figure></main><aside class="notes">Then it checks only that a statement came back, with a closing balance line. It never checks the fee, or any amount. It would pass whatever the amounts were.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/bb59b697de5b2d62.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The month that reaches every rule</h1><div class="rule"></div><ul class="scene-points"><li class="point">The characterisation test starts from a month that reaches every rule</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>StatementCharacterisationTest.java</figcaption><pre><mark> 16      private static final List&lt;Transaction&gt; MONTH = List.of(</mark>
+<mark> 17              new Transaction(&quot;01 Mar&quot;, &quot;Salary&quot;, 1200),</mark>
+<mark> 18              new Transaction(&quot;02 Mar&quot;, &quot;Rent&quot;, -1200),</mark>
+<mark> 19              new Transaction(&quot;09 Mar&quot;, &quot;Groceries&quot;, -80),</mark>
+<mark> 20              new Transaction(&quot;15 Mar&quot;, &quot;Bonus&quot;, 2500),</mark>
+<mark> 21              new Transaction(&quot;20 Mar&quot;, &quot;Car insurance&quot;, -340));</mark>
+ 22  
+ 23      @Test
+ 24      void printsTheSameStatementAsToday() {
+ 25          Approvals.verify(statement().print(&quot;J. Smith, current account&quot;, MONTH),
+ 26                  new Options().withReporter(new QuietReporter()).withScrubber(text -&gt; text.replace(&quot;\r\n&quot;, &quot;\n&quot;)));
+ 27      }
+ 28  
+ 29      /* The legacy printer, or today's rewrite with -Pcode=today. */
+ 30      private static Statement statement() {
+ 31          return &quot;refactored&quot;.equals(System.getProperty(&quot;statement.version&quot;))
+ 32                  ? new RefactoredStatement() : new LegacyStatement();
+ 33      }</pre></figure></main><aside class="notes">The characterisation test starts from a month that reaches every rule. The rent takes the balance to exactly zero. The groceries take it into overdraft. And the bonus lifts it high enough to earn interest.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/9cfa0ea6a02638ba.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Approving the whole statement</h1><div class="rule"></div><ul class="scene-points"><li class="point">One line approves the whole statement, line for line</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>StatementCharacterisationTest.java</figcaption><pre> 16      private static final List&lt;Transaction&gt; MONTH = List.of(
  17              new Transaction(&quot;01 Mar&quot;, &quot;Salary&quot;, 1200),
  18              new Transaction(&quot;02 Mar&quot;, &quot;Rent&quot;, -1200),
  19              new Transaction(&quot;09 Mar&quot;, &quot;Groceries&quot;, -80),
@@ -300,14 +363,14 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  23      @Test
  24      void printsTheSameStatementAsToday() {
 <mark> 25          Approvals.verify(statement().print(&quot;J. Smith, current account&quot;, MONTH),</mark>
- 26                  new Options().withReporter(new QuietReporter()).withScrubber(text -&gt; text.replace(&quot;\r\n&quot;, &quot;\n&quot;)));
+<mark> 26                  new Options().withReporter(new QuietReporter()).withScrubber(text -&gt; text.replace(&quot;\r\n&quot;, &quot;\n&quot;)));</mark>
  27      }
  28  
  29      /* The legacy printer, or today's rewrite with -Pcode=today. */
  30      private static Statement statement() {
  31          return &quot;refactored&quot;.equals(System.getProperty(&quot;statement.version&quot;))
  32                  ? new RefactoredStatement() : new LegacyStatement();
- 33      }</pre></figure></main><aside class="notes">The characterisation test prints a month that reaches every rule: a balance of exactly zero, an overdraft, and interest. One line hands the whole statement to ApprovalTests. On the first run, ApprovalTests writes it to a received file. Once we've checked it, we rename it to the approved file, which sits beside the test.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/e08fd33e2c2e41b1.m4a"></audio></section>
+ 33      }</pre></figure></main><aside class="notes">One line hands the whole statement to ApprovalTests. On the first run, ApprovalTests writes it to a received file. Once we've checked it, we rename it to the approved file, which sits beside the test.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/6027f9118ed1882a.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests pass</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against the legacy printer</li></ul><p class="callout">The statement matches its approved file, line for line.</p></section><figure class="code" style="--code-size: 19px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 93, "height": 10, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:characterisation-tests:test"}
 [0.0, "o", "$ ./gradlew :lessons:characterisation-tests:test\r\n"]
 [5.57, "o", "RefactoredStatementTest > chargesNoFeeAtExactlyZeroUnlikeTheLegacyPrinter() \u001b[32mPASSED\u001b[0m\r\n"]
@@ -328,7 +391,24 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   8  20 Mar  Car insurance              -340  balance   2030
   9  Interest earned this month: 20
  10  Closing balance: 2030</pre></figure></main><aside class="notes">Look at the approved statement. After the rent, the balance is exactly zero, and the printer charges an overdraft fee. The bank had forgotten that quirk. Now the test pins it down.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/c51bd401b275db67.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tidier rewrite</h1><div class="rule"></div><ul class="scene-points"><li class="point">A tidier rewrite of the printer</li><li class="point">Look at its fee rule</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 15      @Override
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tidier rewrite</h1><div class="rule"></div><ul class="scene-points"><li class="point">A tidier rewrite of the printer</li><li class="point">Longer names, and one helper for each line</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 15      @Override
+ 16      public String print(final String account, final List&lt;Transaction&gt; transactions) {
+ 17          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + account + &quot;\n&quot;);
+ 18          int balance = 0;
+<mark> 19          for (final Transaction transaction : transactions) {</mark>
+<mark> 20              balance += transaction.amount();</mark>
+<mark> 21              line(out, transaction, balance);</mark>
+ 22              if (balance &lt; 0 &amp;&amp; transaction.amount() &lt; 0) {
+ 23                  balance -= OVERDRAFT_FEE;
+ 24                  line(out, new Transaction(transaction.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE), balance);
+ 25              }
+ 26          }
+ 27          if (balance &gt; INTEREST_THRESHOLD) {
+ 28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));
+ 29          }
+ 30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();
+ 31      }</pre></figure></main><aside class="notes">Now a tidier rewrite of the printer. The names are longer, and each line prints through one small helper. It reads better, and the weak test would still pass.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/1a8ac4d9e8fe66f9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rewrite's fee rule</h1><div class="rule"></div><ul class="scene-points"><li class="point">Its fee rule says below zero now</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 15      @Override
  16      public String print(final String account, final List&lt;Transaction&gt; transactions) {
  17          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + account + &quot;\n&quot;);
  18          int balance = 0;
@@ -344,7 +424,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));
  29          }
  30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();
- 31      }</pre></figure></main><aside class="notes">Here is a tidier rewrite of the printer. It reads better, and the weak test would still pass. But its fee rule now says below zero, not zero or below.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/9fb59367895891d2.m4a"></audio></section>
+ 31      }</pre></figure></main><aside class="notes">The fee rule has changed, though. It now says below zero, not zero or below. So a payment that leaves exactly zero no longer charges the fee.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/c63ff629199f2de2.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The characterisation test fails</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same tests, run against the rewrite</li></ul><p class="callout">The fee at zero has gone. Fix or bug? A question for the Application Owner.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 160, "height": 23, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:characterisation-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:characterisation-tests:test -Pcode=today\r\n"]
 [5.153, "o", "RefactoredStatementTest > chargesNoFeeAtExactlyZeroUnlikeTheLegacyPrinter() \u001b[32mPASSED\u001b[0m\r\n"]

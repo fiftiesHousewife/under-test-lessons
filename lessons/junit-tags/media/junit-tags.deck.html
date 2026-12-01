@@ -282,7 +282,22 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  19      void refusesWhenThereIsNotEnoughStock() {
  20          assertThat(check.canSend(&quot;Car seat&quot;, 4)).isFalse();
  21      }
- 22  }</pre></figure></main><aside class="notes">Here are 2 of the 4 quick tests. They give the stock check a warehouse made from a map: 3 car seats on the shelf. One test asks for 3 and expects a yes. The other asks for 4, and expects a no. Tests like these take a few thousandths of a second each.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/57ef5691cf543976.m4a"></audio></section>
+ 22  }</pre></figure></main><aside class="notes">Here are 2 of the 4 quick tests. They give the stock check a warehouse made from a map: 3 car seats on the shelf. It lives in memory, so it answers at once.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/771680d589be29aa.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The quick checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">One asks for as many as the shelf holds</li><li class="point">The other asks for one more</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>quick tests</figcaption><pre>  8  /* Quick: the stock check against a warehouse kept in memory, which answers at once. */
+  9  class StockCheckTest {
+ 10  
+<mark> 11      private final StockCheck check = new StockCheck(item -&gt; Map.of(&quot;Car seat&quot;, 3).getOrDefault(item, 0));</mark>
+ 12  
+ 13      @Test
+ 14      void sendsWhenThereIsEnoughStock() {
+<mark> 15          assertThat(check.canSend(&quot;Car seat&quot;, 3)).isTrue();</mark>
+ 16      }
+ 17  
+ 18      @Test
+ 19      void refusesWhenThereIsNotEnoughStock() {
+<mark> 20          assertThat(check.canSend(&quot;Car seat&quot;, 4)).isFalse();</mark>
+ 21      }
+ 22  }</pre></figure></main><aside class="notes">One test asks for 3 and expects a yes. The other asks for 4, and expects a no. Tests like these take a few thousandths of a second each.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/79d7b31eea5a3b83.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Slow tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each one starts the warehouse's test system first, which takes 2 seconds</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>slow tests</figcaption><pre>  9  /* Slow: each test starts the warehouse's test system, which takes 2 seconds. Tagged slow, with @Slow. */
  10  @Slow
  11  class WarehouseStockTest {
@@ -303,7 +318,28 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  26      void refusesAnItemTheWarehouseDoesNotStock() {
  27          assertThat(check.canSend(&quot;Cot&quot;, 1)).isFalse();
  28      }
- 29  }</pre></figure></main><aside class="notes">The slow tests start the warehouse's test system before each test, and it takes 2 seconds to start. Then one test asks for the last pushchair on the shelf, and the other for a cot the warehouse doesn't stock. In real code, this is a database, a server, or a whole application starting up.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/c398da07927b1068.m4a"></audio></section>
+ 29  }</pre></figure></main><aside class="notes">The slow tests start the warehouse's test system before each test, and it takes 2 seconds to start. In real code, this is a database, a server, or a whole application starting up.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/e85585efb855b145.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The slow checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then each asks one question</li><li class="point">The last pushchair on the shelf, or a cot it doesn't stock</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>slow tests</figcaption><pre>  9  /* Slow: each test starts the warehouse's test system, which takes 2 seconds. Tagged slow, with @Slow. */
+ 10  @Slow
+ 11  class WarehouseStockTest {
+ 12  
+ 13      private StockCheck check;
+ 14  
+<mark> 15      @BeforeEach</mark>
+<mark> 16      void startWarehouse() throws InterruptedException {</mark>
+<mark> 17          check = new StockCheck(WarehouseTestSystem.start(Map.of(&quot;Pushchair&quot;, 1)));</mark>
+<mark> 18      }</mark>
+ 19  
+ 20      @Test
+ 21      void sendsTheLastOneOnTheShelf() {
+<mark> 22          assertThat(check.canSend(&quot;Pushchair&quot;, 1)).isTrue();</mark>
+ 23      }
+ 24  
+ 25      @Test
+ 26      void refusesAnItemTheWarehouseDoesNotStock() {
+<mark> 27          assertThat(check.canSend(&quot;Cot&quot;, 1)).isFalse();</mark>
+ 28      }
+ 29  }</pre></figure></main><aside class="notes">Once it's up, one test asks for the last pushchair on the shelf, and the other for a cot the warehouse doesn't stock. Each test waits the 2 seconds first.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/5d1a417455ea3b33.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's build runs everything</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's build has no tags</li><li class="point">Run the quick task</li></ul><p class="callout">All 6 tests ran, the 2 slow warehouse tests too: every run waits for the warehouse.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 10, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:junit-tags:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:junit-tags:test -Pcode=today\r\n"]
 [4.946, "o", "DeliveryChargeTest > isFreeOnABasketOfExactlyFiftyPounds() \u001b[32mPASSED\u001b[0m\r\n"]
@@ -314,14 +350,15 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [9.1, "o", "WarehouseStockTest > sendsTheLastOneOnTheShelf() \u001b[32mPASSED\u001b[0m\r\n"]
 [9.21, "o", "\u001b[1mAll 6 tests passed.\u001b[0m\r\n"]
 </script></div></figure></main><aside class="notes">We run the quick tests with today's build, which has no tags. It runs all 6 tests. The 4 quick ones, and the 2 slow warehouse tests too. So every run, after every small change, waits for the warehouse. And when every run is slow, people stop running the tests.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/6cf26b4b21066381.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tag</h1><div class="rule"></div><ul class="scene-points"><li class="point">A tag</li><li class="point">An annotation called Slow carries the JUnit tag named slow, and marks the slow test class</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the tag</figcaption><pre>  9  /** Marks a test, or a whole test class, as slow: it carries JUnit's tag &quot;slow&quot;, which the build filters on. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tag</h1><div class="rule"></div><ul class="scene-points"><li class="point">A tag</li><li class="point">An annotation of our own, called Slow, carries JUnit's tag named slow</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the tag</figcaption><pre>  9  /** Marks a test, or a whole test class, as slow: it carries JUnit's tag &quot;slow&quot;, which the build filters on. */
  10  @Target({ElementType.TYPE, ElementType.METHOD})
  11  @Retention(RetentionPolicy.RUNTIME)
 <mark> 12  @Tag(&quot;slow&quot;)</mark>
  13  public @interface Slow {
- 14  }</pre><figcaption>the slow test class</figcaption><pre>  9  /* Slow: each test starts the warehouse's test system, which takes 2 seconds. Tagged slow, with @Slow. */
+ 14  }</pre></figure></main><aside class="notes">The way out starts with a tag, in the code. This annotation of our own, called slow, carries JUnit's tag named slow, so the name is written once.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/888736d50f84ab10.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>On the slow test class</h1><div class="rule"></div><ul class="scene-points"><li class="point">On the slow test class, the annotation tags every test inside</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the slow test class</figcaption><pre>  9  /* Slow: each test starts the warehouse's test system, which takes 2 seconds. Tagged slow, with @Slow. */
 <mark> 10  @Slow</mark>
- 11  class WarehouseStockTest {</pre></figure></main><aside class="notes">Here is the tag, in the code. This annotation of our own, called slow, carries JUnit's tag named slow, so the name is written once. Put it on the slow test class, and it tags every test in it.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/f667bab4e2a3a8ca.m4a"></audio></section>
+ 11  class WarehouseStockTest {</pre></figure></main><aside class="notes">Put the annotation on the slow test class, and it tags every test in it.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/3461fc861c11ee1d.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The quick task</h1><div class="rule"></div><ul class="scene-points"><li class="point">The quick task leaves out every test tagged 'slow'</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>lesson build file</figcaption><pre> 10  val todaysBuild = providers.gradleProperty(&quot;code&quot;).getOrElse(&quot;fixed&quot;) == &quot;today&quot;
  11  
  12  // The quick task, for every change.
@@ -333,8 +370,8 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 18      }</mark>
  19      outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching builds never shows a stale result
  20  }</pre></figure></main><aside class="notes">In the build file, the quick task now leaves out every test tagged 'slow'. Today's build, which runs every test, is still in the file, so you can run both and compare them.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/1d0cfe7acef7768f.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The slow task</h1><div class="rule"></div><ul class="scene-points"><li class="point">The slow task runs only the tests tagged 'slow', and check depends on it</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>lesson build file</figcaption><pre> 22  // The slow task, for CI: the same test classes, only those tagged slow.
- 23  val slowTest = tasks.register&lt;Test&gt;(&quot;slowTest&quot;) {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The slow task</h1><div class="rule"></div><ul class="scene-points"><li class="point">The slow task runs the same test classes, but only the tests tagged 'slow'</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>lesson build file</figcaption><pre> 22  // The slow task, for CI: the same test classes, only those tagged slow.
+<mark> 23  val slowTest = tasks.register&lt;Test&gt;(&quot;slowTest&quot;) {</mark>
  24      description = &quot;Runs only the tests tagged slow.&quot;
  25      group = &quot;verification&quot;
  26      testClassesDirs = sourceSets.test.get().output.classesDirs
@@ -359,8 +396,36 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  45      }))
  46  }
  47  tasks.check {
+ 48      dependsOn(slowTest)
+ 49  }</pre></figure></main><aside class="notes">A second task runs the same test classes, but only the tests tagged 'slow'.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/b05413a1b4d0c0fc.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Check depends on it</h1><div class="rule"></div><ul class="scene-points"><li class="point">The check task depends on the slow task, so every slow test still runs</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>lesson build file</figcaption><pre> 22  // The slow task, for CI: the same test classes, only those tagged slow.
+ 23  val slowTest = tasks.register&lt;Test&gt;(&quot;slowTest&quot;) {
+ 24      description = &quot;Runs only the tests tagged slow.&quot;
+ 25      group = &quot;verification&quot;
+ 26      testClassesDirs = sourceSets.test.get().output.classesDirs
+ 27      classpath = sourceSets.test.get().runtimeClasspath
+<mark> 28      useJUnitPlatform {</mark>
+<mark> 29          includeTags(&quot;slow&quot;)</mark>
+<mark> 30      }</mark>
+ 31      shouldRunAfter(tasks.test)
+ 32      outputs.upToDateWhen { false }
+ 33      testLogging {
+ 34          quiet {
+ 35              events(&quot;passed&quot;, &quot;failed&quot;)
+ 36              exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
+ 37              showStackTraces = false
+ 38          }
+ 39      }
+ 40      // A one-line summary, as the quick task prints.
+ 41      afterSuite(KotlinClosure2&lt;TestDescriptor, TestResult, Unit&gt;({ suite, result -&gt;
+ 42          if (suite.parent == null) {
+ 43              logger.quiet(&quot;${result.testCount} tests tagged slow ran, ${result.failedTestCount} failed.&quot;)
+ 44          }
+ 45      }))
+ 46  }
+<mark> 47  tasks.check {</mark>
 <mark> 48      dependsOn(slowTest)</mark>
- 49  }</pre></figure></main><aside class="notes">A second task runs the same test classes, but only the tests tagged 'slow'. The check task depends on it, so continuous integration, which runs check, still runs every slow test. Nothing goes untested.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/a8c014e75c0b46bc.m4a"></audio></section>
+<mark> 49  }</mark></pre></figure></main><aside class="notes">The check task depends on it. So continuous integration, which runs check, still runs every slow test. Nothing goes untested.</aside><audio class="voice" preload="none" src="junit-tags.deck-voice/cece2c7b9ef14dee.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The quick task with tags</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the quick task again</li></ul><p class="callout">Only the 4 quick tests ran. None of them waited for the warehouse.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:junit-tags:test"}
 [0.0, "o", "$ ./gradlew :lessons:junit-tags:test\r\n"]
 [5.048, "o", "DeliveryChargeTest > isFreeOnABasketOfExactlyFiftyPounds() \u001b[32mPASSED\u001b[0m\r\n"]

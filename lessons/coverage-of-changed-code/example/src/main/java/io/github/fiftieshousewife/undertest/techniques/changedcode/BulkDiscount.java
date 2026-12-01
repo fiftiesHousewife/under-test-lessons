@@ -2,7 +2,7 @@ package io.github.fiftieshousewife.undertest.techniques.changedcode;
 
 /**
  * NEW IN THIS CHANGE: the bulk discount on one line of an order. Ten or more of an item get 5% off that line, fifty
- * or more get 10% off. Prices are in pence; the discount is rounded down, in the customer's favour.
+ * or more get 10% off. Prices are in pence; the discount is rounded down, in the shop's favour.
  */
 public class BulkDiscount {
 

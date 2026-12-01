@@ -36,25 +36,37 @@ show lessons/coverage-of-changed-code/example/build.gradle.kts 59 79 "lesson bui
 run_live "./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification"
 callout "The same tests, the same code: counted on the changed class alone, the gate passes."
 
-## Scene 8: the change
+## Scene 8: the change, its percentages
 note "The change: a bulk discount. 10 or more of an item get 5% off the line, 50 or more get 10%."
-show BulkDiscount.java 7 27 "the changed class" --zoom 14-18
+show BulkDiscount.java 7 27 "the changed class" --zoom 13-21
 
-## Scene 9: the weak test
-note "The change's *weak* test: every new line runs, but nothing exact is checked."
-show BulkDiscountWeakTest 11 29 "the weak test" --zoom 20-23
+## Scene 9: the change, its line total
+note "The line total takes the discount off the full price, in pence."
+show BulkDiscount.java 7 27 "the changed class" --zoom 24-26
 
-## Scene 10: PIT on the changed class, with the weak test
+## Scene 10: the weak test's small line
+note "The change's *weak* test: a line of 3 items costs more than nothing."
+show BulkDiscountWeakTest 11 29 "the weak test" --zoom 15-18
+
+## Scene 11: the weak test's bulk lines
+note "20 items and 60 items cost less than full price. Every new line runs, but nothing exact is checked."
+show BulkDiscountWeakTest 11 29 "the weak test" --zoom 20-28
+
+## Scene 12: PIT on the changed class, with the weak test
 note "Run PIT, on the changed class only, with the *weak* test:"
 run_live "./gradlew :lessons:coverage-of-changed-code:pitest -Pcode=today"
 show BulkDiscount.java 13 27 "the changed class" --mark 14,15,17,18,25,26 --zoom 17
 callout "Line 17: if >= 10 became > 10, a line of exactly 10 items would lose its discount, and no test buys exactly 10."
 
-## Scene 11: the strong test
-note "The *strong* test: both sides of each boundary, and exact prices."
-show BulkDiscountStrongTest 12 32 "the strong test" --zoom 19-22
+## Scene 13: the strong test's boundaries
+note "The *strong* test: the percentage on both sides of each boundary."
+show BulkDiscountStrongTest 12 32 "the strong test" --zoom 18-22
 
-## Scene 12: PIT on the changed class, with the strong test
+## Scene 14: the strong test's exact prices
+note "And exact prices, one of them with a half penny to round."
+show BulkDiscountStrongTest 12 32 "the strong test" --zoom 27-30
+
+## Scene 15: PIT on the changed class, with the strong test
 note "Run PIT with the *strong* test:"
 run_live "./gradlew :lessons:coverage-of-changed-code:pitest"
 show BulkDiscount.java 13 27 "the changed class" --mark 14,15,17,18,25,26

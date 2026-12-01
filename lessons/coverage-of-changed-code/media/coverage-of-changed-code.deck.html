@@ -347,28 +347,68 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [7.602, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]
 [7.904, "o", "Coverage gate passed: every line of the changed classes ran.\r\n"]
 </script></div></figure></main><aside class="notes">Step six. The coverage gate now counts only the changed classes, and asks for every one of their lines to run. We run it with the same tests. This time, the gate passes.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/cf1d6939affecd21.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The change</h1><div class="rule"></div><ul class="scene-points"><li class="point">A bulk discount</li><li class="point">10 or more of an item get 5% off the line, 50 or more get 10%</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the changed class</figcaption><pre>  7  public class BulkDiscount {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The change, its percentages</h1><div class="rule"></div><ul class="scene-points"><li class="point">The change</li><li class="point">A bulk discount</li><li class="point">10 or more of an item get 5% off the line, 50 or more get 10%</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the changed class</figcaption><pre>  7  public class BulkDiscount {
+  8  
+  9      private static final int SMALL_BULK = 10;
+ 10      private static final int LARGE_BULK = 50;
+ 11  
+ 12      /** The percentage taken off a line of this many of one item. */
+<mark> 13      public int percentOff(final int quantity) {</mark>
+<mark> 14          if (quantity &gt;= LARGE_BULK) {</mark>
+<mark> 15              return 10;</mark>
+<mark> 16          }</mark>
+<mark> 17          if (quantity &gt;= SMALL_BULK) {</mark>
+<mark> 18              return 5;</mark>
+<mark> 19          }</mark>
+<mark> 20          return 0;</mark>
+<mark> 21      }</mark>
+ 22  
+ 23      /** The line's total in pence: the unit price times the quantity, less the bulk discount. */
+ 24      public int lineTotal(final int unitPrice, final int quantity) {
+ 25          final int fullPrice = unitPrice * quantity;
+ 26          return fullPrice - fullPrice * percentOff(quantity) / 100;
+ 27      }</pre></figure></main><aside class="notes">Here is the change. The percent off method takes how many of one item are on the line. 50 or more get 10 percent off. 10 or more get 5 percent. Fewer get nothing. Each boundary is one comparison, so a slip of one item at either boundary changes the discount.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/ce5822a146023d50.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The change, its line total</h1><div class="rule"></div><ul class="scene-points"><li class="point">The line total takes the discount off the full price, in pence</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the changed class</figcaption><pre>  7  public class BulkDiscount {
   8  
   9      private static final int SMALL_BULK = 10;
  10      private static final int LARGE_BULK = 50;
  11  
  12      /** The percentage taken off a line of this many of one item. */
  13      public int percentOff(final int quantity) {
-<mark> 14          if (quantity &gt;= LARGE_BULK) {</mark>
-<mark> 15              return 10;</mark>
-<mark> 16          }</mark>
-<mark> 17          if (quantity &gt;= SMALL_BULK) {</mark>
-<mark> 18              return 5;</mark>
+ 14          if (quantity &gt;= LARGE_BULK) {
+ 15              return 10;
+ 16          }
+ 17          if (quantity &gt;= SMALL_BULK) {
+ 18              return 5;
  19          }
  20          return 0;
  21      }
  22  
  23      /** The line's total in pence: the unit price times the quantity, less the bulk discount. */
- 24      public int lineTotal(final int unitPrice, final int quantity) {
- 25          final int fullPrice = unitPrice * quantity;
- 26          return fullPrice - fullPrice * percentOff(quantity) / 100;
- 27      }</pre></figure></main><aside class="notes">Here is the change. The percent off method takes how many of one item are on the line. 50 or more get 10 percent off. 10 or more get 5 percent. Fewer get nothing. The line total method multiplies the unit price, in pence, by the quantity, and takes off the discount, rounded down.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/1c7cc266e588e080.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The change's weak test</li><li class="point">Every new line runs, but nothing exact is checked</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the weak test</figcaption><pre> 11  class BulkDiscountWeakTest {
+<mark> 24      public int lineTotal(final int unitPrice, final int quantity) {</mark>
+<mark> 25          final int fullPrice = unitPrice * quantity;</mark>
+<mark> 26          return fullPrice - fullPrice * percentOff(quantity) / 100;</mark>
+ 27      }</pre></figure></main><aside class="notes">Below it, the line total method multiplies the unit price, in pence, by the quantity. Then it takes off the discount, rounded down to a whole penny.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/83aae59b232f1572.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's small line</h1><div class="rule"></div><ul class="scene-points"><li class="point">The change's weak test</li><li class="point">A line of 3 items costs more than nothing</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the weak test</figcaption><pre> 11  class BulkDiscountWeakTest {
+ 12  
+ 13      private final BulkDiscount discount = new BulkDiscount();
+ 14  
+<mark> 15      @Test</mark>
+<mark> 16      void smallLinePaysSomething() {</mark>
+<mark> 17          assertThat(discount.lineTotal(200, 3)).isPositive();</mark>
+<mark> 18      }</mark>
+ 19  
+ 20      @Test
+ 21      void bulkLineIsCheaper() {
+ 22          assertThat(discount.lineTotal(200, 20)).isLessThan(200 * 20);
+ 23      }
+ 24  
+ 25      @Test
+ 26      void largeBulkLineIsCheaper() {
+ 27          assertThat(discount.lineTotal(200, 60)).isLessThan(200 * 60);
+ 28      }
+ 29  }</pre></figure></main><aside class="notes">Next, the change's weak test. The first check buys 3 items, and asks only that the price is positive.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/69dfbcc5f43ab818.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test's bulk lines</h1><div class="rule"></div><ul class="scene-points"><li class="point">20 items and 60 items cost less than full price</li><li class="point">Every new line runs, but nothing exact is checked</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>the weak test</figcaption><pre> 11  class BulkDiscountWeakTest {
  12  
  13      private final BulkDiscount discount = new BulkDiscount();
  14  
@@ -381,12 +421,12 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 21      void bulkLineIsCheaper() {</mark>
 <mark> 22          assertThat(discount.lineTotal(200, 20)).isLessThan(200 * 20);</mark>
 <mark> 23      }</mark>
- 24  
- 25      @Test
- 26      void largeBulkLineIsCheaper() {
- 27          assertThat(discount.lineTotal(200, 60)).isLessThan(200 * 60);
- 28      }
- 29  }</pre></figure></main><aside class="notes">Next, the change's weak test. It runs every new line, so the changed code's line coverage is 100 percent. But it checks nothing exact. It buys 20 and 60 items, far from either boundary. And it checks only that the price is positive, or lower than the full price.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/9bca8f590db31068.m4a"></audio></section>
+<mark> 24  </mark>
+<mark> 25      @Test</mark>
+<mark> 26      void largeBulkLineIsCheaper() {</mark>
+<mark> 27          assertThat(discount.lineTotal(200, 60)).isLessThan(200 * 60);</mark>
+<mark> 28      }</mark>
+ 29  }</pre></figure></main><aside class="notes">The other two buy 20 and 60 items, far from either boundary. They check only that the price is lower than the full price. Together, the three run every new line, so the changed code's line coverage is 100 percent. But they check nothing exact.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/d9316ea3b627b9ee.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>PIT on the changed class, with the weak test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run PIT, on the changed class only, with the weak test</li></ul><p class="callout">Line 17: if &gt;= 10 became &gt; 10, a line of exactly 10 items would lose its discount, and no test buys exactly 10.</p></section><figure class="code" style="--code-size: 12px"><figcaption>the changed class</figcaption><pre> 13      public int percentOff(final int quantity) {
 <mark> 14          if (quantity &gt;= LARGE_BULK) {</mark>
 <mark> 15              return 10;</mark>
@@ -423,13 +463,13 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [8.378, "o", "Execution failed for task ':lessons:coverage-of-changed-code:changedCodeGate' (registered in build file 'lessons/coverage-of-changed-code/example/build.gradle.kts').\r\n"]
 [8.388, "o", "> 5 of 11 planted bugs in the changed classes survived\r\n"]
 </script></div></figure></main><aside class="notes">We run PIT with the weak test. Every line it reports is in the bulk discount class. The old classes are left alone, so the run stays quick. Line coverage is 100 percent, but 5 of the 11 planted bugs survive, so the gate fails the build. Look at line 17. When greater than or equal to 10 becomes just greater than 10, a line of exactly 10 items loses its discount. No test buys exactly 10 items, so every test still passes.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/f8e126ce7e39f44b.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Both sides of each boundary, and exact prices</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 12  class BulkDiscountStrongTest {
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong test's boundaries</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong test</li><li class="point">The percentage on both sides of each boundary</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 12  class BulkDiscountStrongTest {
  13  
  14      private final BulkDiscount discount = new BulkDiscount();
  15  
  16      @Test
  17      void percentOffEachSideOfEachBoundary() {
- 18          assertAll(
+<mark> 18          assertAll(</mark>
 <mark> 19                  () -&gt; assertThat(discount.percentOff(9)).as(&quot;9 items&quot;).isZero(),</mark>
 <mark> 20                  () -&gt; assertThat(discount.percentOff(10)).as(&quot;10 items&quot;).isEqualTo(5),</mark>
 <mark> 21                  () -&gt; assertThat(discount.percentOff(49)).as(&quot;49 items&quot;).isEqualTo(5),</mark>
@@ -443,7 +483,28 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  29                  () -&gt; assertThat(discount.lineTotal(199, 10)).as(&quot;10 at £1.99, 5% off rounded down&quot;).isEqualTo(1891),
  30                  () -&gt; assertThat(discount.lineTotal(200, 50)).as(&quot;50 at £2, 10% off&quot;).isEqualTo(9000));
  31      }
- 32  }</pre></figure></main><aside class="notes">The strong test does more. It checks the percent off on both sides of each boundary: 9 and 10 items, 49 and 50. It also checks exact prices. 10 items at 1 pound 99 come to 18 pounds 91, with the half penny rounded down. A strong test fails when the code is wrong. A weak test passes anyway.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/a8bd09d0752209ef.m4a"></audio></section>
+ 32  }</pre></figure></main><aside class="notes">The strong test does more. It checks the percent off on both sides of each boundary: 9 and 10 items, 49 and 50. A slip at either boundary changes one of these answers.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/a258e8fc6c0e2329.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong test's exact prices</h1><div class="rule"></div><ul class="scene-points"><li class="point">And exact prices, one of them with a half penny to round</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the strong test</figcaption><pre> 12  class BulkDiscountStrongTest {
+ 13  
+ 14      private final BulkDiscount discount = new BulkDiscount();
+ 15  
+ 16      @Test
+ 17      void percentOffEachSideOfEachBoundary() {
+ 18          assertAll(
+ 19                  () -&gt; assertThat(discount.percentOff(9)).as(&quot;9 items&quot;).isZero(),
+ 20                  () -&gt; assertThat(discount.percentOff(10)).as(&quot;10 items&quot;).isEqualTo(5),
+ 21                  () -&gt; assertThat(discount.percentOff(49)).as(&quot;49 items&quot;).isEqualTo(5),
+ 22                  () -&gt; assertThat(discount.percentOff(50)).as(&quot;50 items&quot;).isEqualTo(10));
+ 23      }
+ 24  
+ 25      @Test
+ 26      void exactLineTotals() {
+<mark> 27          assertAll(</mark>
+<mark> 28                  () -&gt; assertThat(discount.lineTotal(200, 3)).as(&quot;3 at £2, no discount&quot;).isEqualTo(600),</mark>
+<mark> 29                  () -&gt; assertThat(discount.lineTotal(199, 10)).as(&quot;10 at £1.99, 5% off rounded down&quot;).isEqualTo(1891),</mark>
+<mark> 30                  () -&gt; assertThat(discount.lineTotal(200, 50)).as(&quot;50 at £2, 10% off&quot;).isEqualTo(9000));</mark>
+ 31      }
+ 32  }</pre></figure></main><aside class="notes">It also checks exact prices. 10 items at 1 pound 99 come to 18 pounds 91, with the half penny of discount rounded down. A strong test fails when the code is wrong. A weak test passes anyway.</aside><audio class="voice" preload="none" src="coverage-of-changed-code.deck-voice/8477017712190b51.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>PIT on the changed class, with the strong test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run PIT with the strong test</li></ul><p class="callout">Only the changed class was mutated, and every planted bug in it was caught. The old code is left for later.</p></section><figure class="code" style="--code-size: 14px"><figcaption>the changed class</figcaption><pre> 13      public int percentOff(final int quantity) {
 <mark> 14          if (quantity &gt;= LARGE_BULK) {</mark>
 <mark> 15              return 10;</mark>

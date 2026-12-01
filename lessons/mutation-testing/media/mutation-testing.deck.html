@@ -272,14 +272,14 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  19  tasks.named&lt;JavaExec&gt;(&quot;pitest&quot;) {
 <mark> 20      args(&quot;--excludedTestClasses=&quot; + unusedTests.joinToString(&quot;,&quot;))</mark>
  21  }</pre></figure></main><aside class="notes">Step three. The lesson's build gets the same task from a plugin of its own. It sets one more of PIT's options, the test classes to leave out. That chooses whether PIT uses the weak tests or the strong tests.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/ab5661f4f91b735e.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">DiscountPercent works out the discount, and finalPrice takes it off the total</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>DiscountCalculator.java</figcaption><pre> 18      public int discountPercent(int total, boolean loyalCustomer) {
- 19          if (total &lt; 0) {
- 20              throw new IllegalArgumentException(&quot;total must not be negative&quot;);
- 21          }
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, its inputs</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">The discount for an order total, and whether the customer is loyal</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>DiscountCalculator.java</figcaption><pre><mark> 18      public int discountPercent(int total, boolean loyalCustomer) {</mark>
+<mark> 19          if (total &lt; 0) {</mark>
+<mark> 20              throw new IllegalArgumentException(&quot;total must not be negative&quot;);</mark>
+<mark> 21          }</mark>
  22          int percent;
-<mark> 23          if (total &gt;= 10_000) {</mark>
-<mark> 24              percent = 10;</mark>
-<mark> 25          } else if (total &gt;= 5_000) {</mark>
+ 23          if (total &gt;= 10_000) {
+ 24              percent = 10;
+ 25          } else if (total &gt;= 5_000) {
  26              percent = 5;
  27          } else {
  28              percent = 0;
@@ -294,8 +294,76 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  37      public int finalPrice(int total, boolean loyalCustomer) {
  38          final int percent = discountPercent(total, loyalCustomer);
  39          return total - (total * percent / 100);
- 40      }</pre></figure></main><aside class="notes">Here is the code under test. The discount percent method takes an order total, and whether the customer is loyal. It rejects a negative total. From 100 pounds, the discount is 10 percent. From 50 pounds, it is 5 percent. Otherwise, there is none. Loyal customers get 2 percent added. The final price method takes the discount off the total.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/db4515a06ddb3091.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every line of the calculator runs, so line coverage is 100%</li><li class="point">Each comment says what the test fails to check</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>DiscountCalculatorWeakTest.java</figcaption><pre> 18      @Test
+ 40      }</pre></figure></main><aside class="notes">Here is the code under test. The discount percent method takes an order total, in pence, and whether the customer is loyal. Its first check rejects a negative total.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/d7633a913460d360.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, the boundaries</h1><div class="rule"></div><ul class="scene-points"><li class="point">From £100, 10% off</li><li class="point">From £50, 5%</li><li class="point">Below that, nothing</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>DiscountCalculator.java</figcaption><pre> 18      public int discountPercent(int total, boolean loyalCustomer) {
+ 19          if (total &lt; 0) {
+ 20              throw new IllegalArgumentException(&quot;total must not be negative&quot;);
+ 21          }
+ 22          int percent;
+<mark> 23          if (total &gt;= 10_000) {</mark>
+<mark> 24              percent = 10;</mark>
+<mark> 25          } else if (total &gt;= 5_000) {</mark>
+<mark> 26              percent = 5;</mark>
+<mark> 27          } else {</mark>
+<mark> 28              percent = 0;</mark>
+<mark> 29          }</mark>
+ 30          if (loyalCustomer) {
+ 31              percent += 2;
+ 32          }
+ 33          return percent;
+ 34      }
+ 35  
+ 36      /** Applies the discount and returns the final price in pence (integer division rounds down to the penny). */
+ 37      public int finalPrice(int total, boolean loyalCustomer) {
+ 38          final int percent = discountPercent(total, loyalCustomer);
+ 39          return total - (total * percent / 100);
+ 40      }</pre></figure></main><aside class="notes">The boundaries follow, the points where the rule changes. From 100 pounds, the discount is 10 percent. From 50 pounds, it is 5 percent. Otherwise, there is none.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/0ec59c4adc26f389.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, the bonus and the price</h1><div class="rule"></div><ul class="scene-points"><li class="point">Loyal customers get 2% more, and the final price takes the discount off the total</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>DiscountCalculator.java</figcaption><pre> 18      public int discountPercent(int total, boolean loyalCustomer) {
+ 19          if (total &lt; 0) {
+ 20              throw new IllegalArgumentException(&quot;total must not be negative&quot;);
+ 21          }
+ 22          int percent;
+ 23          if (total &gt;= 10_000) {
+ 24              percent = 10;
+ 25          } else if (total &gt;= 5_000) {
+ 26              percent = 5;
+ 27          } else {
+ 28              percent = 0;
+ 29          }
+<mark> 30          if (loyalCustomer) {</mark>
+<mark> 31              percent += 2;</mark>
+<mark> 32          }</mark>
+<mark> 33          return percent;</mark>
+ 34      }
+ 35  
+ 36      /** Applies the discount and returns the final price in pence (integer division rounds down to the penny). */
+<mark> 37      public int finalPrice(int total, boolean loyalCustomer) {</mark>
+<mark> 38          final int percent = discountPercent(total, loyalCustomer);</mark>
+<mark> 39          return total - (total * percent / 100);</mark>
+ 40      }</pre></figure></main><aside class="notes">Loyal customers get 2 percent added. Below it, the final price method works out the discount, and takes it off the total.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/c34aa54487627559.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A weak test checks more than zero</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak tests</li><li class="point">Every line of the calculator runs, so line coverage is 100%</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>DiscountCalculatorWeakTest.java</figcaption><pre> 18      @Test
+ 19      void bigOrderGetsDiscount() {
+<mark> 20          // Weak: &quot;&gt; 0&quot;, on £200, far from £100. Survives: `&gt;= 10_000` changed to `&gt; 10_000`.</mark>
+<mark> 21          assertTrue(calc.discountPercent(20_000, false) &gt; 0);</mark>
+ 22      }
+ 23  
+ 24      @Test
+ 25      void mediumOrder() {
+ 26          // Weak: £70 is far from either boundary. Survives: `&gt;= 5_000` changed to `&gt; 5_000`.
+ 27          assertEquals(5, calc.discountPercent(7_000, false));
+ 28      }
+ 29  
+ 30      @Test
+ 31      void smallOrder() {
+ 32          assertEquals(0, calc.discountPercent(1_000, false));
+ 33      }
+ 34  
+ 35      @Test
+ 36      void loyalCustomer() {
+ 37          // Weak: no assertion at all. Survives: `+= 2` changed to `-= 2`.
+ 38          calc.discountPercent(1_000, true);
+ 39      }</pre></figure></main><aside class="notes">Next, the weak tests. Every line of the calculator runs, so line coverage is 100 percent. But line coverage only counts the lines the tests ran. So look at what they check. The first uses an order of 200 pounds, and only checks that the discount is more than zero.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/3f05df586e243f0a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A weak test far from the boundary</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each comment says what the test fails to check</li><li class="point">This one is far from both boundaries</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>DiscountCalculatorWeakTest.java</figcaption><pre> 18      @Test
  19      void bigOrderGetsDiscount() {
  20          // Weak: &quot;&gt; 0&quot;, on £200, far from £100. Survives: `&gt;= 10_000` changed to `&gt; 10_000`.
  21          assertTrue(calc.discountPercent(20_000, false) &gt; 0);
@@ -316,7 +384,29 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  36      void loyalCustomer() {
  37          // Weak: no assertion at all. Survives: `+= 2` changed to `-= 2`.
  38          calc.discountPercent(1_000, true);
- 39      }</pre></figure></main><aside class="notes">Next, the weak tests. Every line of the calculator runs, so line coverage is 100 percent. But line coverage only counts the lines the tests ran. So look at what they check. One only checks that the discount is more than zero. One uses 70 pounds, far from either boundary. One calls the code and checks nothing at all.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/6a8bc015b7a7ee43.m4a"></audio></section>
+ 39      }</pre></figure></main><aside class="notes">This one expects 5 percent, the right answer. But it uses 70 pounds, far from either boundary. So moving the 50 pound boundary wouldn't fail it.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/6971ff0db50b3a68.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A weak test that checks nothing</h1><div class="rule"></div><ul class="scene-points"><li class="point">This one calls the code, and checks nothing at all</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>DiscountCalculatorWeakTest.java</figcaption><pre> 18      @Test
+ 19      void bigOrderGetsDiscount() {
+ 20          // Weak: &quot;&gt; 0&quot;, on £200, far from £100. Survives: `&gt;= 10_000` changed to `&gt; 10_000`.
+ 21          assertTrue(calc.discountPercent(20_000, false) &gt; 0);
+ 22      }
+ 23  
+ 24      @Test
+ 25      void mediumOrder() {
+ 26          // Weak: £70 is far from either boundary. Survives: `&gt;= 5_000` changed to `&gt; 5_000`.
+ 27          assertEquals(5, calc.discountPercent(7_000, false));
+ 28      }
+ 29  
+ 30      @Test
+ 31      void smallOrder() {
+ 32          assertEquals(0, calc.discountPercent(1_000, false));
+ 33      }
+ 34  
+ 35      @Test
+ 36      void loyalCustomer() {
+<mark> 37          // Weak: no assertion at all. Survives: `+= 2` changed to `-= 2`.</mark>
+<mark> 38          calc.discountPercent(1_000, true);</mark>
+ 39      }</pre></figure></main><aside class="notes">Another calls the code with a loyal customer, and checks nothing at all. Taking the bonus away instead of adding it would pass.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/b66b6e921c8f2f7b.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test that checks a number is not null</h1><div class="rule"></div><ul class="scene-points"><li class="point">The last weak test checks that the final price is not null</li><li class="point">An int never is, so the check can't fail</li></ul></section><figure class="code" style="--code-size: 18px"><figcaption>DiscountCalculatorWeakTest.java</figcaption><pre> 47      @Test
  48      void finalPrice() {
 <mark> 49          // Weak: an int is never null. Survives: every arithmetic mutant on the price line.</mark>
@@ -365,12 +455,74 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 [5.602, "o", "  line 39  return total - (total * percent / 100);  result replaced with 0 passed: finalPrice\r\n"]
 [5.612, "o", "Result: the tests caught 5 of 13 planted bugs (38%).\r\n"]
 </script></div></figure></main><aside class="notes">Time to run PIT against the weak tests. Line coverage is still 100 percent, but the tests catch only 5 of the 13 planted bugs. For every bug, the summary shows the line it changed, and which tests ran. Look at line 25. When the comparison greater than or equal to 5,000 pence becomes just greater than 5,000, an order of exactly 50 pounds would lose its discount. No test checks an order of exactly 50 pounds, so every test still passes.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/e153591ba5d14200.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The strong tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong tests check exact values, on both sides of every boundary</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>DiscountCalculatorStrongTest.java</figcaption><pre> 18      @Test
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Both sides of every boundary</h1><div class="rule"></div><ul class="scene-points"><li class="point">The strong tests check exact values, on both sides of every boundary</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>DiscountCalculatorStrongTest.java</figcaption><pre> 18      @Test
+ 19      void discountChangesExactlyAtEachBoundary() {
+ 20          assertAll(
+<mark> 21                  () -&gt; assertThat(calc.discountPercent(0, false)).isZero(),        // kills `&lt; 0` -&gt; `&lt;= 0`</mark>
+<mark> 22                  () -&gt; assertThat(calc.discountPercent(4_999, false)).isZero(),</mark>
+<mark> 23                  () -&gt; assertThat(calc.discountPercent(5_000, false)).isEqualTo(5),   // kills `&gt;= 5_000` -&gt; `&gt; 5_000`</mark>
+<mark> 24                  () -&gt; assertThat(calc.discountPercent(9_999, false)).isEqualTo(5),</mark>
+<mark> 25                  () -&gt; assertThat(calc.discountPercent(10_000, false)).isEqualTo(10)  // kills `&gt;= 10_000` -&gt; `&gt; 10_000`</mark>
+ 26          );
+ 27      }
+ 28  
+ 29      @Test
+ 30      void loyalCustomerGetsExactlyTwoPercentMore() {
+ 31          assertAll(
+ 32                  () -&gt; assertThat(calc.discountPercent(1_000, true)).isEqualTo(2),
+ 33                  () -&gt; assertThat(calc.discountPercent(10_000, true)).isEqualTo(12)
+ 34          );
+ 35      }
+ 36  
+ 37      @Test
+ 38      void negativeTotalIsRejected() {
+ 39          assertThatIllegalArgumentException().isThrownBy(() -&gt; calc.discountPercent(-1, false));
+ 40      }
+ 41  
+ 42      @Test
+ 43      void finalPriceAppliesTheDiscount() {
+ 44          assertAll(
+ 45                  () -&gt; assertThat(calc.finalPrice(20_000, false)).isEqualTo(18_000),
+ 46                  () -&gt; assertThat(calc.finalPrice(20_000, true)).isEqualTo(17_600)
+ 47          );
+ 48      }</pre></figure></main><aside class="notes">Then come the strong tests. Bugs hide at a boundary, the point where a rule changes. So these tests check exact values, on both sides of every boundary: 49 pounds 99 and 50 pounds, 99 pounds 99 and 100 pounds. A total of zero must be accepted, too.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/228dbd78972d9b5f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The loyalty bonus exactly</h1><div class="rule"></div><ul class="scene-points"><li class="point">The loyalty bonus, exactly</li><li class="point">2% more, with and without a discount</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>DiscountCalculatorStrongTest.java</figcaption><pre> 18      @Test
  19      void discountChangesExactlyAtEachBoundary() {
  20          assertAll(
  21                  () -&gt; assertThat(calc.discountPercent(0, false)).isZero(),        // kills `&lt; 0` -&gt; `&lt;= 0`
-<mark> 22                  () -&gt; assertThat(calc.discountPercent(4_999, false)).isZero(),</mark>
-<mark> 23                  () -&gt; assertThat(calc.discountPercent(5_000, false)).isEqualTo(5),   // kills `&gt;= 5_000` -&gt; `&gt; 5_000`</mark>
+ 22                  () -&gt; assertThat(calc.discountPercent(4_999, false)).isZero(),
+ 23                  () -&gt; assertThat(calc.discountPercent(5_000, false)).isEqualTo(5),   // kills `&gt;= 5_000` -&gt; `&gt; 5_000`
+ 24                  () -&gt; assertThat(calc.discountPercent(9_999, false)).isEqualTo(5),
+ 25                  () -&gt; assertThat(calc.discountPercent(10_000, false)).isEqualTo(10)  // kills `&gt;= 10_000` -&gt; `&gt; 10_000`
+ 26          );
+ 27      }
+ 28  
+ 29      @Test
+ 30      void loyalCustomerGetsExactlyTwoPercentMore() {
+ 31          assertAll(
+<mark> 32                  () -&gt; assertThat(calc.discountPercent(1_000, true)).isEqualTo(2),</mark>
+<mark> 33                  () -&gt; assertThat(calc.discountPercent(10_000, true)).isEqualTo(12)</mark>
+ 34          );
+ 35      }
+ 36  
+ 37      @Test
+ 38      void negativeTotalIsRejected() {
+ 39          assertThatIllegalArgumentException().isThrownBy(() -&gt; calc.discountPercent(-1, false));
+ 40      }
+ 41  
+ 42      @Test
+ 43      void finalPriceAppliesTheDiscount() {
+ 44          assertAll(
+ 45                  () -&gt; assertThat(calc.finalPrice(20_000, false)).isEqualTo(18_000),
+ 46                  () -&gt; assertThat(calc.finalPrice(20_000, true)).isEqualTo(17_600)
+ 47          );
+ 48      }</pre></figure></main><aside class="notes">They check the loyalty bonus exactly: 2 percent on a small order, and 12 on an order of 100 pounds.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/1db0fcecfc6d0cd8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The final price exactly</h1><div class="rule"></div><ul class="scene-points"><li class="point">And the final price, to the penny</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>DiscountCalculatorStrongTest.java</figcaption><pre> 18      @Test
+ 19      void discountChangesExactlyAtEachBoundary() {
+ 20          assertAll(
+ 21                  () -&gt; assertThat(calc.discountPercent(0, false)).isZero(),        // kills `&lt; 0` -&gt; `&lt;= 0`
+ 22                  () -&gt; assertThat(calc.discountPercent(4_999, false)).isZero(),
+ 23                  () -&gt; assertThat(calc.discountPercent(5_000, false)).isEqualTo(5),   // kills `&gt;= 5_000` -&gt; `&gt; 5_000`
  24                  () -&gt; assertThat(calc.discountPercent(9_999, false)).isEqualTo(5),
  25                  () -&gt; assertThat(calc.discountPercent(10_000, false)).isEqualTo(10)  // kills `&gt;= 10_000` -&gt; `&gt; 10_000`
  26          );
@@ -387,7 +539,15 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  37      @Test
  38      void negativeTotalIsRejected() {
  39          assertThatIllegalArgumentException().isThrownBy(() -&gt; calc.discountPercent(-1, false));
- 40      }</pre></figure></main><aside class="notes">Then come the strong tests. Bugs hide at a boundary, the point where a rule changes. So these tests check exact values, on both sides of every boundary: 49 pounds 99 and 50 pounds, 99 pounds 99 and 100 pounds. They check the loyalty bonus exactly, and the final price exactly. A strong test fails when the code is wrong. A weak test passes anyway.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/07f2f8c84414ff46.m4a"></audio></section>
+ 40      }
+ 41  
+ 42      @Test
+ 43      void finalPriceAppliesTheDiscount() {
+ 44          assertAll(
+<mark> 45                  () -&gt; assertThat(calc.finalPrice(20_000, false)).isEqualTo(18_000),</mark>
+<mark> 46                  () -&gt; assertThat(calc.finalPrice(20_000, true)).isEqualTo(17_600)</mark>
+ 47          );
+ 48      }</pre></figure></main><aside class="notes">One more test checks the final price exactly, with and without the bonus. A strong test fails when the code is wrong. A weak test passes anyway.</aside><audio class="voice" preload="none" src="mutation-testing.deck-voice/c439341622e74d58.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>PIT on the strong tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run PIT against the strong tests</li></ul><p class="callout">Same 100% line coverage. Only mutation testing shows which tests catch bugs.</p></section><figure class="code" style="--code-size: 13px"><figcaption>DiscountCalculator.java</figcaption><pre> 18      public int discountPercent(int total, boolean loyalCustomer) {
 <mark> 19          if (total &lt; 0) {</mark>
  20              throw new IllegalArgumentException(&quot;total must not be negative&quot;);

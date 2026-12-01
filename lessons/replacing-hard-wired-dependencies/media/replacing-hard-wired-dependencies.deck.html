@@ -256,7 +256,16 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Step 2, the test dependency</h1><div class="rule"></div><ul class="scene-points"><li class="point">Step 2</li><li class="point">Add it as a test dependency of the lesson</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>lesson build file</figcaption><pre>  8  dependencies {
 <mark>  9      testImplementation(libs.mockito.core)</mark>
  10  }</pre></figure></main><aside class="notes">Step two. Add it as a test dependency of the lesson. Only the tests use it.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/2986acabb6f8469c.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test</h1><div class="rule"></div><ul class="scene-points"><li class="point">Today's invoice</li><li class="point">It gets the exchange rate from a hard-wired singleton</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>today's invoice</figcaption><pre>  9  /** TODAY: the rate comes from a hard-wired singleton, so this code always calls the live service, even in a test. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test adds up the lines</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">Today's invoice</li><li class="point">First, it adds up the lines, in pence</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>today's invoice</figcaption><pre>  9  /** TODAY: the rate comes from a hard-wired singleton, so this code always calls the live service, even in a test. */
+ 10  public final class TodaysInvoice implements PricedInvoice {
+ 11  
+ 12      @Override
+ 13      public int totalInEuroCents(final List&lt;Integer&gt; linesInPence) {
+<mark> 14          final int pence = linesInPence.stream().mapToInt(Integer::intValue).sum();</mark>
+ 15          final BigDecimal rate = LiveExchangeRates.INSTANCE.eurosPerPound();
+ 16          return BigDecimal.valueOf(pence).multiply(rate).setScale(0, RoundingMode.HALF_UP).intValueExact();
+ 17      }</pre></figure></main><aside class="notes">Here is the code under test, today's invoice. It takes the invoice's lines, each an amount in pence. The first line adds them up, to a total in pence.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/0d914381b40525bc.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rate from a hard-wired singleton</h1><div class="rule"></div><ul class="scene-points"><li class="point">It gets the exchange rate from a hard-wired singleton</li><li class="point">The live rate service</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>today's invoice</figcaption><pre>  9  /** TODAY: the rate comes from a hard-wired singleton, so this code always calls the live service, even in a test. */
  10  public final class TodaysInvoice implements PricedInvoice {
  11  
  12      @Override
@@ -264,27 +273,56 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  14          final int pence = linesInPence.stream().mapToInt(Integer::intValue).sum();
 <mark> 15          final BigDecimal rate = LiveExchangeRates.INSTANCE.eurosPerPound();</mark>
  16          return BigDecimal.valueOf(pence).multiply(rate).setScale(0, RoundingMode.HALF_UP).intValueExact();
- 17      }</pre></figure></main><aside class="notes">Here is the code under test, today's invoice. It adds up the lines in pence, and converts the total to euros. It gets the exchange rate from a singleton, the one and only live rate service, which calls the bank over the network. That's the hard-wired dependency, and a test can't swap it.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/b04ecfa7365f6b07.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in rates</h1><div class="rule"></div><ul class="scene-points"><li class="point">Mockito makes stand-in rates</li><li class="point">A stub that always answers 1.17 euros to the pound</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the stand-in rates</figcaption><pre> 13  /* One test for both invoices. It hands over stand-in rates, made by Mockito, fixed at 1.17 euros to the pound. */
+ 17      }</pre></figure></main><aside class="notes">The next line gets the exchange rate. It asks a singleton, the one and only live rate service, which calls the bank over the network. What's missing is any way to choose the rates. They're hard-wired into the invoice, so a test can't swap them.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/ff4f831a21b6a2a8.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Converting to euro cents</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it converts the total to euro cents, rounding to the nearest cent</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>today's invoice</figcaption><pre>  9  /** TODAY: the rate comes from a hard-wired singleton, so this code always calls the live service, even in a test. */
+ 10  public final class TodaysInvoice implements PricedInvoice {
+ 11  
+ 12      @Override
+ 13      public int totalInEuroCents(final List&lt;Integer&gt; linesInPence) {
+ 14          final int pence = linesInPence.stream().mapToInt(Integer::intValue).sum();
+ 15          final BigDecimal rate = LiveExchangeRates.INSTANCE.eurosPerPound();
+<mark> 16          return BigDecimal.valueOf(pence).multiply(rate).setScale(0, RoundingMode.HALF_UP).intValueExact();</mark>
+ 17      }</pre></figure></main><aside class="notes">Last, it multiplies the pence by the rate, and rounds to the nearest whole euro cent. A half cent rounds up.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/66014880e8f5fa14.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in rates</h1><div class="rule"></div><ul class="scene-points"><li class="point">Mockito makes stand-in rates, in place of the live service</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the stand-in rates</figcaption><pre> 13  /* One test for both invoices. It hands over stand-in rates, made by Mockito, fixed at 1.17 euros to the pound. */
  14  class InvoiceTest {
  15  
 <mark> 16      private final ExchangeRates rates = mock(ExchangeRates.class);</mark>
  17  
  18      @BeforeEach
  19      void ratesAreFixed() {
+ 20          when(rates.eurosPerPound()).thenReturn(new BigDecimal(&quot;1.17&quot;));
+ 21      }</pre></figure></main><aside class="notes">Now, the test. Mockito makes a stand-in for the exchange rates. It looks like any other rates to the invoice, but answers only what the test tells it.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/6c7256cc08410e1a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in's answer</h1><div class="rule"></div><ul class="scene-points"><li class="point">Before each test, the stub is told to answer 1.17 euros to the pound</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the stand-in rates</figcaption><pre> 13  /* One test for both invoices. It hands over stand-in rates, made by Mockito, fixed at 1.17 euros to the pound. */
+ 14  class InvoiceTest {
+ 15  
+ 16      private final ExchangeRates rates = mock(ExchangeRates.class);
+ 17  
+<mark> 18      @BeforeEach</mark>
+<mark> 19      void ratesAreFixed() {</mark>
 <mark> 20          when(rates.eurosPerPound()).thenReturn(new BigDecimal(&quot;1.17&quot;));</mark>
- 21      }</pre></figure></main><aside class="notes">Now, the test. Mockito makes a stand-in for the exchange rates. Before each test, we tell it what to answer: one euro seventeen to the pound.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/327724332654a702.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">Two tests hand the stand-in to the invoice, and check its total in euro cents</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the tests</figcaption><pre> 23      @Test
- 24      void convertsTheTotalRoundingToTheNearestCent() {
- 25          // 1,250 pence at 1.17 is 1,462.5 cents, which rounds up
+ 21      }</pre></figure></main><aside class="notes">Before each test, we tell it what to answer: one euro seventeen to the pound. So every test knows the rate, and it never changes.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/507f581e2fdd0662.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The total in euro cents</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test hands the stand-in to the invoice, and checks its total in euro cents</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the tests</figcaption><pre> 23      @Test
+<mark> 24      void convertsTheTotalRoundingToTheNearestCent() {</mark>
+<mark> 25          // 1,250 pence at 1.17 is 1,462.5 cents, which rounds up</mark>
 <mark> 26          assertThat(Invoices.pricedWith(rates).totalInEuroCents(List.of(1000, 250))).isEqualTo(1463);</mark>
  27      }
  28  
  29      @Test
  30      void anEmptyInvoiceCostsNothing() {
+ 31          assertThat(Invoices.pricedWith(rates).totalInEuroCents(List.of())).isZero();
+ 32      }
+ 33  }</pre></figure></main><aside class="notes">The first test hands the stand-in to the invoice, with lines of 10 pounds and 2 pounds 50. 12 pounds 50 comes to 1463 euro cents, rounding up the half cent.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/333820cf0cd838ff.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>An empty invoice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second test</li><li class="point">An empty invoice costs nothing</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the tests</figcaption><pre> 23      @Test
+ 24      void convertsTheTotalRoundingToTheNearestCent() {
+ 25          // 1,250 pence at 1.17 is 1,462.5 cents, which rounds up
+ 26          assertThat(Invoices.pricedWith(rates).totalInEuroCents(List.of(1000, 250))).isEqualTo(1463);
+ 27      }
+ 28  
+ 29      @Test
+<mark> 30      void anEmptyInvoiceCostsNothing() {</mark>
 <mark> 31          assertThat(Invoices.pricedWith(rates).totalInEuroCents(List.of())).isZero();</mark>
  32      }
- 33  }</pre></figure></main><aside class="notes">Each test hands the stand-in to the invoice. 12 pounds 50 comes to 1463 euro cents, rounding up the half cent. And an empty invoice costs nothing.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/92cbc4a029eb92d2.m4a"></audio></section>
+ 33  }</pre></figure></main><aside class="notes">The second test checks the edge: an empty invoice costs nothing.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/de32c06abc6afdfd.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's invoice can't be tested</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's invoice</li></ul><p class="callout">Today's invoice has nowhere to take the stand-in, so it calls the live service, and the test can't run.</p></section><figure class="code" style="--code-size: 21px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 84, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:replacing-hard-wired-dependencies:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:replacing-hard-wired-dependencies:test -Pcode=today\r\n"]
 [5.351, "o", "InvoiceTest > anEmptyInvoiceCostsNothing() \u001b[31mFAILED\u001b[0m\r\n"]
@@ -296,8 +334,8 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rates passed in</h1><div class="rule"></div><ul class="scene-points"><li class="point">The invoice after one small change</li><li class="point">The rates are passed in through the constructor</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the invoice, rates passed in</figcaption><pre>  9  /** FIXED: the rates are passed in. Whatever builds the invoice chooses them: the live rates, or a stand-in. */
  10  public final class Invoice implements PricedInvoice {
  11  
- 12      private final ExchangeRates rates;
- 13  
+<mark> 12      private final ExchangeRates rates;</mark>
+<mark> 13  </mark>
 <mark> 14      public Invoice(final ExchangeRates rates) {</mark>
 <mark> 15          this.rates = rates;</mark>
 <mark> 16      }</mark>
@@ -309,6 +347,22 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  22          return BigDecimal.valueOf(pence).multiply(rate).setScale(0, RoundingMode.HALF_UP).intValueExact();
  23      }
  24  }</pre></figure></main><aside class="notes">Now the invoice after one small change. It takes its rates through its constructor, and keeps them. The invoice no longer chooses its rates. Whatever builds it does: the live rates, or a stand-in.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/73dd87c6e3e06131.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The invoice asks the rates it was given</h1><div class="rule"></div><ul class="scene-points"><li class="point">The rate now comes from the rates it was given, whichever they are</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the invoice, rates passed in</figcaption><pre>  9  /** FIXED: the rates are passed in. Whatever builds the invoice chooses them: the live rates, or a stand-in. */
+ 10  public final class Invoice implements PricedInvoice {
+ 11  
+ 12      private final ExchangeRates rates;
+ 13  
+ 14      public Invoice(final ExchangeRates rates) {
+ 15          this.rates = rates;
+ 16      }
+ 17  
+ 18      @Override
+ 19      public int totalInEuroCents(final List&lt;Integer&gt; linesInPence) {
+ 20          final int pence = linesInPence.stream().mapToInt(Integer::intValue).sum();
+<mark> 21          final BigDecimal rate = rates.eurosPerPound();</mark>
+ 22          return BigDecimal.valueOf(pence).multiply(rate).setScale(0, RoundingMode.HALF_UP).intValueExact();
+ 23      }
+ 24  }</pre></figure></main><aside class="notes">The adding up and the rounding stay the same. Only the line that gets the rate changes. It asks the rates the invoice was given, so in the test, it gets the stand-in's one euro seventeen.</aside><audio class="voice" preload="none" src="replacing-hard-wired-dependencies.deck-voice/fa28c8c4d639b6d2.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test runs</h1><div class="rule"></div><p class="scene-text">We run the same test. Every test passes, in about a second, with no network and no account.</p><p class="callout">Same test, same stand-in: now it runs in a second, with no network and no account.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 7, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:replacing-hard-wired-dependencies:test"}
 [0.0, "o", "$ ./gradlew :lessons:replacing-hard-wired-dependencies:test\r\n"]
 [5.347, "o", "InvoiceTest > anEmptyInvoiceCostsNothing() \u001b[32mPASSED\u001b[0m\r\n"]
