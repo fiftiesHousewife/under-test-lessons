@@ -16,8 +16,10 @@ weld-junit = "5.0.3.Final"
 # Weld 7 implements CDI 5; weld-junit 5.0.3 brings Weld 6, so the Weld BOM lifts it to 7.
 weld = "7.0.0.Final"
 jakarta-cdi = "5.0.0"
-testcontainers = "2.0.5"
 postgresql = "42.7.14"
+# A real PostgreSQL server for tests, started from binaries shipped in jars: no Docker, no install.
+embedded-postgres = "2.2.3"
+embedded-postgres-binaries = "19.0.0"
 h2 = "2.5.252"
 # Liquibase 5 is under the Functional Source License (FSL-1.1-ALv2), which becomes Apache 2.0 after two years.
 liquibase = "5.0.4"
@@ -98,9 +100,10 @@ wiremock = { module = "org.wiremock:wiremock", version.ref = "wiremock" }
 weld-junit5 = { module = "org.jboss.weld:weld-junit5", version.ref = "weld-junit" }
 weld-core-bom = { module = "org.jboss.weld:weld-core-bom", version.ref = "weld" }
 jakarta-cdi-api = { module = "jakarta.cdi:jakarta.cdi-api", version.ref = "jakarta-cdi" }
-testcontainers-postgresql = { module = "org.testcontainers:testcontainers-postgresql", version.ref = "testcontainers" }
-testcontainers-junit-jupiter = { module = "org.testcontainers:testcontainers-junit-jupiter", version.ref = "testcontainers" }
 postgresql = { module = "org.postgresql:postgresql", version.ref = "postgresql" }
+embedded-postgres = { module = "io.zonky.test:embedded-postgres", version.ref = "embedded-postgres" }
+embedded-postgres-binaries-bom = { module = "io.zonky.test.postgres:embedded-postgres-binaries-bom", version.ref = "embedded-postgres-binaries" }
+embedded-postgres-binaries-darwin-arm64v8 = { module = "io.zonky.test.postgres:embedded-postgres-binaries-darwin-arm64v8" }
 liquibase-core = { module = "org.liquibase:liquibase-core", version.ref = "liquibase" }
 h2 = { module = "com.h2database:h2", version.ref = "h2" }
 openfeature-sdk = { module = "dev.openfeature:sdk", version.ref = "openfeature" }
@@ -174,4 +177,6 @@ instancio-junit = { module = "org.instancio:instancio-junit", version.ref = "ins
 
 [plugins]
 java-conventions = { id = "io.github.fiftieshousewife.java-conventions", version.ref = "java-conventions" }
+# The Gradle PIT plugin, as the mutation testing lessons show it for your own build
+pitest = { id = "info.solidsoft.pitest", version.ref = "gradle-pitest-plugin" }
 gatling = { id = "io.gatling.gradle", version.ref = "gatling-gradle" }

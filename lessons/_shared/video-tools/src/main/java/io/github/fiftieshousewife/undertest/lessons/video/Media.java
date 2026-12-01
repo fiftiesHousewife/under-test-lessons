@@ -6,9 +6,11 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Comparator;
 import java.util.List;
+import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import io.github.fiftieshousewife.undertest.lessons.video.maps.TestMap;
 import io.github.fiftieshousewife.undertest.lessons.video.maps.TestMaps;
+import io.github.fiftieshousewife.undertest.lessons.video.pictures.Cast;
 
 /* Where a lesson's deck and the files it is built from live: lessons/<id>/media/<id>.*. */
 record Media(Path root, String lesson) {
@@ -52,14 +54,28 @@ record Media(Path root, String lesson) {
         return Slides.read(file(".slides.md"), sharedSlides());
     }
 
-    /* The lesson's slides, each diagram drawn from the lesson's test map; with no diagrams, the map isn't read. */
+    /*
+     * The lesson's slides as its deck shows them: each picture the person this lesson shows ({@link Cast}), and each
+     * diagram drawn from the lesson's test map; with no diagrams, the map isn't read.
+     */
     Slides drawnSlides() {
-        final Slides slides = slides();
+        final Slides slides = cast(slides());
         if (slides.diagramViews().isEmpty()) {
             return slides;
         }
         final TestMap map = TestMaps.read(file(MAP));
         return new Slides(drawn(slides.intro(), map), drawn(slides.closing(), map));
+    }
+
+    /* The slides, each picture chosen for this lesson from the drawings of it there are. */
+    private Slides cast(final Slides slides) {
+        final List<Slide> all = Stream.concat(slides.intro().stream(), slides.closing().stream()).toList();
+        final List<String> chosen = Cast.choose(lesson, all.stream().map(slide -> slide.heading().picture()).toList(),
+                pictureFolders());
+        final List<Slide> pictured = IntStream.range(0, all.size()).mapToObj(i -> all.get(i).pictured(chosen.get(i)))
+                .toList();
+        final int intro = slides.intro().size();
+        return new Slides(pictured.subList(0, intro), pictured.subList(intro, all.size()));
     }
 
     private static List<Slide> drawn(final List<Slide> slides, final TestMap map) {

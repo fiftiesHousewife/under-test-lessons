@@ -1,6 +1,5 @@
-$ ./gradlew :lessons:real-databases-in-tests:test :lessons:real-databases-in-tests:integrationTest
+$ ./gradlew :lessons:real-databases-in-tests:test
+RealPostgresTest > customersWhoNeverOrderedComeFirst() PASSED
 InMemoryDatabaseTest > customersWhoNeverOrderedComeFirst() PASSED
 PostgresNullOrderingAnswerTest > customersWhoNeverOrderedComeFirstWhenNullsSortAsOnPostgres() PASSED
-All 2 tests passed.
-RealPostgresTest > customersWhoNeverOrderedComeFirst() PASSED
-1 test passed.
+All 3 tests passed.

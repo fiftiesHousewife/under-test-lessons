@@ -6,6 +6,8 @@ plugins {
 // apply only to the classes a change touched.
 //   ./gradlew :lessons:coverage-of-changed-code:pitest -Pcode=today   the change's weak test: planted bugs survive
 //   ./gradlew :lessons:coverage-of-changed-code:pitest                the stronger test: every planted bug caught
+//   ./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification -PwholeModule   the old gate: it fails
+//   ./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification                the changed classes only
 
 // The classes the change touched. In CI, and on your own machine, the build asks git what the branch changed:
 //   ./gradlew :lessons:coverage-of-changed-code:pitest -PchangedSince=origin/main
@@ -54,19 +56,26 @@ tasks.test {
     outputs.upToDateWhen { false }
 }
 
-// The coverage gate counts only the changed classes, and asks for every line of them to run.
+// The coverage gate counts only the changed classes, and asks for every line of them to run. With -PwholeModule it
+// stays as the team had it: every class, and the usual 80% of lines.
+val wholeModule = providers.gradleProperty("wholeModule").isPresent
 tasks.jacocoTestCoverageVerification {
-    val changed = sourceSets.main.get().output.classesDirs.asFileTree
-        .matching { changedClasses.forEach { include("**/$it.class", "**/$it$*.class") } }
-    classDirectories.setFrom(changed)
-    violationRules {
-        rule {
-            limit {
-                counter = "LINE"
-                minimum = "1.0".toBigDecimal()
+    dependsOn(tasks.test)
+    if (!wholeModule) {
+        val changed = sourceSets.main.get().output.classesDirs.asFileTree
+            .matching { changedClasses.forEach { include("**/$it.class", "**/$it$*.class") } }
+        classDirectories.setFrom(changed)
+        violationRules {
+            rule {
+                limit {
+                    counter = "LINE"
+                    minimum = "1.0".toBigDecimal()
+                }
             }
         }
     }
+    val passed = if (wholeModule) "every class has enough lines run" else "every line of the changed classes ran"
+    doLast { logger.quiet("Coverage gate passed: $passed.") }
 }
 
 // The exercise's answer (answer/*AnswerTest): `./gradlew :lessons:coverage-of-changed-code:pitest -Pcode=answer` runs

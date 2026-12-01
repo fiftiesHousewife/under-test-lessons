@@ -6,7 +6,8 @@ Wisconsin, which named fuzz testing); Jazzer's README and repository history (a 
 the JVM by Code Intelligence, built on libFuzzer, public since 2021, Apache 2.0; @FuzzTest needs JUnit 5.9 or later;
 JAZZER_FUZZ=1 fuzzes, an ordinary test run replays the inputs kept beside the test); Maven Central
 (com.code-intelligence:jazzer-junit 0.30.0, February 2026); the LLVM libFuzzer documentation (coverage-guided
-mutation).
+mutation); the Java documentation of java.lang.instrument (an agent jar's manifest names its Premain-Class, and the
+-javaagent option starts it before the program's main method).
 
 ## intro: Fuzzing
 - The problem: old code crashes on a line its tests never tried
@@ -16,7 +17,7 @@ Picture: road
 Say: Here, we look at fuzzing. [pause 600ms] A fuzzer is a program that writes test inputs for you: thousands every
   second, most of them nonsense. It keeps going until one of them crashes the code. Code that reads files is a good
   place to start, because real files hold lines its tests never tried. The tool is Jazzer, a fuzzer for Java, and it
-  runs inside JUnit.
+  runs inside JUnit. We'll see an old reader whose tests all pass, and a line Jazzer writes that crashes it.
 
 ## intro: Our example: a courier's parcel labels
 - Old code that reads a courier's label file
@@ -28,25 +29,25 @@ Say: Our example is old code that reads a courier's label file. Each line holds 
   grams, with a semicolon between each. The reader must do one of two things: read the line, or refuse it and say
   why. Its tests are lines a person typed, years ago, and every one of them looks like a real label.
 
-## intro: When to fuzz
-- Code that reads input it doesn't control: files, messages, requests
-- Old parsers and decoders, before you change them
-- Alongside example tests, not instead of them
-Picture: map
-Say: When should you fuzz? [pause 1s] Whenever code reads input it doesn't control: files, messages, requests from
-  outside. Old parsers and decoders most of all, before you change them. [pause 600ms] And fuzz alongside example
-  tests, not instead of them: a fuzzer finds crashes, not wrong answers, unless you give it a rule to check.
+## intro: What the example tests cover
+- One input each, and the answer expected
+- Three lines a person typed
+- Every postcode in them has its space
+Diagram: The example tests
+Say: Look at what the example tests cover. An example test gives the code one input, and checks one answer. Here, the
+  inputs are three lines a person typed, so every postcode in them has a space in the middle. The reader takes the
+  postcode's area up to that space. A line with no space in its postcode is outside anything the tests try.
 
-## intro: Example tests and a fuzz test
-- An example test: one input, and the answer we expect
-- A fuzz test: any input at all, and a rule that must always hold
-- Our rule: read the line, or refuse it
+## intro: What the fuzz test covers
+- The same reader, inside the frame
+- Jazzer writes the lines, any lines at all
+- A rule that must always hold: read the line, or refuse it
 - Any other exception fails the test
-Picture: magnifier
-Say: An example test gives the code one input, and checks one answer. A fuzz test works the other way round. It takes
-  any input the fuzzer hands it, and checks a rule that must hold every time. [pause 600ms] Our rule is the reader's
-  own job: read the line, or refuse it. If any other exception escapes, such as an index out of bounds, the test
-  fails.
+Diagram: The fuzz test
+Say: A fuzz test works the other way round. The same reader is inside its frame, but Jazzer writes the lines, any lines
+  at all. So the test can't know each answer. Instead, it checks a rule that must hold every time. [pause 600ms] Our
+  rule is the reader's own job: read the line, or refuse it. If any other exception escapes, such as an index out of
+  bounds, the test fails.
 
 ## intro: What a crash means here
 - In Java, an exception the code never expected escapes
@@ -83,6 +84,15 @@ Say: A fuzz test runs in two ways. [pause 600ms] When we ask it to search, Jazze
   after.
 
 Include: how-we-build
+
+## closing: When to fuzz
+- Code that reads input it doesn't control: files, messages, requests
+- Old parsers and decoders, before you change them
+- Alongside example tests, not instead of them
+Picture: map
+Say: When should you fuzz? [pause 1s] Whenever code reads input it doesn't control: files, messages, requests from
+  outside. Old parsers and decoders most of all, before you change them. [pause 600ms] And fuzz alongside example
+  tests, not instead of them. A fuzzer finds crashes, not wrong answers, unless you give it a rule to check.
 
 ## closing: Where fuzzing came from
 - Barton Miller's class at the University of Wisconsin, in 1988

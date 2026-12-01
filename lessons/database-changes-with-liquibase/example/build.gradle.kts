@@ -3,42 +3,24 @@ plugins {
 }
 
 // Database changes with Liquibase: every change in the changelog applied to real PostgreSQL in a test, before production.
-// Container tests live in their own suite, integrationTest, and skip themselves where there is no container runtime.
-//   ./gradlew :lessons:database-changes-with-liquibase:test integrationTest -Pcode=today   today's change: PostgreSQL refuses it
-//   ./gradlew :lessons:database-changes-with-liquibase:test integrationTest                the fixed change: both databases take it
+//   ./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today   today's change: PostgreSQL refuses it
+//   ./gradlew :lessons:database-changes-with-liquibase:test                the fixed change: both databases take it
 dependencies {
     implementation(libs.liquibase.core)
-}
-
-testing {
-    suites {
-        named<JvmTestSuite>("test") {
-            dependencies {
-                implementation(libs.h2)
-            }
-        }
-        // The plugin's integrationTest suite, which check runs, with the unit tests' libraries; it adds the containers.
-        named<JvmTestSuite>("integrationTest") {
-            dependencies {
-                implementation(libs.testcontainers.postgresql)
-                implementation(libs.testcontainers.junit.jupiter)
-                implementation(libs.postgresql)
-            }
-        }
-    }
-}
-
-tasks.withType<Test>().configureEach {
-    systemProperty("code", providers.gradleProperty("code").getOrElse("fixed"))
-    // The PostgreSQL image container tests start: a company's own, from its registry, with -PpostgresImage=<name>.
-    systemProperty("postgres.image", providers.gradleProperty("postgresImage").getOrElse("postgres:17-alpine"))
-    outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
+    testImplementation(libs.h2) // H2, the in-memory database the developers use
+    testImplementation(libs.postgresql)
+    testImplementation(libs.embedded.postgres) // real PostgreSQL, from binaries in jars: no Docker
+    testImplementation(enforcedPlatform(libs.embedded.postgres.binaries.bom)) // the PostgreSQL version: 19
+    testRuntimeOnly(libs.embedded.postgres.binaries.darwin.arm64v8) // Apple silicon Macs; amd64 comes by default
 }
 
 // `-Pcode=answer` runs today's changelog with the exercise's answer (answer/*AnswerTest, the SQL Liquibase would send
 // PostgreSQL, written out with no database), which -Pcode=today leaves out.
+val code = providers.gradleProperty("code").getOrElse("fixed")
 tasks.test {
-    if (providers.gradleProperty("code").orNull == "today") {
+    systemProperty("code", code)
+    if (code == "today") {
         filter { excludeTestsMatching("*AnswerTest") }
     }
+    outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
 }

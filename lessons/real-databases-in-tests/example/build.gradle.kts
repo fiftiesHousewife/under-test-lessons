@@ -2,39 +2,24 @@ plugins {
     alias(libs.plugins.java.conventions)
 }
 
-// Real databases in tests: the same repository tested on an in-memory database, and on real PostgreSQL in a container.
-// Container tests live in their own suite, integrationTest, and skip themselves where there is no container runtime.
-//   ./gradlew :lessons:real-databases-in-tests:test integrationTest -Pcode=today   today's query: only PostgreSQL fails
-//   ./gradlew :lessons:real-databases-in-tests:test integrationTest                the fixed query: both databases agree
-testing {
-    suites {
-        named<JvmTestSuite>("test") {
-            dependencies {
-                implementation(libs.h2)
-            }
-        }
-        // The plugin's integrationTest suite, which check runs, with the unit tests' libraries; it adds the containers.
-        named<JvmTestSuite>("integrationTest") {
-            dependencies {
-                implementation(libs.testcontainers.postgresql)
-                implementation(libs.testcontainers.junit.jupiter)
-                implementation(libs.postgresql)
-            }
-        }
-    }
-}
-
-tasks.withType<Test>().configureEach {
-    systemProperty("code", providers.gradleProperty("code").getOrElse("fixed"))
-    // The PostgreSQL image container tests start: a company's own, from its registry, with -PpostgresImage=<name>.
-    systemProperty("postgres.image", providers.gradleProperty("postgresImage").getOrElse("postgres:17-alpine"))
-    outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
+// Real databases in tests: the same query tested on an in-memory database, and on real PostgreSQL started by the test.
+//   ./gradlew :lessons:real-databases-in-tests:test -Pcode=today   today's query: H2 passes, PostgreSQL fails
+//   ./gradlew :lessons:real-databases-in-tests:test                the fixed query: both databases agree
+dependencies {
+    testImplementation(libs.h2) // H2, a database held in memory
+    testImplementation(libs.postgresql)
+    testImplementation(libs.embedded.postgres) // real PostgreSQL, from binaries in jars: no Docker
+    testImplementation(enforcedPlatform(libs.embedded.postgres.binaries.bom)) // the PostgreSQL version: 19
+    testRuntimeOnly(libs.embedded.postgres.binaries.darwin.arm64v8) // Apple silicon Macs; amd64 comes by default
 }
 
 // `-Pcode=answer` runs today's query with the exercise's answer (answer/*AnswerTest, on H2 told to sort nulls as
 // PostgreSQL does), which -Pcode=today leaves out.
+val code = providers.gradleProperty("code").getOrElse("fixed")
 tasks.test {
-    if (providers.gradleProperty("code").orNull == "today") {
+    systemProperty("code", code)
+    if (code == "today") {
         filter { excludeTestsMatching("*AnswerTest") }
     }
+    outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
 }

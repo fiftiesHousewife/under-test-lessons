@@ -71,4 +71,15 @@ class LessonCaptureTest {
                 .hasMessage("`echo /Users/someone/secrets` didn't run properly, so its output isn't kept: its output"
                         + " shows a personal path: ~/secrets");
     }
+
+    @Test
+    void keepsNothingFromARunInWhichEveryTestWasSkipped() throws IOException {
+        lesson("## Scene 1: runs\nrun_live \"echo 'No tests ran; 3 skipped.'\"\n");
+
+        assertAll(
+                () -> assertThatThrownBy(() -> capture.capture("demo")).isInstanceOf(LessonCapture.Refused.class)
+                        .hasMessageEndingWith("every test was skipped and none ran (no container runtime, or a missing"
+                                + " service)"),
+                () -> assertThat(LessonCapture.folder(root, "demo").resolve("01.txt")).doesNotExist());
+    }
 }

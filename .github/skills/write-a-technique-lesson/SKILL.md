@@ -14,7 +14,7 @@ tools or process (a deck about our own process is separate work). Every lesson f
 listed in [the lessons README](../../../lessons/README.md#how-every-lesson-runs), so most of the work is filling it in. The reader is an engineer who has never used
 the technique; the lesson must make its value obvious in a few minutes. Words follow [GLOSSARY.md](../../../GLOSSARY.md).
 Good models: `lessons/recorded-http-responses/` (a library added to the build), `lessons/nested-tests/` (nothing to
-add), `lessons/real-databases-in-tests/` (container tests).
+add), `lessons/real-databases-in-tests/` (a real database started inside the test).
 
 ## 1. Design it first (one table row)
 
@@ -36,7 +36,8 @@ src/test/java/.../<package>/
     <Things>.java                                  picks the version: "today".equals(System.getProperty("code"))
     <Weak>Test.java                                comment starts "BEFORE: ..."
     <Strong>Test.java                              comment starts "AFTER: ..."
-src/integrationTest/java/...                       only for container tests; @Testcontainers(disabledWithoutDocker = true)
+    <Real...>Test.java                             a real database, if any: started inside the test from a library
+                                                   (embedded PostgreSQL), no container, never skipped
 ```
 
 The build file passes the switch to the tests, always reruns them, and leaves today's code out of coverage:

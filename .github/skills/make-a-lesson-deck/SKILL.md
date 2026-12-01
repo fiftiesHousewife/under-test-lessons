@@ -72,8 +72,8 @@ Arguments with spaces go in double quotes; a pattern's doubled backslash means a
 its output in `media/<id>.outputs/` (commit it): `01.txt`, `02.txt` and so on, with a cast of each (`01.cast`) for the
 deck to play. Run it again after changing the lesson's code or its live commands; `./gradlew check` fails a live
 command without its output. A README's exercise answer command (`-Pcode=answer`) is kept as `answer.txt`. A lesson
-whose run needs a container runtime can make its casts from outputs kept elsewhere with `-PfromKept -Plesson=<id>`;
-`-Plist` prints every lesson's live commands without running them.
+whose run can't start on the capturing machine can make its casts from outputs kept elsewhere with
+`-PfromKept -Plesson=<id>`; `-Plist` prints every lesson's live commands without running them.
 
 - **Each live run fits one screen:** 36 rows of 150 columns, counting its command and the lines that wrap, and the
   checks fail one that doesn't. The capture takes out Gradle's blank lines and general advice; if a run is still too
@@ -81,7 +81,8 @@ whose run needs a container runtime can make its casts from outputs kept elsewhe
   `isEqualTo` on a list, rather than a long matcher's report).
 - **A task whose output a run shows always runs** (`outputs.upToDateWhen { false }`, or `--rerun`): a task skipped as
   up to date prints nothing.
-- **Container lessons** need a container runtime for a true capture; Testcontainers fetches its image itself.
+- **Database lessons** start real PostgreSQL inside the test, from jars: a true capture needs only a machine that lets
+  PostgreSQL start (some sandboxes refuse its shared memory, and then the tests fail, as they should).
 
 ## Check
 
@@ -112,7 +113,8 @@ the closing slides after them.
   `-PlessonSlideCss`.
 - **Picture sets:** `-PlessonPictures=<folder>` uses pictures from that folder by name before the shared ones.
   `pictures/ink/`, the default, is generated: each picture is a hand-drawn figure from `slides/figures/` (Open Peeps,
-  public domain) chosen by the kind of slide. Adding a picture name to the colour set? Map it to a figure and its words
+  public domain), one of five people who can stand for the kind of slide, and each deck shows its own people, chosen from
+  its lesson's id (`Cast`). Adding a picture name to the colour set? Map it to a figure and its words
   in the video tools' `Roles` (package `pictures`) and rerun `./gradlew :lessons:video-tools:composePictures`.
 
 What goes on the slides is in [write-lesson-slides-and-narration](../write-lesson-slides-and-narration/SKILL.md).

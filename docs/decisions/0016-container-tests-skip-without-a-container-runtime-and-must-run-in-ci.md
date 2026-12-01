@@ -1,12 +1,12 @@
 ---
-status: accepted
+status: superseded by 0044
 decision-makers: Lessons maintainers
 group: How lessons are built
 ---
 
 # Container tests skip without a container runtime, and must run in CI
 
-**Decided by:** Lessons maintainers · **Status:** accepted
+**Decided by:** Lessons maintainers · **Status:** superseded by [Lessons start real services inside the test, and fail loudly](0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md)
 
 ## Context and Problem Statement
 

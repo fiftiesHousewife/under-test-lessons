@@ -93,7 +93,9 @@ is missing; with other assistants, run it once after cloning.
 | New tools are Java Gradle tasks; Python only where the voice library needs it ([decision](docs/decisions/0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md)) | Review |
 | Ids use the `io.github.fiftieshousewife` namespace | Review |
 
-Tests that need a container go in the `integrationTest` source set, and skip themselves where there's no container runtime.
+Tests that need a real service start it inside the test from a library in the repository manager (embedded PostgreSQL
+for a database), in the ordinary `test` suite, and fail loudly if it can't start: no lesson needs a container runtime,
+and nothing skips ([decision](docs/decisions/0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md)).
 
 ## Before you finish
 Check every slide and narration you changed against [GLOSSARY.md](GLOSSARY.md), its word list and its "Writing

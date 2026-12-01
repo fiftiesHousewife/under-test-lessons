@@ -41,6 +41,15 @@ class CleanOutputTest {
     }
 
     @Test
+    void refusesARunInWhichEveryTestWasSkipped() {
+        assertAll(
+                () -> assertThat(CleanOutput.problem("> Task :x:test\nNo tests ran; 3 skipped.")).contains(
+                        "every test was skipped and none ran (no container runtime, or a missing service)"),
+                () -> assertThat(CleanOutput.problem("ATest > works() PASSED\nNo tests ran; 2 skipped.")).isEmpty(),
+                () -> assertThat(CleanOutput.problem("ATest > works() FAILED\nNo tests ran; 1 skipped.")).isEmpty());
+    }
+
+    @Test
     void showsAtMostOneHundredAndSixtyCharactersOfAPersonalPathLine() {
         assertThat(CleanOutput.problem("/home/someone " + "x".repeat(300)).orElseThrow())
                 .hasSize("its output shows a personal path: ".length() + 160);

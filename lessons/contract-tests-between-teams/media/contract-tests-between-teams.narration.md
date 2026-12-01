@@ -20,21 +20,24 @@ Written to be spoken.
    fields the order screen reads, so they pass after the rename too. The break would show only when the two services
    meet.
 7. The strong tests start with the consumer. Two annotations at the top hand the test to Pact, and name the provider,
-   the stock service. The order screen's team writes down each answer it relies on, as an interaction in a pact. Given
-   three kettles in stock, a request for the kettle gets a 200 status code. Below it, Pact stands in for the stock
-   service with exactly these answers, runs the client against them, and writes the pact file.
-8. This is the pact file, the agreement both teams check. The answer holds the field available, and a matching rule
+   the stock service. Below them, the order screen's team writes down an answer it relies on, as an interaction in a
+   pact. Given three kettles in stock, a request for the kettle gets 200, which means OK. The body holds the item's
+   code, and a whole number called available.
+8. Next, the test that runs the client. Pact stands in for the stock service, on a free port, with exactly the answers
+   in the pact. The client asks for the kettle, and the test checks what it read. When the run ends, Pact writes the
+   pact file.
+9. This is the pact file, the agreement both teams check. The answer holds the field available, and a matching rule
    says it must be a whole number. Below the pact, a copy step in the build file stands in for publishing it. In a
    company, the order screen's build publishes the pact to the package repository, as a versioned artifact, numbered
    with the order screen's own version. Builds already publish their libraries there, so there is no new service to
    run. Here, a folder stands in for the package repository.
-9. And the provider's strong test. It names the version of the pact it checks, 1.0.0. That is how the provider's build
+10. And the provider's strong test. It names the version of the pact it checks, 1.0.0. That is how the provider's build
     pins each consumer version it supports. It reads the pact from that folder, starts the real stock service, and
-    replays each interaction against it. A provider state, such as three kettles in stock, is a method that sets up the
-    data the interaction needs.
-10. We run every test against today's stock service. Both teams' weak tests pass, and so does the order screen's pact
+    replays each interaction against it. The provider state, three kettles in stock, is the method at the bottom. It
+    puts the kettles on the shelves first.
+11. We run every test against today's stock service. Both teams' weak tests pass, and so does the order screen's pact
     test. But the stock service fails the pact, and names the field. The answer has no field called available, only
     quantity in stock.
-11. Here is the fixed stock service. It keeps the field available, which the pact names, and sends the new name beside
+12. Here is the fixed stock service. It keeps the field available, which the pact names, and sends the new name beside
     it, until no supported version of the order screen reads the old one. We run the same tests. [pause 1s] Every test
     passes.

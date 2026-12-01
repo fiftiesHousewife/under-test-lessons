@@ -1,5 +1,6 @@
 package io.github.fiftieshousewife.undertest.lessons.video.capture;
 
+import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.Clock;
 import java.util.List;
@@ -49,7 +50,20 @@ public final class CaptureLessonOutputs {
     }
 
     private static List<String> lessons(final Path root, final String named) {
-        return "all".equals(named) ? LiveCommands.lessons(root) : List.of(named.split(","));
+        if ("all".equals(named)) {
+            return LiveCommands.lessons(root);
+        }
+        final List<String> lessons = List.of(named.split(","));
+        lessons.stream().filter(lesson -> !isLesson(root, lesson)).findFirst()
+                .ifPresent(missing -> {
+                    throw new NoSuchLesson(missing);
+                });
+        return lessons;
+    }
+
+    /* A lesson is a folder of lessons/ with a lesson.yaml; a folder a mistyped run once left is not. */
+    private static boolean isLesson(final Path root, final String lesson) {
+        return Files.isRegularFile(root.resolve("lessons").resolve(lesson).resolve("lesson.yaml"));
     }
 
     private static void list(final Path root, final List<String> lessons) {

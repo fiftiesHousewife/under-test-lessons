@@ -1,0 +1,56 @@
+# The test map of the spring-tests-in-slices deck: the delivery service's parts, the calls between them, and one view
+# for each test the lesson contrasts. A slide shows a view with "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The delivery service
+
+caller   customer    "A customer"
+code     controller  "DeliveryController"  "takes web requests"
+code     service     "DeliveryService"     "joins the parts"
+code     json        "DeliveryView"        "how Jackson writes it"
+code     repository  "DeliveryRepository"  "the query"
+code     client      "CourierClient"       "asks the courier"
+store    database    "Delivery database"
+external courier     "Courier's tracking"
+
+arrow customer -> controller
+arrow controller -> service
+arrow controller -> json
+arrow service -> repository
+arrow service -> client
+arrow repository -> database
+arrow client -> courier
+
+view The whole application
+caption The whole-application test starts every part. H2 stands in for the database, and WireMock for the courier.
+stand-in requests "Test code"  "sends real requests"     for customer
+stand-in h2       "H2"         "an in-memory database"   for database
+stand-in wiremock "WireMock"   "answers as the courier"  for courier
+frame "Whole-application test" controller service json repository client h2
+note json "date never read"
+
+view The web slice
+caption The web slice starts the controller and Spring's web layer. A Mockito stub answers for the service.
+stand-in mvc     "MockMvcTester"  "requests, with no server"  for customer
+stand-in mockito "Mockito stub"   "one fixed answer"          for service repository client database courier
+frame "Web slice" controller json
+note json "date not checked"
+
+view The data slice
+caption The data slice starts the repository and an in-memory database. Nothing else runs.
+stand-in rows "Test code"  "saves rows, runs the query"  for customer controller service json client courier
+stand-in h2   "H2"         "an in-memory database"       for database
+frame "Data slice" repository h2
+
+view The JSON slice
+caption The JSON slice starts only Jackson, set up as the application sets it up. It checks every field of one answer.
+stand-in tester "JacksonTester"  "asks for one answer's JSON"  for customer controller service repository client database courier
+frame "JSON slice" json
+note json "checks every field"

@@ -13,29 +13,41 @@ show libs.versions.toml "/jazzer/" gradle/libs.versions.toml
 note "Step 2: add it to the lesson, for the tests."
 show lessons/fuzzing/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 10
 
-## Scene 3: the code under test
+## Scene 3: step 3, Jazzer's agent jar
+note "Step 3: a small jar that starts Jazzer's *agent*, the part that watches which code each input reaches."
+show lessons/fuzzing/example/build.gradle.kts 20 36 "lesson build file" --mark 20-21,23,29-30
+
+## Scene 4: step 4, every test run starts with the agent
+note "Step 4: every test run starts Java with that jar as its agent, from a fresh start."
+show lessons/fuzzing/example/build.gradle.kts 41 62 "lesson build file" --mark 42-45,48,51,57-58
+
+## Scene 5: step 5, the fuzz task
+note "Step 5: a *fuzz* task, which turns searching on for the fuzz test."
+show lessons/fuzzing/example/build.gradle.kts 64 76 "lesson build file" --mark 67,73-75
+
+## Scene 6: the code under test
 note "The code under test: *today's* label reader."
 show TodaysLabelReader 12 24 "today's label reader" --zoom 20-22
 
-## Scene 4: the example tests
-note "The *example* tests: lines someone typed."
+## Scene 7: the example tests
+note "The *example* tests: lines a person typed."
 show LabelExamplesTest 12 31 "the example tests" --zoom 17-18
 
-## Scene 5: the fuzz test
+## Scene 8: the fuzz test
 note "The *fuzz* test: read the line, or refuse it. Nothing else."
 show LabelReaderFuzzTest 12 24 "the fuzz test" --zoom 16-23
 
-## Scene 6: the fuzzer finds a crash
+## Scene 9: the fuzzer finds a crash
 note "Fuzz today's reader:"
 run_live "./gradlew :lessons:fuzzing:fuzz -Pcode=today"
-callout "Jazzer found a line nobody wrote: an empty postcode crashes the reader."
+callout "Jazzer found a line no person would type: an empty postcode crashes the reader."
 
-## Scene 7: the crash, kept as a test
+## Scene 10: the crash, kept as a test
 note "Keep the line Jazzer found, and replay it in every test run:"
 run_live "./gradlew :lessons:fuzzing:test -Pcode=today"
 callout "The example tests pass. The kept line fails, naming the exception."
 
-## Scene 8: the fixed reader
+## Scene 11: the fixed reader
 note "The *fixed* reader refuses what it can't read:"
 show FixedLabelReader 17 29 "the fixed reader" --zoom 24-27
 run_live "./gradlew :lessons:fuzzing:test"

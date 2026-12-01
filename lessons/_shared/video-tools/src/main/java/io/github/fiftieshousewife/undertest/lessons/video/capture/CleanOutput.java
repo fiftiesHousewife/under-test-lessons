@@ -17,6 +17,8 @@ record CleanOutput(String root, String home) {
     private static final Pattern PERSONAL_PATH = Pattern.compile(
             "(?U)/Users/[^/\\s]+|/home/[^/\\s]+|[A-Z]:\\\\Users\\\\");
     private static final int SHOWN_CHARACTERS = 160;
+    private static final Pattern NONE_RAN = Pattern.compile("No tests ran; \\d+ skipped\\.");
+    private static final Pattern RESULT = Pattern.compile("(?m) (?:PASSED|FAILED)$");
 
     /* For a repository at this root, on this machine: the home folder from HOME, as a shell gives it. */
     static CleanOutput at(final String root, final String home) {
@@ -36,10 +38,16 @@ record CleanOutput(String root, String home) {
         return NOISE.stream().anyMatch(line::startsWith);
     }
 
-    /* Why a run's cleaned output can't be kept: Gradle couldn't start, or a personal path still shows. */
+    /*
+     * Why a run's cleaned output can't be kept: Gradle couldn't start, every test was skipped and none ran, or a
+     * personal path still shows.
+     */
     static Optional<String> problem(final String output) {
         if (output.contains("Gradle could not start your build")) {
             return Optional.of("Gradle could not start the build");
+        }
+        if (NONE_RAN.matcher(output).find() && !RESULT.matcher(output).find()) {
+            return Optional.of("every test was skipped and none ran (no container runtime, or a missing service)");
         }
         return TextLines.split(output).stream().filter(line -> PERSONAL_PATH.matcher(line).find()).findFirst()
                 .map(line -> "its output shows a personal path: " + TextLines.first(

@@ -4,8 +4,9 @@ import java.util.Map;
 import java.util.Set;
 
 /*
- * Which figure each picture gets, and the words in its bubble. The shared slides' pictures each have their own figure;
- * any other picture gets the example figure if it shows an example, or the explaining one. The words are a few, on two
+ * Which kind of figure each picture gets, and the words in its bubble. The shared slides' pictures each have their own
+ * kind; any other picture gets the example kind if it shows an example, or the explaining one. Several people can
+ * stand for each kind (figures/<kind>-<number>.svg). The words are a few, on two
  * short lines at most, saying what the slide is about; a picture with none has no bubble.
  */
 final class Roles {
@@ -34,7 +35,7 @@ final class Roles {
     private Roles() {
     }
 
-    /* The figure a picture of this name gets, by its file name without .svg. */
+    /* The kind of figure a picture of this name gets, by its file name without .svg. */
     static String figure(final String picture) {
         return FIGURES.getOrDefault(picture, EXAMPLES.contains(picture) ? "example" : "explaining");
     }

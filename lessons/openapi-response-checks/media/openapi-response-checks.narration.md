@@ -9,8 +9,8 @@ spoken.
 2. Step two. Add it as a test dependency of the lesson, beside REST Assured, which sends the requests.
 3. This is the published schema, written in YAML. It lists every path the service answers, every status code, and every
    field, with its type. Other teams build their code against this file, not against the service's code. Each status
-   code links to a schema of its own: a parcel for 200, and a problem for 404. The weight must be an integer, a whole
-   number. And a problem must have its error field.
+   code links to a schema of its own. A 200, which means OK, gets a parcel. A 404 gets a problem. The weight must be
+   an integer, a whole number. And a problem must have its error field.
 4. Here is the code under test, today's parcel service. It sends the weight as text, because a label printer wanted it
    that way. And a tidy-up renamed the error field to message. The schema stayed the same. So every team that reads the
    weight as a number, or looks for the error field, now breaks.

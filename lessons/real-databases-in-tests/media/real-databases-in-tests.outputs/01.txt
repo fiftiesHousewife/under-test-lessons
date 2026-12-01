@@ -1,6 +1,4 @@
-$ ./gradlew :lessons:real-databases-in-tests:test :lessons:real-databases-in-tests:integrationTest -Pcode=today
-InMemoryDatabaseTest > customersWhoNeverOrderedComeFirst() PASSED
-1 test passed.
+$ ./gradlew :lessons:real-databases-in-tests:test -Pcode=today
 RealPostgresTest > customersWhoNeverOrderedComeFirst() FAILED
     org.opentest4j.AssertionFailedError:
     Expecting actual:
@@ -11,4 +9,5 @@ RealPostgresTest > customersWhoNeverOrderedComeFirst() FAILED
       - element at index 0: expected "Bob" but was "Cy"
       - element at index 1: expected "Cy" but was "Ada"
       - element at index 2: expected "Ada" but was "Bob"
-1 test completed, 1 failed
+InMemoryDatabaseTest > customersWhoNeverOrderedComeFirst() PASSED
+2 tests completed, 1 failed

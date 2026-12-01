@@ -1,7 +1,7 @@
 # Using the lessons inside a company
 
 Corporate machines usually fetch nothing straight from the internet. Libraries come through the company's repository
-manager (such as Artifactory or Nexus), container images come from the company's own registry, browsers are installed
+manager (such as Artifactory or Nexus), container runtimes are rarely allowed on laptops, browsers are installed
 centrally, and traffic out goes through a proxy server. The lessons are built to work that way: this page lists what
 a company takes, everything the lessons fetch, and the settings that route it. The decisions behind it:
 
@@ -10,6 +10,7 @@ a company takes, everything the lessons fetch, and the settings that route it. T
 - [What runs inside a company is kept apart from what voices the decks](decisions/0026-what-runs-inside-a-company-is-kept-apart-from-what-makes-videos.md)
 - [Inside a company, a person records the voice](decisions/0027-inside-a-company-a-person-records-the-voice.md)
 - [Lessons are decks with their voice, and the videos are removed](decisions/0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md)
+- [Lessons start real services inside the test, and fail loudly](decisions/0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md)
 
 ## What a company takes, and what it runs
 
@@ -37,31 +38,32 @@ the compiler keeps the two apart.
 | Gradle itself | `services.gradle.org` (`gradle/wrapper/gradle-wrapper.properties`) | Point `distributionUrl` at the repository manager's copy of the Gradle distribution |
 | Libraries and Gradle plugins | Maven Central and the Gradle Plugin Portal (`settings.gradle.kts`) | A Gradle init script in `~/.gradle/init.d/` that replaces both with the repository manager |
 | JDK 25 | Only if none is installed: the Foojay resolver in `settings.gradle.kts` | Install the approved JDK, and set `org.gradle.java.installations.auto-download=false` |
-| Container images | Docker Hub, by default | The company's own registry: see [Container images](#container-images) |
+| Container images | Nothing: no lesson needs a container runtime | Nothing to do: see [No containers needed](#no-containers-needed) |
+| PostgreSQL for [real databases in tests](../lessons/real-databases-in-tests/README.md), [database changes with Liquibase](../lessons/database-changes-with-liquibase/README.md) and [black-box tests of a whole application](../lessons/black-box-tests/README.md) | Maven Central: embedded PostgreSQL ships the server in jars, one for each operating system (`embedded-postgres-binaries-*`, its version set by `embedded-postgres-binaries-bom`) | The repository manager, like any library: nothing more to do, and no container runtime needed |
 | Browser for slides and decks | Nothing: uses the installed Google Chrome | Name another approved browser with `lessonBrowser=<program>` |
 | Browser for browser tests (Playwright, planned) | Playwright downloads its own browsers on first use | Set `PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1` and launch the installed Chrome (`setChannel("chrome")`) |
 | Gatling's check for a newer version (the load tests lesson) | At the start of a run, Gatling asks Maven Central for its latest version number, to print a notice if there is one; it gives up after a second and carries on. Its warm-up request to its own website is switched off in the lesson's `gatling.conf` | Nothing to do: the run doesn't need the answer, and downloads nothing |
 
 Nothing else is fetched inside a company: the voice is never run there. Gatling's version check, above, only asks.
 
-## Container images
+## No containers needed
 
-Companies don't pull images from Docker Hub. They build their own, or ingest public ones into their own registry after
-scanning them, and tests use those. Two lessons start a container, both with PostgreSQL:
-[real databases in tests](../lessons/real-databases-in-tests/README.md) and
-[database changes with Liquibase](../lessons/database-changes-with-liquibase/README.md).
+No lesson needs Docker or any other container runtime. The three lessons with a real database,
+[real databases in tests](../lessons/real-databases-in-tests/README.md),
+[database changes with Liquibase](../lessons/database-changes-with-liquibase/README.md) and
+[black-box tests of a whole application](../lessons/black-box-tests/README.md), start real PostgreSQL inside the test
+with embedded PostgreSQL. Its binaries are jars, one for each operating system, fetched from the repository manager
+like any library: those for amd64 processors by default, and for Apple silicon Macs one more
+(`embedded-postgres-binaries-darwin-arm64v8`). A repository manager that proxies Maven Central has them all.
 
-- **Name your own image:** set `postgresImage` in `gradle.properties` (or pass `-PpostgresImage=`), for example
-  `registry.example.com/approved/postgres:17`. The tests treat it as a stand-in for the official PostgreSQL image, so it
-  must behave like it (same start-up, users and ports).
-- **Or prefix every image with your registry:** set `hub.image.name.prefix=registry.example.com/dockerhub-mirror/` in
-  `~/.testcontainers.properties`, and Testcontainers asks your registry for every image it would have pulled.
-- **Testcontainers' own clean-up container, Ryuk,** is an image too (`testcontainers/ryuk`). Either ingest it into
-  your registry as well, or switch it off with `TESTCONTAINERS_RYUK_DISABLED=true` where containers are cleaned up
-  some other way (as on CI agents that are thrown away after each build).
-- **No container runtime?** Container tests live in their own `integrationTest` suite and skip themselves, so every
-  other test still runs. Where the code only uses plain SQL, an in-memory database is enough; see
-  [When an in-memory database is enough](../lessons/in-memory-databases/README.md).
+The database tests never skip. If PostgreSQL can't start (a locked-down machine that forbids a local process its
+shared memory, say), they fail and print why, so a missing database can't pass for a working one
+([why](decisions/0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md)).
+
+If your production database is Oracle, SQL Server or DB2, embedded PostgreSQL stands in only for standard SQL. The
+routes to your real database inside a company (a container where allowed, a free developer edition packaged by IT, a
+shared test database, or CI only) are in
+[real databases in tests](../lessons/real-databases-in-tests/README.md#your-database-isnt-postgresql).
 
 ## Proxy servers
 
@@ -86,8 +88,6 @@ These lessons have been built and tested behind an authenticating proxy. What ne
 - **Keep `localhost` out of the proxy.** Several lessons start a small web server on the test machine (WireMock, the
   JDK's web server) and call it. Java skips the proxy for `localhost` by default; if your company sets
   `http.nonProxyHosts`, make sure it still includes `localhost|127.0.0.1`.
-- **Container images are pulled by the container runtime, not by Gradle.** Give Docker, Colima or Podman their own
-  proxy settings, or better, point them at the company registry, which needs none.
 
 ## Licences
 

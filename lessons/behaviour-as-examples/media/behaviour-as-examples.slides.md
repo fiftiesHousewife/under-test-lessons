@@ -54,10 +54,10 @@ Say: When should you write behaviour down as examples? [pause 1600ms] For rules 
 - Dan North introduced behaviour-driven development in 2006: given, when, then
 - Gojko Adzic's book Specification by Example, in 2011
 Picture: book
-Say: Ward Cunningham's tool Fit, in 2002, let customers write examples in tables and run them against the code. Dan
-  North introduced behaviour-driven development in 2006, with examples in the form [pause 400ms] given, [pause 500ms]
-  when, [pause 500ms] then. [pause 600ms] Cucumber is a tool for that way of working. And Gojko Adzic's book,
-  Specification by Example, in 2011, showed how teams work this way.
+Say: Ward Cunningham's tool Fit, in 2002, let customers write examples in tables and run them against the code. [pause
+  600ms] In 2006, Dan North introduced behaviour-driven development. Each example has three parts: given how things
+  stand, when something happens, then what should follow. [pause 600ms] Cucumber is a tool for that way of working. And
+  Gojko Adzic's book, Specification by Example, in 2011, showed how teams work this way.
 
 ## closing: Find out more
 - https://docs.junit.org/current/writing-tests/parameterized-classes-and-tests.html — JUnit's parameterised tests

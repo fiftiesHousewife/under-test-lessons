@@ -29,15 +29,18 @@ kind of slide needs a picture, in every lesson, in one style.
 
 Chosen: Open Peeps, because the figures look hand-drawn and consistent, and are public domain.
 The video tools' `composePictures` task makes the ink picture set from the figures in
-`lessons/_shared/slides/figures/`, one for each kind of slide (explaining, an example, comparing, why, how, an idea, how
-we build, when, history, find out more), each with a speech bubble of a few words. `lessonPictureFrame` frames them:
-soft (the default), none, or circle. [NOTICE](../../NOTICE) credits them. The colour set stays, for the colour look.
+`lessons/_shared/slides/figures/`, chosen by the kind of slide (explaining, an example, comparing, why, how, an idea, how
+we build, when, history, find out more), each with a speech bubble of a few words. Each kind has five people to choose
+from, and each lesson shows its own
+([Each lesson shows its own people, from a cast of fifty](0043-each-lesson-shows-its-own-people-from-a-cast-of-fifty.md)).
+`lessonPictureFrame` frames them: soft (the default), none, or circle. [NOTICE](../../NOTICE) credits them.
+The colour set stays, for the colour look.
 
 ### Consequences
 
 * Good, because the slides look finished, and the pictures cost nothing and need no permission.
-* Bad, because the same few figures appear in every lesson; [the backlog](../BACKLOG.md) plans different people in
-  different lessons, and objects on the slides about the subject.
+* Bad, because at first the same ten figures appeared in every lesson; a cast of fifty, chosen for each lesson, followed
+  ([0043](0043-each-lesson-shows-its-own-people-from-a-cast-of-fifty.md)).
 
 ### Confirmation
 

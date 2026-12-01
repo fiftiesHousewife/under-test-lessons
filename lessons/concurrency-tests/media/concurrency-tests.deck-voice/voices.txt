@@ -6,6 +6,7 @@
 255110977c7b438f.m4a voice 47ce4384ff36e9c8 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 2aa2958d2325a28b.m4a voice 5467e1651bef9a95 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 493f56ce97bba4ee.m4a voice 003aeacec6b1e79b kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
+4a34c5915533599f.m4a voice b44812508bcff907 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 4b8d65737f480c4c.m4a voice 33c7ee8b0f38ae0b kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 6bf3f0ba55fbffe6.m4a voice c9bf7de03ccbf986 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 99f39a926921c425.m4a voice 0eba6679725a6fd8 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
@@ -18,4 +19,3 @@ cb20085a358388bf.m4a voice 8bae40a1a9dbc648 kokoro-onnx-0.6.1/bf_emma/1.0/models
 d0992d112d0197cb.m4a voice 8edb349ba9755a8c kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 d0b408d061422508.m4a voice 27e641608fb0904d kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 dba73bcda20289ea.m4a voice 7f389aba3bceac84 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
-dd1893e7dd331d42.m4a voice a7c34cd0c73f6741 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7

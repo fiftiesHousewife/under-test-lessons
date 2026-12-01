@@ -20,7 +20,8 @@ Say: We're going to look at outside-in tests of an HTTP service: tests that call
 Picture: statement
 Say: Our example is a hotel booking service. Callers book a room for a number of nights, and a night costs 90 pounds, so
   2 nights cost 180. A booking for no nights must be refused. The status code of the answer tells the caller what
-  happened. 201 means created, so the room is booked. 400 means the request was refused.
+  happened. The service responds with 201, which means successfully created: the room is booked. Or it responds with
+  400, which means a bad request: the booking is refused.
 
 Include: how-we-build
 

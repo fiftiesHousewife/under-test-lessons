@@ -1,7 +1,6 @@
-$ ./gradlew :lessons:database-changes-with-liquibase:test :lessons:database-changes-with-liquibase:integrationTest -Pcode=today
-FailedChangeTest > aRefusedChangeSaysWhy() PASSED
-InMemoryChangesTest > everyChangeApplies() PASSED
-All 2 tests passed.
+$ ./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today
 RealPostgresChangesTest > everyChangeApplies() FAILED
     java.sql.SQLException: a database change failed: ERROR: type "tinyint" does not exist
-1 test completed, 1 failed
+FailedChangeTest > aRefusedChangeSaysWhy() PASSED
+InMemoryChangesTest > everyChangeApplies() PASSED
+3 tests completed, 1 failed

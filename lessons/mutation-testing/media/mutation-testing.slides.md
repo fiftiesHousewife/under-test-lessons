@@ -7,7 +7,8 @@ Sources: pitest.org (its home page, FAQ and basic concepts pages, for how PIT wo
 original name and Henry Coles's part); R. A. DeMillo, R. J. Lipton and F. G. Sayward, "Hints on Test Data Selection:
 Help for the Practicing Programmer", IEEE Computer, 1978; Y. Jia and M. Harman, "An Analysis and Survey of the
 Development of Mutation Testing", IEEE Transactions on Software Engineering, 2011 (the idea traced to Richard Lipton's
-1971 student paper).
+1971 student paper); gradle-pitest-plugin.solidsoft.info (the info.solidsoft.pitest plugin, its pitest task and its
+pitestVersion, junit5PluginVersion, targetClasses and outputFormats settings).
 
 ## intro: Mutation testing
 - The problem: every line runs, and most bugs slip through
@@ -26,6 +27,25 @@ Picture: basket
 Say: Our example is a small piece of code from an online shop. It works out the discount on an order. Orders of 50
   pounds or more get 5 percent off. Orders of 100 pounds or more get 10 percent off. And loyal customers get 2 percent
   more on top.
+
+## intro: What line coverage measures
+- Which lines of the code the tests ran
+- Here, every line: 100%
+- Never whether a test checked the answer
+Diagram: Line coverage
+Say: The calculator's tests run every line of it, so line coverage is 100 percent. But look at what line coverage
+  measures. Its frame is the code: which lines ran. It never asks whether a test checked the answer. A test that checks
+  nothing at all still counts. So a mistake at 50 pounds exactly can pass every test.
+
+## intro: How PIT works
+- It changes the compiled code in one small way: a planted bug
+- It runs the tests that reach that line
+- A test fails: caught. Every test passes: the bug survived
+Diagram: Mutation testing
+Say: PIT turns the question round. It judges the tests, not the code. PIT changes the compiled calculator in one small
+  way, such as greater than or equal to becoming just greater than. Each change is a mutation, a planted bug. Then it
+  runs the tests that reach that line. If a test fails, it caught the bug. If every test passes, the bug survived.
+  Then PIT puts the code back, and plants the next one.
 
 Include: how-we-build
 

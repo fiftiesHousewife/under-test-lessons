@@ -2,17 +2,25 @@
 
 **Gate only what a change touches: its classes must be fully covered, and every bug PIT plants in them caught.**
 
-On an old code base, overall coverage and mutation scores are low, and nobody can raise them at once. A whole-module
+On an old code base, overall coverage and mutation scores are low, and no team can raise them at once. A whole-module
 gate, such as the usual 80% line coverage, can never pass, so it gets turned off, and then nothing checks the new code
 either. The answer is to apply the gates only to what each change touched. Git lists the files a branch changed;
 [PIT](https://pitest.org/), the mutation testing tool, plants small bugs (mutations) only in those classes, so it stays
 quick; JaCoCo's coverage check counts only those classes; and a gate fails the build if any planted bug in them
-survives. This lesson builds on [Mutation testing](../mutation-testing/README.md), which explains PIT and sets it up
-for every lesson; here we only point it at the changed code.
+survives. This lesson builds on [Mutation testing](../mutation-testing/README.md), which explains PIT.
+
+To set it up in your own build, apply Gradle's own `jacoco` plugin and the
+[Gradle PIT plugin](https://gradle-pitest-plugin.solidsoft.info/) (`info.solidsoft.pitest`, in the version catalogue
+as `libs.plugins.pitest`), and point PIT's `targetClasses` at the changed classes:
+[`pit-and-jacoco-in-your-build.gradle.kts`](pit-and-jacoco-in-your-build.gradle.kts) has the blocks to copy. The
+lesson's own build gets the same `pitest` task from the plugin every lesson applies, and passes PIT the same choice as
+`--excludedClasses`: every class the change didn't touch.
 
 ## Run the example
 
 ```bash
+./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification -PwholeModule   # the old gate, every class: 27% of lines run, below its 80%, so it stops the build
+./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification                # the changed class only: every line runs, and the gate passes
 ./gradlew :lessons:coverage-of-changed-code:pitest -Pcode=today   # the change's weak test: 100% line coverage, but 5 of 11 planted bugs survive and the gate stops the build
 ./gradlew :lessons:coverage-of-changed-code:pitest                # the strong test: all 11 planted bugs caught, the gate passes
 ```
@@ -40,9 +48,8 @@ The example is an online shop's old pricing module, with no tests:
 
 - [`BulkDiscount`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/changedcode/BulkDiscount.java)
   is the change: 10 or more of an item get 5% off the line, 50 or more get 10%.
-- [`changed-classes.txt`](example/changed-classes.txt) lists the classes the change touched, and
-  [the build file](example/build.gradle.kts) reads it: PIT leaves every other class out (`--excludedClasses`), the gate after PIT, and the coverage
-  check's classes all come from it.
+- [The build file](example/build.gradle.kts) works out the classes the change touched: PIT leaves every other class
+  out (`--excludedClasses`), and the gate after PIT and the coverage check's classes come from the same list.
 - [`BulkDiscountWeakTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/changedcode/BulkDiscountWeakTest.java)
   is the "before" (`-Pcode=today`): the change's own test, which runs every new line and checks nothing exact.
 - [`BulkDiscountStrongTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/changedcode/BulkDiscountStrongTest.java)
@@ -52,16 +59,11 @@ Here the code stays the same and the change's test changes, so `-Pcode=today` ch
 
 ### Where the list comes from
 
-In CI the list is written from git before the build runs, comparing the branch with the main branch:
-
-```bash
-git diff --name-only origin/main...HEAD -- '*.java' | grep '/src/main/' \
-  | xargs -n1 basename | sed 's/\.java$//' > changed-classes.txt
-```
-
-It needs no extra service: CI checks out enough history to see the main branch (for example a full fetch, not a
-shallow one). The lesson keeps the list as a file, so it gives the same result on every run whatever the repository's
-own history. A team can just as well pass the list as a Gradle property, or point the build at the file git wrote.
+Given `-PchangedSince=origin/main`, the build asks git itself which Java files under `src/main/java` the branch
+changed, compared with the main branch (`git diff --name-only origin/main...HEAD`), and takes their class names. It
+needs no extra service: CI checks out enough history to see the main branch (for example a full fetch, not a shallow
+one). Without `changedSince`, the lesson names its example's change, `BulkDiscount`, so it gives the same result on
+every run whatever the repository's own history.
 
 ## Exercise
 

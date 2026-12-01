@@ -6,7 +6,7 @@ group: Using the lessons in a company
 
 # Every lesson works inside a company
 
-**Decided by:** Lessons maintainers · **Status:** accepted · **Replaces:** [Lessons download nothing at run time from outside a company's repository manager](0004-lessons-download-nothing-at-run-time-from-outside-a-companys-repository-manager.md) · **Updated by:** [Lessons are decks with their voice, and the videos are removed](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md): VHS is gone, so its exception no longer applies: every lesson is its voiced deck
+**Decided by:** Lessons maintainers · **Status:** accepted · **Replaces:** [Lessons download nothing at run time from outside a company's repository manager](0004-lessons-download-nothing-at-run-time-from-outside-a-companys-repository-manager.md) · **Updated by:** [Lessons are decks with their voice, and the videos are removed](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md): VHS is gone, so its exception no longer applies: every lesson is its voiced deck; and by [Lessons start real services inside the test, and fail loudly](0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md): PostgreSQL starts inside the test, so the Testcontainers exception no longer applies either
 
 ## Context and Problem Statement
 
@@ -48,6 +48,8 @@ The exceptions:
   with each release, rebranding the slides and revoicing around them, or uses the voiced decks, which need no recording.
 * **Testcontainers** may not work on Windows or without a container runtime. The container tests skip themselves there
   and must run in CI ([Container tests skip without a container runtime, and must run in CI](0016-container-tests-skip-without-a-container-runtime-and-must-run-in-ci.md)).
+  No longer an exception since [Lessons start real services inside the test, and fail loudly](0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md):
+  no lesson needs a container runtime.
 
 ### Consequences
 

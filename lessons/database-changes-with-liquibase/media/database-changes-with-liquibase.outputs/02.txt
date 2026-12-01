@@ -1,7 +1,6 @@
-$ ./gradlew :lessons:database-changes-with-liquibase:test :lessons:database-changes-with-liquibase:integrationTest
+$ ./gradlew :lessons:database-changes-with-liquibase:test
+RealPostgresChangesTest > everyChangeApplies() PASSED
 FailedChangeTest > aRefusedChangeSaysWhy() PASSED
 InMemoryChangesTest > everyChangeApplies() PASSED
 PostgresSqlAnswerTest > theLoyaltyLevelGetsATypePostgresHas(Path) PASSED
-All 3 tests passed.
-RealPostgresChangesTest > everyChangeApplies() PASSED
-1 test passed.
+All 4 tests passed.

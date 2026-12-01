@@ -10,8 +10,9 @@ closing slides have their own narration, in
    from the answer. Look at the request. It has no timeout, no limit on how long to wait, so Java's HTTP client will
    wait for ever. And when the connection fails, the client passes the error on, so the customer sees an error page.
 4. This is the weak test. A stand-in supplier, made with WireMock, answers at once. Once with 12 kettles
-   in stock, and once with an outage, 503. The shop handles both. But nothing tries a supplier that is slow, or one that
-   drops the connection. Real services do both, most often when they are busy.
+   in stock, and once with an outage: 503, which means the service is unavailable. The shop handles both. But nothing
+   tries a supplier that is slow, or one that drops the connection. Real services do both, most often when they are
+   busy.
 5. Now, the strong tests. The first makes the supplier answer 5 seconds late, with a fixed delay. The test allows the
    shop 3 seconds, and stops it there if it's still waiting, so a shop with no timeout can't hang the build. The second
    test runs 3 times, once for each fault: a connection reeset, [pause 400ms] an empty response, [pause 400ms] and an OK

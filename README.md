@@ -94,7 +94,7 @@ Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 | [Checking the requests your code sends](lessons/checking-outgoing-requests/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/checking-outgoing-requests.html) | [WireMock](https://wiremock.org/)'s verify | An amount in pounds and a missing header pass a test that checks only the answer; WireMock's verify finds both |
 | [Fake behind an interface](lessons/fake-behind-an-interface/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/fake-behind-an-interface.html) | Plain Java; [Mockito](https://site.mockito.org/) for the comparison | A mock test passes while a message is lost; an in-memory fake queue finds it |
 | [When an in-memory database is enough](lessons/in-memory-databases/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/in-memory-databases.html) | [H2](https://h2database.com) | Each test's fresh in-memory database finds the first invoice numbered 0, which a shared test database hid |
-| [Real databases in tests](lessons/real-databases-in-tests/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/real-databases-in-tests.html) | [Testcontainers](https://testcontainers.com/), [PostgreSQL](https://www.postgresql.org/), [H2](https://www.h2database.com/) | A query passes on H2 and fails on real PostgreSQL, started by Testcontainers |
+| [Real databases in tests](lessons/real-databases-in-tests/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/real-databases-in-tests.html) | [Embedded PostgreSQL](https://github.com/zonkyio/embedded-postgres), [PostgreSQL](https://www.postgresql.org/), [H2](https://www.h2database.com/) | A query passes on H2 and fails on real PostgreSQL, started by the test from jars; and how to reach Oracle, SQL Server or DB2 |
 | [Message consumers](lessons/message-consumers/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/message-consumers.html) | [Apache Artemis](https://artemis.apache.org), embedded | A hand-built message passes while a payment is lost; a real broker in the test finds it, and the dead-letter queue keeps the bad message (Kafka next) |
 | [Slow and failing dependencies](lessons/slow-and-failing-dependencies/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/slow-and-failing-dependencies.html) | [WireMock](https://wiremock.org/)'s delays and faults | A slow supplier hangs the shop and a reset connection crashes it; timeouts and a fallback answer "supplier unavailable" within a second |
 | [Mockito well used](lessons/mockito-well-used/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/mockito-well-used.html) | [Mockito](https://site.mockito.org/) | A test that mocks everything passes while the card gets the whole order back; an argument captor catches it |
@@ -117,7 +117,7 @@ Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 | Lesson | Tools | What you'll see |
 |---|---|---|
 | [Differential testing](lessons/differential-testing/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/differential-testing.html) | [JUnit](https://junit.org/) (no extra library) | An old calculator and its rewrite compared on all 5,000 weights find a mistyped price |
-| [Database changes with Liquibase](lessons/database-changes-with-liquibase/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/database-changes-with-liquibase.html) | [Liquibase](https://www.liquibase.com/), [Testcontainers](https://testcontainers.com/) | A change that works on the developers' database fails on real PostgreSQL, before production does |
+| [Database changes with Liquibase](lessons/database-changes-with-liquibase/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/database-changes-with-liquibase.html) | [Liquibase](https://www.liquibase.com/), [embedded PostgreSQL](https://github.com/zonkyio/embedded-postgres) | A change that works on the developers' database fails on real PostgreSQL, before production does |
 | [Feature flags](lessons/feature-flags/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/feature-flags.html) | [OpenFeature](https://openfeature.dev/) | New code behind an OpenFeature flag, tested both ways, before anyone switches it on |
 | [Load tests](lessons/load-tests/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/load-tests.html) | [Gatling](https://gatling.io/) | Every ordinary test passes, yet 30 shoppers at once make an old price service more than three times slower than the agreed limit; the fixed service stays well within it |
 
@@ -177,9 +177,8 @@ You need JDK 25. The Gradle wrapper fetches everything else: Gradle 9.9 itself, 
 lessons' READMEs show the `./gradlew` form, which Git Bash and WSL run as it is. Line endings are set by the
 repository's `.gitattributes`, so a lesson's saved files compare the same whatever your Git's `core.autocrlf` is.
 
-Each lesson's README says what to run and what you'll see. Lessons with container tests (the two database lessons)
-keep them in an `integrationTest` suite, which skips itself where there is no container runtime such as Docker
-Desktop, Colima or Podman, so everything else still runs everywhere.
+Each lesson's README says what to run and what you'll see. No lesson needs Docker or any container runtime: the
+lessons with a real database start PostgreSQL inside the test, from jars, and fail loudly if it can't start.
 
 ## Present it, rebrand it
 
@@ -226,11 +225,11 @@ How the decks are made, and the rules that keep them short and reliable, are in
 
 ## Using these lessons inside a company
 
-The lessons are built to run where everything comes through a company's repository manager, container images come
-from its own registry and traffic goes through a proxy server. [Using the lessons inside a company](docs/using-inside-a-company.md)
+The lessons are built to run where everything comes through a company's repository manager, containers aren't allowed
+on laptops, and traffic goes through a proxy server. [Using the lessons inside a company](docs/using-inside-a-company.md)
 says what a company takes and runs (the whole repository, but never the voice tools, and no AI tool),
-everything the lessons fetch and the settings that route it (the Gradle distribution, libraries, the JDK, your own
-container images, Testcontainers' clean-up image, proxy settings, the installed browser), licences, how to use the
+everything the lessons fetch and the settings that route it (the Gradle distribution, libraries, the JDK, the
+PostgreSQL binaries, proxy settings, the installed browser), licences, how to use the
 decks and their voice, how a person records a changed slide, and the links on slides.
 
 ## Working on this repo

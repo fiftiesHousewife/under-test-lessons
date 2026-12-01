@@ -13,7 +13,7 @@ TwoOrdersAnswerTest > twoOrdersInARowAreBothKept() FAILED
     Expecting actual:
       []
     to contain exactly (and in same order):
-      ["O-1001 C-42", "O-1002 C-43"]
+      ["O-1001 C-42 W-881 PEN-01 1", "O-1002 C-43 W-881 PEN-01 1"]
     but could not find the following elements:
-      ["O-1001 C-42", "O-1002 C-43"]
+      ["O-1001 C-42 W-881 PEN-01 1", "O-1002 C-43 W-881 PEN-01 1"]
 5 tests completed, 2 failed

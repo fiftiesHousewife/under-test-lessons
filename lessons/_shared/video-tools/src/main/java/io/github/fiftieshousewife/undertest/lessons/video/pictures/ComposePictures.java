@@ -9,13 +9,15 @@ import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 
 /**
- * Builds the black-and-white picture set: each slide's picture is a hand-drawn figure, chosen by the kind of slide,
- * with a speech bubble of a few words saying what the slide is about. Entry point: {@code ComposePictures <root>}.
+ * Builds the black-and-white picture set: each slide's picture is a hand-drawn person, one of several who can stand
+ * for the kind of slide, with a speech bubble of a few words saying what the slide is about. Entry point:
+ * {@code ComposePictures <root>}.
  *
- * <p>Reads the figures in {@code lessons/_shared/slides/figures/} and the picture names in
- * {@code lessons/_shared/slides/pictures/} (the colour set), and writes one picture of each name to
- * {@code pictures/ink/}. (Objects as small badges beside the figures were tried; at that size they read as smudges,
- * so figures stand alone.)
+ * <p>Reads the figures in {@code lessons/_shared/slides/figures/} ({@code <kind>-<number>.svg}) and the picture names
+ * in {@code lessons/_shared/slides/pictures/} (the colour set), and writes to {@code pictures/ink/} one picture of each
+ * name, with the first person, and a folder of the name holding the picture with each person, for a deck to choose
+ * from ({@link Cast}). (Objects as small badges beside the figures were tried; at that size they read as smudges, so
+ * figures stand alone.)
  */
 @Slf4j
 public final class ComposePictures {
@@ -41,17 +43,39 @@ public final class ComposePictures {
         log.info("{} pictures written to {}", written, INK);
     }
 
-    /* Writes a picture for every name in the colour set, and says how many. */
+    /* Writes a picture for every name in the colour set, with every person of its kind, and says how many names. */
     static int write(final Path root) throws IOException {
         final Path slides = root.resolve(SLIDES);
         final Path out = Files.createDirectories(root.resolve(INK));
         final List<String> names = names(slides.resolve("pictures"));
         for (final String name : names) {
-            final String figure = read(slides.resolve("figures").resolve(Roles.figure(name) + SVG));
-            Files.writeString(out.resolve(name + SVG), Picture.compose(figure, Roles.words(name)),
-                    StandardCharsets.UTF_8);
+            final List<Path> people = Cast.people(slides.resolve("figures"), Roles.figure(name));
+            if (people.isEmpty()) {
+                throw new IllegalStateException("No figure for " + Roles.figure(name) + " in " + slides);
+            }
+            write(people.getFirst(), name, out.resolve(name + SVG));
+            final Path drawings = emptied(out.resolve(name));
+            for (final Path person : people) {
+                write(person, name, drawings.resolve(String.valueOf(person.getFileName())));
+            }
         }
         return names.size();
+    }
+
+    /* The picture of this name drawn with this person's figure. */
+    private static void write(final Path person, final String name, final Path picture) throws IOException {
+        Files.writeString(picture, Picture.compose(read(person), Roles.words(name)), StandardCharsets.UTF_8);
+    }
+
+    /* The folder, made if missing, without the pictures it held, so a person taken out of the cast goes too. */
+    private static Path emptied(final Path folder) throws IOException {
+        Files.createDirectories(folder);
+        try (Stream<Path> files = Files.list(folder)) {
+            for (final Path file : files.filter(file -> file.toString().endsWith(SVG)).toList()) {
+                Files.delete(file);
+            }
+        }
+        return folder;
     }
 
     /* The colour set's picture names, in order, without the shared definitions. */

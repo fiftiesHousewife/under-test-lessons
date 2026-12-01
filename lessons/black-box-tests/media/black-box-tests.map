@@ -27,16 +27,16 @@ arrow tables -> database
 arrow client -> warehouse
 
 view The unit test
-caption The unit test builds the order rules itself. A list stands in for the code that saves orders.
+caption The unit test builds the order rules itself. A fake keeps orders, and a stub answers for the warehouse.
 stand-in test     "Test code"   "calls the class"      for customer handler
-stand-in list     "A list"      "keeps every order"    for tables database
-stand-in lambda   "A lambda"    "always has stock"     for client warehouse
+stand-in list     "A fake"      "a list that keeps every order"    for tables database
+stand-in lambda   "A stub"      "a lambda that always has stock"   for client warehouse
 frame "Unit test" taking
 
 view The black-box test
-caption The black-box test starts the whole service as it ships. The missing commit is inside its frame.
+caption The black-box test runs the whole service on real PostgreSQL. Only the other team's warehouse is stood in.
 stand-in rest     "REST Assured"  "sends real requests"       for customer
-stand-in h2       "H2"            "runs inside the test"      for database
 stand-in wiremock "WireMock"      "answers as the warehouse"  for warehouse
-frame "Black-box test" handler taking tables client
+frame "Black-box test" handler taking tables client database
 note tables "never commits"
+note database "real PostgreSQL, started by the test"

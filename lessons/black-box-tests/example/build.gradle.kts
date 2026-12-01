@@ -7,7 +7,10 @@ plugins {
 //   ./gradlew :lessons:black-box-tests:test                the fixed order service: every test passes
 dependencies {
     implementation(libs.jackson3.databind)
-    implementation(libs.h2)
+    implementation(libs.postgresql)
+    testImplementation(libs.embedded.postgres) // real PostgreSQL, from binaries in jars: no Docker
+    testImplementation(enforcedPlatform(libs.embedded.postgres.binaries.bom)) // the PostgreSQL version: 19
+    testRuntimeOnly(libs.embedded.postgres.binaries.darwin.arm64v8) // Apple silicon Macs; amd64 comes by default
     testImplementation(libs.rest.assured)
     testImplementation(libs.wiremock)
 }

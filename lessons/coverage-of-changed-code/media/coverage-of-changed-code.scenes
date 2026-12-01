@@ -5,41 +5,56 @@
 #   run_live "<command>"  a live run, played from its cast in coverage-of-changed-code.outputs/
 #   callout "<text>"      a boxed sentence saying what a result means
 
-## Scene 1: step 1, the list of changed classes
-note "Step 1: the build asks git what the branch changed. This lesson names its example change."
-show lessons/coverage-of-changed-code/example/build.gradle.kts 10 22 "lesson build file" --zoom 15-19
+## Scene 1: step 1, the version catalogue
+note "Step 1: JaCoCo, PIT, PIT's support for JUnit 5, and the Gradle PIT plugin, in the version catalogue."
+show libs.versions.toml "/^(jacoco|pitest|pitest-junit5|gradle-pitest-plugin)\\s=\\s.[0-9]|info\\.solidsoft\\.pitest/" gradle/libs.versions.toml
 
-## Scene 2: step 2, PIT on the changed classes only
-note "Step 2: PIT plants bugs only in the changed classes."
-show lessons/coverage-of-changed-code/example/build.gradle.kts 23 31 "lesson build file" --mark 24 --zoom 28-30
+## Scene 2: step 2, the plugins
+note "Step 2: in your own build, Gradle's JaCoCo plugin and the Gradle PIT plugin, with PIT's settings."
+show lessons/coverage-of-changed-code/pit-and-jacoco-in-your-build.gradle.kts 4 15 "PIT and JaCoCo in your own build" --mark 6-7,11-14
 
-## Scene 3: step 3, the gate
-note "Step 3: a gate after PIT fails the build if any planted bug in the changed classes survived."
-show lessons/coverage-of-changed-code/example/build.gradle.kts 33 50 "lesson build file" --zoom 39-41
+## Scene 3: the old gate fails
+note "Turn the team's old gate back on: every class in the module, and 80% of the lines."
+run_live "./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification -PwholeModule"
+callout "The change's tests pass, and run every new line. The module still reaches only 27%, so the gate fails."
 
-## Scene 4: step 4, coverage of the changed classes
-note "Step 4: the coverage gate counts only the changed classes, and asks for every line."
-show lessons/coverage-of-changed-code/example/build.gradle.kts 57 70 "lesson build file" --zoom 59-61
+## Scene 4: step 3, the list of changed classes
+note "Step 3: the build asks git what the branch changed. This lesson names its example change."
+show lessons/coverage-of-changed-code/example/build.gradle.kts 12 24 "lesson build file" --zoom 17-21
 
-## Scene 5: the change
+## Scene 5: step 4, PIT on the changed classes only
+note "Step 4: PIT plants bugs only in the changed classes, and leaves every other class alone."
+show lessons/coverage-of-changed-code/example/build.gradle.kts 28 33 "lesson build file" --mark 30-32
+
+## Scene 6: step 5, the gate after PIT
+note "Step 5: a gate after PIT fails the build if any planted bug in the changed classes survived."
+show lessons/coverage-of-changed-code/example/build.gradle.kts 35 52 "lesson build file" --zoom 41-43
+
+## Scene 7: step 6, coverage of the changed classes
+note "Step 6: the coverage gate counts only the changed classes, and asks for every line."
+show lessons/coverage-of-changed-code/example/build.gradle.kts 59 79 "lesson build file" --mark 65-67,71-72
+run_live "./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification"
+callout "The same tests, the same code: counted on the changed class alone, the gate passes."
+
+## Scene 8: the change
 note "The change: a bulk discount. 10 or more of an item get 5% off the line, 50 or more get 10%."
 show BulkDiscount.java 7 27 "the changed class" --zoom 14-18
 
-## Scene 6: the weak test
+## Scene 9: the weak test
 note "The change's *weak* test: every new line runs, but nothing exact is checked."
 show BulkDiscountWeakTest 11 29 "the weak test" --zoom 20-23
 
-## Scene 7: PIT on the changed class, with the weak test
+## Scene 10: PIT on the changed class, with the weak test
 note "Run PIT, on the changed class only, with the *weak* test:"
 run_live "./gradlew :lessons:coverage-of-changed-code:pitest -Pcode=today"
 show BulkDiscount.java 13 27 "the changed class" --mark 14,15,17,18,25,26 --zoom 17
 callout "Line 17: if >= 10 became > 10, a line of exactly 10 items would lose its discount, and no test buys exactly 10."
 
-## Scene 8: the strong test
+## Scene 11: the strong test
 note "The *strong* test: both sides of each boundary, and exact prices."
 show BulkDiscountStrongTest 12 32 "the strong test" --zoom 19-22
 
-## Scene 9: PIT on the changed class, with the strong test
+## Scene 12: PIT on the changed class, with the strong test
 note "Run PIT with the *strong* test:"
 run_live "./gradlew :lessons:coverage-of-changed-code:pitest"
 show BulkDiscount.java 13 27 "the changed class" --mark 14,15,17,18,25,26

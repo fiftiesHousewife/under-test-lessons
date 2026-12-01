@@ -30,26 +30,29 @@ show StockClientTest 19 22 "the order screen's weak tests"
 note "The stock service's own *weak* tests: the status code and the item's code."
 show StockServiceTest 36 49 "the stock service's weak tests" --zoom 41-43
 
-## Scene 7: the consumer's pact test
-note "The *strong* tests, the consumer's side: each answer the order screen relies on, in a pact."
-show StockClientPactTest 21 35 "the order screen's pact" --zoom 31-34
-show StockClientPactTest 37 42 "the order screen's pact test"
+## Scene 7: the interaction in the pact
+note "The *strong* tests, the consumer's side: each answer the order screen relies on, as an *interaction* in a pact."
+show StockClientPactTest 21 35 "the order screen's pact" --mark 21-22,25 --zoom 28-34
 
-## Scene 8: the published pact
+## Scene 8: the client against Pact's stand-in
+note "Pact stands in for the stock service with exactly those answers. The client runs against it, and the run writes the pact file."
+show StockClientPactTest 37 42 "the order screen's pact test" --mark 39-42
+
+## Scene 9: the published pact
 note "The pact file, published as a *versioned artifact*. A folder stands in for the package repository."
 show lessons/contract-tests-between-teams/example/package-repository/order-screen-pacts/1.0.0/order-screen-stock-service.json 20 42 "the pact, version 1.0.0" --zoom 22,35-40
 show lessons/contract-tests-between-teams/example/build.gradle.kts 35 40 "the step that stands in for publishing" --mark 35-39
 
-## Scene 9: the provider's pact test
+## Scene 10: the provider's pact test
 note "The *strong* tests, the provider's side: every interaction replayed against the real service."
-show StockServicePactTest 18 44 "the stock service's pact test" --zoom 19
+show StockServicePactTest 18 44 "the stock service's pact test" --mark 18,26-27,35-38,41-44 --zoom 19
 
-## Scene 10: the pact check names the field
+## Scene 11: the pact check names the field
 note "Run every test against today's stock service:"
 run_live "./gradlew :lessons:contract-tests-between-teams:test -Pcode=today"
 callout "Each team's own tests pass. The pact check names the field the order screen reads and the service no longer sends."
 
-## Scene 11: the fixed stock service
+## Scene 12: the fixed stock service
 note "The stock service that keeps the field the pact names:"
 show AgreedStockBodies 9 15 "the fixed stock service" --zoom 13
 run_live "./gradlew :lessons:contract-tests-between-teams:test"

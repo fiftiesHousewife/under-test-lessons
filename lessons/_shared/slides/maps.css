@@ -7,7 +7,7 @@
 .slide.with-map li { font-size: 36px; margin-bottom: 14px; }
 .slide.with-map li.point::before { top: 16px; }
 .map { margin: 22px 0 0; max-width: 100%; color: var(--text); }
-.map svg { display: block; max-width: 100%; height: auto; }
+.map svg { display: block; max-width: 100%; max-height: 560px; width: auto; height: auto; }
 .map figcaption { margin: 4px 0 0; font: italic 28px var(--font); color: var(--text); }
 .test-map .map-paper { fill: var(--disc); }
 @media screen and (prefers-reduced-motion: no-preference) {

@@ -35,6 +35,11 @@ public record Slide(Heading heading, List<String> points, String narration) {
         return heading.title();
     }
 
+    /* The same slide, showing the picture named. */
+    Slide pictured(final String picture) {
+        return new Slide(new Heading(heading.title(), picture, heading.diagram()), points, narration);
+    }
+
     /* The same slide, its diagram drawn as given. */
     Slide drawn(final String drawing) {
         return new Slide(new Heading(heading.title(), heading.picture(),

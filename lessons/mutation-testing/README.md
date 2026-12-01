@@ -16,8 +16,10 @@ shows exactly that.
 To add PIT to your own build, apply the [Gradle PIT plugin](https://gradle-pitest-plugin.solidsoft.info/)
 (`info.solidsoft.pitest`, in the version catalogue as `gradle-pitest-plugin`), which adds a `pitest` task, or, on
 Maven, [PIT's Maven plugin](https://pitest.org/quickstart/maven/) (`org.pitest:pitest-maven`, goal
-`mutationCoverage`). Either needs PIT's JUnit 5 support (`pitest-junit5`) to run JUnit 5 tests. The lesson's build
-already has the `pitest` task, and sets one of PIT's options to choose the tests.
+`mutationCoverage`). Either needs PIT's JUnit 5 support (`pitest-junit5`) to run JUnit 5 tests.
+[`pit-in-your-build.gradle.kts`](pit-in-your-build.gradle.kts) has the Gradle blocks to copy, with the plugin in the
+version catalogue as `libs.plugins.pitest`. The lesson's own build gets the same `pitest` task from the plugin every
+lesson applies, and sets one of PIT's options to choose the tests.
 
 ## Run the example
 

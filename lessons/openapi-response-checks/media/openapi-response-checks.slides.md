@@ -24,8 +24,9 @@ Say: A service's published OpenAPI schema says what its answers look like, and h
 - An unknown id gets 404, with the reason in a field called error
 Picture: basket
 Say: Our example is a parcel tracking service. Callers ask where a parcel is, by its id. The answer has the parcel's id,
-  its status, and its weight in grams, as a whole number. And when no parcel has that id, the answer is 404, with the
-  reason in a field called error. The service describes all of this in a published schema.
+  its status, and its weight in grams, as a whole number. And when no parcel has that id, the service responds with
+  404, which means not found. The reason goes in a field called error. The service describes all of this in a
+  published schema.
 
 Include: how-we-build
 

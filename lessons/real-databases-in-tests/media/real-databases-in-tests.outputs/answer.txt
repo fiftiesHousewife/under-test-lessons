@@ -1,7 +1,17 @@
 $ ./gradlew :lessons:real-databases-in-tests:test -Pcode=answer
 InMemoryDatabaseTest > customersWhoNeverOrderedComeFirst() PASSED
+RealPostgresTest > customersWhoNeverOrderedComeFirst() FAILED
+    org.opentest4j.AssertionFailedError:
+    Expecting actual:
+      ["Cy", "Ada", "Bob"]
+    to contain exactly (and in same order):
+      ["Bob", "Cy", "Ada"]
+    but there were differences at these indexes:
+      - element at index 0: expected "Bob" but was "Cy"
+      - element at index 1: expected "Cy" but was "Ada"
+      - element at index 2: expected "Ada" but was "Bob"
 PostgresNullOrderingAnswerTest > customersWhoNeverOrderedComeFirstWhenNullsSortAsOnPostgres() FAILED
     org.opentest4j.AssertionFailedError: [who sales should call first check first element]
     expected: "Eve"
      but was: "Dee"
-2 tests completed, 1 failed
+3 tests completed, 2 failed

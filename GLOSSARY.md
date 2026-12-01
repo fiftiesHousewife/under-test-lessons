@@ -28,7 +28,7 @@ the words the lessons themselves use.
 | **look** | The stylesheet and picture set that slides and decks share. | theme (except for the files in `themes/`), skin |
 | **test map** | A lesson's drawing of its system, `media/<id>.map`: the parts and the calls between them, and for each test a frame around what it treats as its subject, stand-ins dashed. A slide shows one view with `Diagram:`. | architecture diagram, flow chart |
 | **picture set** | A folder of SVG pictures, found by name; the ink set is drawn for black and white. | icon set |
-| **container tests** | Tests that need a container runtime, kept in the `integrationTest` suite, skipped where there is none (as in the toolkit's glossary). | integration tests (in prose) |
+| **container tests** | Tests that need a container runtime (as in the toolkit's glossary). No lesson has any: a lesson starts a real service inside the test, such as embedded PostgreSQL, and fails loudly if it can't start. Where a team has container tests, they are kept apart, by a tag or a source set, and fail where the runtime is missing rather than skip. | integration tests (in prose) |
 
 ## Testing terms
 
@@ -42,7 +42,7 @@ time it uses it.
 | **test case** | One set of inputs and the result expected from them. |
 | **unit test** | A test of one class, or a few that work together, with no real database, network or files. Fast and exact. |
 | **slice test** | A test of one layer with the framework around it, such as a Spring web layer, with the rest replaced. |
-| **integration test** | A test of the code with a real dependency, such as a database started in a container. |
+| **integration test** | A test of the code with a real dependency, such as a real database started for the test. |
 | **outside-in test** | A test of a running application through its external interfaces only (its API, messages or files), knowing nothing about the classes inside. Also called a black-box test. |
 | **end-to-end test** | A test of a whole journey through every system involved, as a user would make it. Slow, and kept few. |
 | **characterisation test** | A test that records what code does today, right or wrong, so any change to that behaviour is noticed. |
@@ -94,6 +94,10 @@ Lessons are listened to as well as read. These come from reviewing every deck wi
   same", not "the schema wasn't changed". The subject is the thing itself, or "we" for the lesson.
 - **Pauses** go between sentences, never inside a phrase ("This is [pause] the weak test"). The voice runs straight
   through commas: give an aside its own sentence, and each item of a spoken list a short pause.
+- **Say what a status code means** the first time a deck says it: the number, then "which means" and its meaning in
+  the example: "the service responds with 201, which means successfully created"; "409, which means a conflict:
+  there isn't enough stock". After that, "the 201" or "a 404" is enough. Never a pause between a code and its name.
+  The slides keep "201 Created".
 - **Pronunciation:** add each name or phrase the voice gets wrong to `lessons/_shared/pronunciations.txt`, and check
   it there before writing a new one; [the voice review](production/voice-review/README.md) does it by ear and by
   clicking. What reviewing taught:

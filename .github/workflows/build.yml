@@ -47,7 +47,7 @@ jobs:
         run: ./gradlew :tools:build-annotations:annotateFailedBuild -Plog=check.log -Ptests=lessons --quiet
 
   # The lessons on Windows, run the way a person there runs them: gradlew.bat, with Windows' own line endings in
-  # play. Container tests skip themselves (the runner's Docker runs only Windows containers). The deck tools' tests,
+  # play. The database lessons run here too: PostgreSQL starts from jars, with no container. The deck tools' tests,
   # which use shell scripts as stand-ins, and with them the deck tools' coverage, and the deck's voice, run on the
   # Linux job only.
   windows:
@@ -65,7 +65,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v5
       - name: Run all checks
         shell: pwsh
-        run: .\gradlew.bat check --continue "-PtoolkitDir=.toolkit" "-PunderTest.integrationTestsMaySkip=true" -x :lessons:video-tools:test -x :lessons:video-tools:requireTests -x :lessons:video-tools:jacocoTestCoverageVerification -x :production:deck-voice:check 2>&1 | Tee-Object -FilePath check.log
+        run: .\gradlew.bat check --continue "-PtoolkitDir=.toolkit" -x :lessons:video-tools:test -x :lessons:video-tools:requireTests -x :lessons:video-tools:jacocoTestCoverageVerification -x :production:deck-voice:check 2>&1 | Tee-Object -FilePath check.log
       - name: Say why the checks failed
         if: failure()
         shell: pwsh
