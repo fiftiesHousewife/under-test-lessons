@@ -60,7 +60,7 @@ class PagesTest {
                         + "\"characterisation-tests.html#1\">Characterisation tests</a>, <a href=\"gone.html#1\">gone"
                         + "</a></td><td><a href=\"https://example.com/lessons/tree/main/lessons/masking\">code</a>"),
                 () -> assertThat(page).contains("<tr data-stage=\"0\" data-level=\"9\">", "data-sort=\"00\">Start"),
-                () -> assertThat(page).contains("<option value=\"\">all</option><option value=\"0\">Start here"
+                () -> assertThat(page).contains("<option value=\"\">All stages</option><option value=\"0\">Start here"
                         + "</option><option value=\"1\">1. Plug the leaks</option><option value=\"2\">2. Take stock"),
                 () -> assertThat(page).contains("<span id=\"shown\">3</span> of 3 lessons"));
     }

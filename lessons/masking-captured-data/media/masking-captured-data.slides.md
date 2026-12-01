@@ -12,12 +12,13 @@ guidance (pseudonymised data is personal data in the hands of whoever holds the 
 
 ## intro: Masking real data for tests
 - A day of real data, masked before we keep it
-- 4 customers become 1
-- The reports' tests fail
+- All 4 customers get the same id
+- So the reports count them as 1, and fail
 Picture: road
 Say: Here, we look at testing old code on a copy of its real data, masked first so it's safe to keep. Data masking
   replaces the personal data in the copy. And it must leave the tests' answers right. [pause 600ms] Here is what goes
-  wrong when it doesn't. We mask a day of a shop's data. 4 customers become 1. And the tests of its reports fail.
+  wrong when it doesn't. We mask a day of a shop's data, and the masking gives all 4 customers the same id. So the
+  reports count them as one customer, and their tests fail.
 
 ## intro: Our example: a shop's day of orders
 - 7 orders and 5 payments, in two files
@@ -32,8 +33,8 @@ Say: Our example is a day of a shop's real data: 7 orders, and the 5 payments ma
 ## intro: Why the reports go wrong
 - Today's masking writes one fixed word for every value
 - Every name, email and account becomes the same word
-- 4 customers become 1, with 7 orders
-- 2 unsettled accounts become 1, owing 140 pence
+- All 4 customers get the same id, so they count as 1, with 7 orders
+- The 2 unsettled accounts share one number too, owing 140 pence
 Picture: magnifier
 Say: So why do the reports go wrong? [pause 1600ms] Today's masking writes one fixed word in place of every name,
   email address and account number. So every customer now has the same name, and every account the same number. The

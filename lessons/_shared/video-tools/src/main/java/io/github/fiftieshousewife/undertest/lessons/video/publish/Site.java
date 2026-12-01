@@ -50,8 +50,11 @@ final class Site {
         return order.size();
     }
 
-    /* series.js, and in a branded site the company's recordings. */
+    /* series.js, the people the index page shows, and in a branded site the company's recordings. */
     private void shared() {
+        if (Files.isDirectory(repo.figures())) {
+            copy(repo.figures(), out.resolve(IndexPage.PEOPLE));
+        }
         save("series.js", branding.map(brand -> BrandedSite.series(Template.read("series.js")))
                 .orElseGet(() -> Template.read("series.js")));
         branding.map(Branding::voice).filter(Files::isDirectory)

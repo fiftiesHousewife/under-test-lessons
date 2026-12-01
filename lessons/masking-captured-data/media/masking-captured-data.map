@@ -27,7 +27,7 @@ view The reports' tests
 caption The reports' tests run the shop's two reports on the test data. The masking upstream decides whether their answers stay right.
 frame "Reports' tests" testdata reports
 note masking "today: one word for every value"
-note testdata "4 customers become 1"
+note testdata "every customer, the same id"
 
 view The guard
 caption The guard is a second test. It scans every field of the test data for anything personal, fields with no masking rule included.

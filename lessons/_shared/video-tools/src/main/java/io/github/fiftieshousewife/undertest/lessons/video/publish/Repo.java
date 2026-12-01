@@ -47,6 +47,11 @@ final class Repo {
         return root.resolve("lessons/_shared/slides/vendor");
     }
 
+    /* The hand-drawn people the slides use; the index page shows one on each stage's card. */
+    Path figures() {
+        return root.resolve("lessons/_shared/slides/figures");
+    }
+
     boolean hasDeck(final String lesson) {
         return Files.isRegularFile(deck(lesson));
     }

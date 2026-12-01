@@ -1,39 +1,97 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1"><title>Every lesson, in one table</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Every lesson, in one table</title>
 <style>
-body{font:15px/1.5 Georgia,serif;background:#f3efe4;color:#111;margin:2rem auto;padding:0 16px;max-width:110rem}
-h1{font-family:Helvetica,Arial,sans-serif;text-transform:uppercase;font-size:1.4rem}
-a{color:#111}.bar{font:14px Helvetica,Arial,sans-serif;margin:1rem 0;display:flex;gap:1rem;flex-wrap:wrap;align-items:center}
-select,input{font:inherit;padding:.2rem .4rem;background:#fff;border:1px solid #999}
-table{border-collapse:collapse;width:100%;background:#fbf9f3}
-th{font:13px Helvetica,Arial,sans-serif;text-transform:uppercase;text-align:left;padding:.5rem;border-bottom:2px solid #111;
-cursor:pointer;white-space:nowrap;position:sticky;top:0;background:#f3efe4}
-th:hover{text-decoration:underline}td{padding:.5rem;border-bottom:1px solid #ddd6c4;vertical-align:top}
-td:first-child{font-weight:bold;min-width:12rem}td:nth-child(2){white-space:nowrap}
-.level{font:12px Helvetica,Arial,sans-serif;padding:.1rem .45rem;border:1px solid #111;border-radius:3px;white-space:nowrap}
-.level.intermediate{background:#e2dccb}.level.advanced{background:#111;color:#f3efe4}
-.count{color:#555}
-</style></head><body>
-<h1>Every lesson, in one table</h1>
-<p class="bar"><a href="index.html">The lessons in order</a>
-<label>Stage <select id="stage"><option value="">all</option>__STAGES__</select></label>
-<label>Level <select id="level"><option value="">all</option><option value="0">beginner</option>
-<option value="1">intermediate</option><option value="2">advanced</option></select></label>
-<label>Find <input id="find" placeholder="a tool, a word"></label>
-<span class="count"><span id="shown">__COUNT__</span> of __COUNT__ lessons</span></p>
-<p class="bar" style="margin-top:-.5rem;color:#555">Click a heading to sort by it. The level is the technique's, whatever the
-library: beginner is one idea you can use the same day; intermediate needs a judgement about what to check, or changes
-how code is built; advanced changes how you think about correctness, or spans teams and systems.</p>
+  :root { --paper: #f3efe4; --card: #fbf9f3; --ink: #111; --soft: #5a564d; --rule: #c9c2b0; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 2.2vh 3vw 4vh; background: var(--paper); color: var(--ink);
+    font: 15px/1.45 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; }
+  a { color: var(--ink); }
+  header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem;
+    border-bottom: 2px solid var(--ink); padding-bottom: 1vh; }
+  h1 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); margin: 0; letter-spacing: -.01em; }
+  header p { margin: .2rem 0 0; color: var(--soft); max-width: 60rem; }
+  nav { font-weight: 600; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: .6rem 1.2rem; margin: 1.4rem 0 1rem; }
+  .bar label { display: flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .85rem;
+    text-transform: uppercase; letter-spacing: .04em; }
+  select, input { font: 15px/1.2 inherit; font-family: inherit; color: var(--ink); background: var(--card);
+    border: 1px solid var(--rule); border-radius: 4px; padding: .45rem .6rem; text-transform: none; letter-spacing: 0; }
+  select:focus, input:focus { outline: 2px solid var(--ink); outline-offset: 1px; }
+  input { width: 16rem; }
+  .count { color: var(--soft); margin-left: auto; }
+  table { width: 100%; border-collapse: collapse; background: var(--card); border: 1px solid var(--rule);
+    border-top: 6px solid var(--ink); border-radius: 4px; }
+  th { position: sticky; top: 0; background: var(--card); text-align: left; padding: .7rem .8rem;
+    font-size: .78rem; text-transform: uppercase; letter-spacing: .05em; border-bottom: 2px solid var(--ink);
+    cursor: pointer; white-space: nowrap; user-select: none; }
+  th:hover { background: #fff; }
+  th[data-dir="up"]::after { content: " ▲"; font-size: .7em; }
+  th[data-dir="down"]::after { content: " ▼"; font-size: .7em; }
+  td { padding: .7rem .8rem; border-bottom: 1px solid #e4dece; vertical-align: top; }
+  tr:hover td { background: #fff; }
+  /* The question repeats the stage, and what the lesson shows belongs to its deck: both are left out of the table. */
+  th:nth-child(3), td:nth-child(3), th:nth-child(7), td:nth-child(7) { display: none; }
+  td:nth-child(1) a { font-weight: 700; text-decoration: none; }
+  td:nth-child(1) a:hover { text-decoration: underline; }
+  td:nth-child(2) { white-space: nowrap; color: var(--soft); }
+  td:nth-child(4) { min-width: 18rem; }
+  td:nth-child(5), td:nth-child(8) { color: var(--soft); font-size: .92rem; }
+  td:nth-child(9) a { font-size: .85rem; font-weight: 600; }
+  .level { display: inline-block; font-size: .75rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em;
+    padding: .15rem .5rem; border: 1px solid var(--ink); border-radius: 999px; white-space: nowrap; }
+  .level.intermediate { background: #e2dccb; }
+  .level.advanced { background: var(--ink); color: var(--paper); }
+  @media (max-width: 900px) {
+    th:nth-child(5), td:nth-child(5), th:nth-child(8), td:nth-child(8) { display: none; }
+    input { width: 100%; }
+    .count { margin-left: 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>Every lesson, in one table</h1>
+    <p>Pick a stage or a level, or find a tool. Click a heading to sort. A level belongs to the technique, whatever the
+      library: beginner is one idea you can use the same day; intermediate needs a judgement about what to check;
+      advanced changes how you think about correctness, or spans teams and systems.</p>
+  </div>
+  <nav><a href="index.html">The stages</a></nav>
+</header>
+<div class="bar">
+  <label>Stage <select id="stage"><option value="">All stages</option>__STAGES__</select></label>
+  <label>Level <select id="level"><option value="">All levels</option><option value="0">Beginner</option>
+    <option value="1">Intermediate</option><option value="2">Advanced</option></select></label>
+  <label>Find <input id="find" placeholder="A tool, or a word"></label>
+  <span class="count"><span id="shown">__COUNT__</span> of __COUNT__ lessons</span>
+</div>
 <table><thead><tr><th>Lesson</th><th>Stage</th><th>Its question</th><th>What it does</th><th>Tools</th><th>Level</th>
 <th>What the lesson shows</th><th>Do first</th><th></th></tr></thead><tbody id="rows">__ROWS__</tbody></table>
 <script>
-const rows=[...document.querySelectorAll("#rows tr")],stage=document.getElementById("stage"),
-  level=document.getElementById("level"),find=document.getElementById("find");
-function filter(){const s=stage.value,l=level.value,q=find.value.toLowerCase();let n=0;
-  rows.forEach(r=>{const show=(!s||r.dataset.stage===s)&&(!l||r.dataset.level===l)&&(!q||r.textContent.toLowerCase().includes(q));
-    r.hidden=!show;if(show)n++;});document.getElementById("shown").textContent=n;}
-[stage,level].forEach(e=>e.onchange=filter);find.oninput=filter;
-document.querySelectorAll("th").forEach((th,i)=>th.onclick=()=>{const up=th.dataset.dir!=="up";th.dataset.dir=up?"up":"down";
-  const key=r=>{const c=r.children[i];return c.dataset.sort??c.textContent.trim().toLowerCase();};
-  rows.sort((a,b)=>(key(a)>key(b)?1:key(a)<key(b)?-1:0)*(up?1:-1)).forEach(r=>document.getElementById("rows").appendChild(r));});
-</script></body></html>
+  const rows = [...document.querySelectorAll("#rows tr")], stage = document.getElementById("stage"),
+    level = document.getElementById("level"), find = document.getElementById("find");
+  function filter() {
+    const s = stage.value, l = level.value, q = find.value.toLowerCase(); let n = 0;
+    rows.forEach(r => {
+      const show = (!s || r.dataset.stage === s) && (!l || r.dataset.level === l)
+        && (!q || r.textContent.toLowerCase().includes(q));
+      r.hidden = !show; if (show) { n++; }
+    });
+    document.getElementById("shown").textContent = n;
+  }
+  [stage, level].forEach(e => e.onchange = filter); find.oninput = filter;
+  document.querySelectorAll("th").forEach((th, i) => th.onclick = () => {
+    const up = th.dataset.dir !== "up";
+    document.querySelectorAll("th").forEach(other => delete other.dataset.dir);
+    th.dataset.dir = up ? "up" : "down";
+    const key = r => { const c = r.children[i]; return c.dataset.sort ?? c.textContent.trim().toLowerCase(); };
+    rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * (up ? 1 : -1))
+      .forEach(r => document.getElementById("rows").appendChild(r));
+  });
+</script>
+</body>
+</html>
