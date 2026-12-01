@@ -11,7 +11,7 @@ passwords and tokens removed, before it is saved. Only JSON bodies are masked: a
 ## Run the example
 
 ```bash
-./gradlew :lessons:recorded-http-responses:test -Pcode=today   # today's code: two bugs, and personal data saved in the recordings
+./gradlew :lessons:recorded-http-responses:test -Pcode=today   # today's code: two separate faults, the client's two bugs and a masking step that masks nothing
 ./gradlew :lessons:recorded-http-responses:test                # the fix: every recording is handled, and none holds personal data
 ```
 
@@ -28,8 +28,8 @@ The example looks up a town for a postcode, using a supplier's web service.
 - [`RecordingTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/recorded/RecordingTest.java)
   makes recordings: WireMock records a stand-in supplier running in the test (no network), with a password token on
   every question and a person's name and email address in every answer. Saved as recorded, the files hold all three.
-  [`TodaysRecordingCleaner`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/recorded/today/TodaysRecordingCleaner.java)
-  saves them that way. [`KeyedRecordingCleaner`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/recorded/fixed/KeyedRecordingCleaner.java)
+  [`TodaysRecordingCleaner`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/recorded/today/TodaysRecordingCleaner.java)
+  saves them that way. [`KeyedRecordingCleaner`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/recorded/fixed/KeyedRecordingCleaner.java)
   drops every credential, in both directions (password tokens, cookies, API keys and tokens in the address), and swaps
   each name and email address for a keyed substitute, made with the JDK's HMAC-SHA256 and a fixed test key, before
   anything is saved. Substitutes are 64 bits, so two people almost never share one. The same name always gets the
@@ -51,7 +51,7 @@ reads an empty town from it and says nothing is wrong.
    today's client with:
 
 ```bash
-./gradlew :lessons:recorded-http-responses:test -Pcode=answer   # today's client: 5 of 11 tests fail; the answer expected "answered 429" but was "no error"
+./gradlew :lessons:recorded-http-responses:test -Pcode=answer   # today's client: 5 of 10 tests fail; the answer expected "answered 429" but was "no error"
 ```
 
 ## Present it

@@ -16,13 +16,6 @@ class UnknownCustomerAnswerTest {
 
     @Test
     void approvesTheCaptureForACustomerNobodyHas() throws IOException, InterruptedException {
-        final String capture = OldService.captureOf("C-9999");
-        try {
-            Approvals.verify(capture, new Options().withReporter(new QuietReporter()));
-        } catch (Error difference) {
-            // ApprovalTests' own message lists full file paths; the build's approval summary shows the lines instead
-            throw new AssertionError("the capture for a customer nobody has differs from its approved file",
-                    difference);
-        }
+        Approvals.verify(OldService.captureOf("C-9999"), new Options().withReporter(new QuietReporter()));
     }
 }

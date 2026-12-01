@@ -56,10 +56,11 @@ Say: Here's how recording works. WireMock's recorder sits between the caller and
 - A recording copies a real answer
 - So it can hold a name, an email address, a password token
 - Mask it before it is saved, or it lands in the repository
+- A fault in the test tools, not in the client
 Picture: camera
-Say: That matters, because a recording copies a real answer. Our supplier's answers name the person who asked, with
-  their email address, and every question carries a password token. Saved as recorded, all three land in the
-  repository, beside the tests. So the masking step drops the token, and swaps each name and email address for a
+Say: That's a second problem, and it's not in the client at all. It's in the test tools: a recording copies a real
+  answer. Our supplier's answers name the person who asked, with their email address, and every question carries a
+  password token. Saved as recorded, all three land in the repository, beside the tests. So the masking step drops the token, and swaps each name and email address for a
   stand-in. The lesson on masking captured data goes further into how.
 
 ## intro: Why we record a stand-in here

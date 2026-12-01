@@ -58,8 +58,9 @@ Say: Mockito is a library that makes stand-ins for Java interfaces and classes. 
 - It records each call, and delivers nothing
 Diagram: The mock test
 Say: Here's the mock test. The order placement is inside the frame. A Mockito mock stands in behind the queue's
-  interface. It records each call, and delivers nothing. So the test can check the calls, but not what a commit does.
-  The bug is in the order of the calls, and the mock test can't tell.
+  interface. It records each call, and delivers nothing. This test checks that each call was made, but not their order.
+  Mockito could check the order too. But then each test would have to know the queue's rule, that only messages sent
+  before a commit are delivered, and repeat it. The fake states that rule once.
 
 ## intro: What the fake test covers
 - The same order placement, inside the frame

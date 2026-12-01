@@ -30,8 +30,9 @@ import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
 
 /*
- * BEFORE and AFTER for making recordings: WireMock records a stand-in supplier running on this machine. Saved as
- * recorded, the files hold a person's name, email address and password token. Masked first, they hold none of them.
+ * Making recordings: WireMock records a stand-in supplier running on this machine, whose answers name a person, and
+ * the masking step runs on each recording before it is saved. The saved files must hold no name, email address or
+ * password token, and the same substitute for the name in both. Today's masking step masks nothing, so this fails.
  */
 class RecordingTest {
 
@@ -65,14 +66,7 @@ class RecordingTest {
     }
 
     @Test
-    void savedAsRecordedTheFilesHoldPersonalData() throws IOException, InterruptedException {
-        final List<String> files = recordAndSave(recording -> recording);
-        assertThat(personalDataIn(files)).as("personal data in the saved recordings")
-                .containsExactly(NAME, EMAIL, TOKEN);
-    }
-
-    @Test
-    void maskedFirstTheFilesHoldSubstitutes() throws IOException, InterruptedException {
+    void theSavedRecordingsHoldNoPersonalData() throws IOException, InterruptedException {
         final List<String> files = recordAndSave(Clients.cleaner());
         assertAll(
                 () -> assertThat(personalDataIn(files)).as("personal data in the saved recordings").isEmpty(),

@@ -30,7 +30,7 @@ Say: Our example is a day of a shop's real data: 7 orders, and the 5 payments ma
   customers appear on several orders, and the account number joins each order to its payments. The code under test is
   the shop's two reports: how many orders each customer placed, and which accounts still owe money, or paid too much.
 
-## intro: Why the reports go wrong
+## intro: Why the reports' tests fail
 - Today's masking writes one fixed word for every value
 - Every name, email and account becomes the same word
 - All 4 customers get the same id, so they count as 1, with 7 orders

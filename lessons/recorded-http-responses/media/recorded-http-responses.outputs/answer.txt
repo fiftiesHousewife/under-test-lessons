@@ -14,8 +14,7 @@ RecordedSupplierTest > outageSaysTheSupplierIsUnavailable() FAILED
      but was: "StreamReadException: Unexpected character ('<' (code 60)): expected a valid value (JSON String, Number, Array, Object or token 'null', 'true' or 'false')"
 RecordedSupplierTest > unreachableSupplierSaysSo() PASSED
 RecordedSupplierTest > knownPostcodeGivesItsTown() PASSED
-RecordingTest > savedAsRecordedTheFilesHoldPersonalData() PASSED
-RecordingTest > maskedFirstTheFilesHoldSubstitutes() FAILED
+RecordingTest > theSavedRecordingsHoldNoPersonalData() FAILED
     org.gradle.internal.exceptions.DefaultMultiCauseException: Multiple Failures (2 failures)
     	java.lang.AssertionError: [personal data in the saved recordings]
     Expecting empty but was: ["Ada Lovelace", "ada.lovelace@example.com", "Bearer supplier-token-4f7q"]
@@ -26,4 +25,4 @@ TooManyRequestsAnswerTest > tooManyRequestsSaysTheSupplierIsUnavailable() FAILED
     org.opentest4j.AssertionFailedError:
     expected: "the postcode supplier answered 429"
      but was: "no error"
-11 tests completed, 5 failed, 1 skipped
+10 tests completed, 5 failed, 1 skipped

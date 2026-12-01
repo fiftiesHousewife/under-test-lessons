@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  The old service's logging, through SLF4J to Log4j 2. The service's own lines, from Lombok's @Slf4j, go to the
+  console. Logbook writes every request and answer to its own logger, org.zalando.logbook.Logbook, at TRACE: switched
+  on here, and sent to a traffic log of its own. With that logger below TRACE, Logbook records nothing.
+  The tests hand Logbook a writer of their own instead, so they never write the traffic log.
+-->
+<Configuration status="WARN">
+    <Properties>
+        <Property name="trafficLog">${sys:trafficLog:-logs/traffic.log}</Property>
+    </Properties>
+    <Appenders>
+        <Console name="console" target="SYSTEM_OUT">
+            <PatternLayout pattern="%d{HH:mm:ss.SSS} %-5level %logger{1} - %msg%n"/>
+        </Console>
+        <File name="traffic" fileName="${trafficLog}" createOnDemand="true">
+            <PatternLayout pattern="%msg%n"/>
+        </File>
+    </Appenders>
+    <Loggers>
+        <Logger name="org.zalando.logbook.Logbook" level="trace" additivity="false">
+            <AppenderRef ref="traffic"/>
+        </Logger>
+        <Root level="info">
+            <AppenderRef ref="console"/>
+        </Root>
+    </Loggers>
+</Configuration>

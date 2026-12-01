@@ -1,15 +1,20 @@
-# Capturing what an old service receives and sends
+# Approval tests of an old service's traffic
 
-**Recording the real requests and responses of a service, with secrets filtered out before anything is written, and
-keeping what was captured as an approved file the tests compare against.**
+**Approval tests for an old service: its real requests and responses, captured with secrets and personal data
+removed before anything is written, and kept as an approved file that every run must match.**
 
 Before changing an old service, you need to know what it really receives and sends, and often nobody has written it
-down. [Logbook](https://github.com/zalando/logbook) records it from inside the service: a servlet filter for the
-requests it receives and its answers, and a hook in its HTTP client for the calls it makes. A capture holds whatever
-crossed the wire, tokens and customers' details included, so Logbook's header and body filters mask each message
-before it is formatted and written. Once a person has checked a capture, [ApprovalTests](https://approvaltests.com)
-keeps it as an approved file, and a later capture that differs fails the test, line by line, as in
-[characterisation tests](../characterisation-tests/README.md).
+down. An approval test pins it down: capture the traffic, have a person check the capture once, and keep it as an
+approved file. [ApprovalTests](https://approvaltests.com) compares every later capture with it, line by line, and
+fails on any difference, writing what it got beside it as a received file; approving a change means renaming that
+file. The same idea as [characterisation tests](../characterisation-tests/README.md), applied to traffic.
+
+The catch is that a capture holds whatever crossed the wire: callers' tokens, keys, customers' names and email
+addresses. An approved file is kept, shared and reviewed, so none of that may be in it. It has to come out as the
+traffic is captured, before anything is written; [masking captured data](../masking-captured-data/README.md) covers how
+to mask personal data so tests still work. Here, [Logbook](https://github.com/zalando/logbook) does the capturing,
+from inside the service (a servlet filter for the requests it receives and its answers, and a hook in its HTTP client
+for the calls it makes), and its header and body filters remove the secrets before each message is written.
 
 ## Run the example
 
@@ -36,7 +41,8 @@ share one Logbook, which writes each message as plain HTTP, without the ids and 
 - [`ApprovedCaptureTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/ApprovedCaptureTest.java)
   is the "after": one test fails if a token, the key or the email is in the capture; the other compares the whole
   capture with [its approved file](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/ApprovedCaptureTest.matchesTheApprovedCapture.approved.txt).
-  When they differ, the build's approval summary shows the lines, approved and received.
+  When they differ, ApprovalTests' own message names the approved and received files, and the build's approval
+  summary shows the lines that differ.
 
 **Why these modules:** `logbook-servlet` is Logbook's own integration for any servlet container, so the old service
 needs only a filter added, not a framework; Jetty 12's `ee11` servlets implement the Servlet 6.1 API that Logbook 4 is
@@ -44,6 +50,22 @@ built against. On the client side, `logbook-httpclient5` hooks into Apache's HTT
 no integration for the JDK's own HTTP server or client, so they appear only as the test's stand-in and caller.
 `logbook-json` brings the JSON body filters. Logbook 4 needs Java 17 or later; the older 2.x line, for `javax.servlet`
 and Java 8, is no longer the maintained line.
+
+## With Log4j 2 and Lombok
+
+Logbook is a logging library, not a test library: it runs inside the service, in production too. By default it writes
+each request and answer through [SLF4J](https://www.slf4j.org), at `TRACE`, to a logger named
+`org.zalando.logbook.Logbook`, the same API that Lombok's `@Slf4j` gives a class. With Log4j 2 behind SLF4J
+(`log4j-slf4j2-impl`), one settings file decides where both go. The example's
+[`log4j2.xml`](example/src/main/resources/log4j2.xml) switches Logbook's logger on at `TRACE` and sends it to a traffic
+log of its own; the service's own lines, from `@Slf4j` in
+[`CustomerServlet`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/capture/CustomerServlet.java),
+go to the console. With Logbook's logger below `TRACE`, Logbook records nothing at all: its writer reports itself
+inactive, and Logbook skips the work.
+
+Keep Logbook in production when you want a record of real traffic in your logs; its filters are then what keep the
+secrets out. If you want the capture only to pin an old service's behaviour before changing it, plug Logbook in from
+the tests alone, and keep it a test dependency.
 
 ## Exercise
 

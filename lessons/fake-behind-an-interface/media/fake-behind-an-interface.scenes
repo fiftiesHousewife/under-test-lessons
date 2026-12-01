@@ -31,7 +31,7 @@ show TodaysOrderPlacement 16 22 "today's order placement" --zoom 18-20
 
 ## Scene 7: the mock test
 note "A test with a *mock* queue, made by Mockito: it checks each call was made."
-show MockedQueueTest 14 23 "the mock test" --mark 14 --zoom 20-22
+show MockedQueueTest 15 24 "the mock test" --mark 15 --zoom 21-23
 
 ## Scene 8: the fake
 note "A *fake* queue: it holds messages until commit, then delivers them, like the real queue."

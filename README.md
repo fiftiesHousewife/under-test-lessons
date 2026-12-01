@@ -47,7 +47,7 @@ Every lesson, under its stage, is in [the catalogue](lessons/CATALOGUE.md).
 
 | Lesson | Tools | What you'll see |
 |---|---|---|
-| [Capturing what an old service receives and sends](lessons/capturing-with-logbook/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/capturing-with-logbook.html) | [Logbook](https://github.com/zalando/logbook), [ApprovalTests](https://approvaltests.com/) | One header filter silently drops Logbook's default, and a token and an email are captured; its filters mask them at source and the capture is approved |
+| [Approval tests of an old service's traffic](lessons/capturing-with-logbook/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/capturing-with-logbook.html) | [Logbook](https://github.com/zalando/logbook), [ApprovalTests](https://approvaltests.com/) | One header filter silently drops Logbook's default, and a token and an email are captured; its filters mask them at source and the capture is approved |
 | [Masking captured data so tests still work](lessons/masking-captured-data/README.md) · [deck](https://fiftieshousewife.github.io/under-test-lessons/masking-captured-data.html) | the JDK's HMAC, [Datafaker](https://www.datafaker.net) | Fixed text merges every customer, so the reports go wrong; keyed substitutes keep them right, and a detector finds the email left in a note |
 
 ### 2. Take stock

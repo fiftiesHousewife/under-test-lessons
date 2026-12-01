@@ -156,7 +156,7 @@ Say: For old code, the mix starts the other way round from new code. At first, a
 - Personal data masked before any of it is kept
 - Secrets filtered out of every recording, at the source
 - lesson: Masking captured data so tests still work (masking-captured-data)
-- lesson: Capturing what an old service receives and sends (capturing-with-logbook)
+- lesson: Approval tests of an old service's traffic (capturing-with-logbook)
 Picture: tag
 Say: Let's start by plugging the leaks. [pause 600ms] Old code holds real customers' data, and its settings may point at
   production. [pause 600ms] So personal data is masked before any of it is kept, in a way that keeps the tests working.

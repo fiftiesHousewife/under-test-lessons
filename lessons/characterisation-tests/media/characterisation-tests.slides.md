@@ -64,8 +64,8 @@ Say: ApprovalTests is a library that compares a test's whole output with a saved
 - The same printer, inside the frame
 - A month that reaches every rule
 - Every line compared with the approved file
-Diagram: The characterisation test
-Say: Now the characterisation test. The same printer is inside the frame. The test prints a month that reaches every
+Picture: files
+Say: Now the characterisation test. Its frame is the same as the weak test's: the printer. Only the check differs. The test prints a month that reaches every
   rule, and ApprovalTests compares every line with the approved file. So a change to any amount, fee or balance fails
   the test.
 

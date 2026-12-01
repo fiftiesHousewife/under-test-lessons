@@ -1,6 +1,8 @@
 $ ./gradlew :lessons:capturing-with-logbook:test -Pcode=today
 ApprovedCaptureTest > matchesTheApprovedCapture() FAILED
-    java.lang.AssertionError: the capture differs from its approved file
+    java.lang.Error: Failed Approval
+      Approved:lessons/capturing-with-logbook/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/ApprovedCaptureTest.matchesTheApprovedCapture.approved.txt
+      Received:lessons/capturing-with-logbook/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/ApprovedCaptureTest.matchesTheApprovedCapture.received.txt
 ApprovedCaptureTest > writesNoSecrets() FAILED
     java.lang.AssertionError: [secrets in the capture]
     Expecting empty but was: ["the caller's token", "the customer's email", "the loyalty provider's key"]

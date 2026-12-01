@@ -1,5 +1,5 @@
 # The test map of the openapi-response-checks deck: the parcel tracking service, its published schema, and the two
-# tests the lesson contrasts, with one view for each. A slide shows a view with "Diagram: <view name>". The lines:
+# tests the lesson contrasts, with one view: both frame the same service, and differ only in what they check. A slide shows a view with "Diagram: <view name>". The lines:
 #   map <title>                                    the system the map draws
 #   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
 #   arrow <from> -> <to>                           a call from one part to another
@@ -28,9 +28,3 @@ view The weak tests
 caption The weak tests ask the running service for a parcel, then check the status code and a few fields they know. Nothing reads the schema.
 frame "Weak tests" server bodies
 note bodies "weight as text, error renamed"
-
-view The strong tests
-caption The strong tests make the same requests through a filter. Atlassian's validator checks every answer against the published schema.
-frame "Strong tests" server bodies
-note bodies "weight as text, error renamed"
-note schema "every answer checked"

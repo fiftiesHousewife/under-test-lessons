@@ -80,7 +80,8 @@ Say: Here's the weak test. The refunds are inside the frame. A Mockito mock stan
 Diagram: The strong test
 Say: And the strong test. The same refunds are inside the frame. A fake order book holds a real order, so there's
   nothing to stub. The one mock sits where money leaves, at card payments. Its captor catches the refund the code really
-  sent, so the test checks the amount, and the wrong refund shows.
+  sent, and the test checks its exact amount. That check is what catches the wrong refund. The fake order book is there
+  so the test doesn't tell a mock what to answer, repeating the code.
 
 Include: how-we-build
 

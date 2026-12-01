@@ -58,11 +58,12 @@ Say: The fix is to test the team's own examples, with JUnit. The returns team wr
 
 ## intro: The weak tests
 - The refund rules, inside the frame
-- Answers taken from the code itself
+- Answers a developer read from the code
 - 5 days and 60 days: day 30 never runs
 Diagram: The weak tests
-Say: Here's what the weak tests cover. The refund rules are inside the frame. The test code takes its answers from
-  the code itself, so it can't disagree with it. And it tries only 5 days and 60 days, so day 30 never runs.
+Say: Here's what the weak tests cover. The refund rules are inside the frame. A developer wrote the expected answers by
+  reading the code, not the returns team's rules, so the tests agree with the code. And they try only 5 days and 60
+  days, so day 30 never runs. What will catch the bug is a day 30 row, with the answer the returns team gives.
 
 ## intro: The strong test
 - The same refund rules, inside the frame

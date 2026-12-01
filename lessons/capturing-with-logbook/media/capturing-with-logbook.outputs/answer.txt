@@ -1,12 +1,16 @@
 $ ./gradlew :lessons:capturing-with-logbook:test -Pcode=answer
 ApprovedCaptureTest > matchesTheApprovedCapture() FAILED
-    java.lang.AssertionError: the capture differs from its approved file
+    java.lang.Error: Failed Approval
+      Approved:lessons/capturing-with-logbook/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/ApprovedCaptureTest.matchesTheApprovedCapture.approved.txt
+      Received:lessons/capturing-with-logbook/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/ApprovedCaptureTest.matchesTheApprovedCapture.received.txt
 ApprovedCaptureTest > writesNoSecrets() FAILED
     java.lang.AssertionError: [secrets in the capture]
     Expecting empty but was: ["the caller's token", "the customer's email", "the loyalty provider's key"]
 CaptureRecordsTest > recordsWhatTheServiceReceivesAndSends() PASSED
 UnknownCustomerAnswerTest > approvesTheCaptureForACustomerNobodyHas() FAILED
-    java.lang.AssertionError: the capture for a customer nobody has differs from its approved file
+    java.lang.Error: Failed Approval
+      Approved:lessons/capturing-with-logbook/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/answer/UnknownCustomerAnswerTest.approvesTheCaptureForACustomerNobodyHas.approved.txt
+      Received:lessons/capturing-with-logbook/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/capture/answer/UnknownCustomerAnswerTest.approvesTheCaptureForACustomerNobodyHas.received.txt
 4 tests completed, 3 failed
 Approvals: the output differs from its approved file (- approved, + received):
   - Authorization: XXX

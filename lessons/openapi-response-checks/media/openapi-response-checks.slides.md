@@ -85,8 +85,8 @@ Say: Atlassian's OpenAPI validator is a library that checks requests and answers
 - The same service, inside the frame
 - The same requests, through a filter
 - Every answer checked against the schema
-Diagram: The strong tests
-Say: Now the strong tests. The same service is inside the frame. They make the same requests, through a filter. The
+Picture: checklist
+Say: Now the strong tests. Their frame is the same as the weak tests': the running service. Only the check differs. They make the same requests, through a filter. The
   validator checks every answer against the published schema. So the weight sent as text, and the renamed field, fail
   the tests.
 

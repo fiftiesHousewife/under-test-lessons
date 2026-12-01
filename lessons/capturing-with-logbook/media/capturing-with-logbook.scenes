@@ -6,7 +6,7 @@
 #   callout "<text>"      a boxed sentence saying what a result means
 
 ## Scene 1: step 1, the technique's libraries
-note "Step 1: the technique's libraries in the version catalogue: Logbook, and ApprovalTests for the approved file."
+note "Step 1: the technique's libraries: Logbook, and ApprovalTests, which compares a recording with its approved file."
 show libs.versions.toml "/logbook|approvaltests/" gradle/libs.versions.toml
 
 ## Scene 2: the old service's libraries
@@ -27,34 +27,49 @@ note "Logbook inside the old service: a servlet filter for what it *receives*, a
 show CustomerServer 28 40 "the old service's server" --zoom 36
 show LoyaltyClient 25 31 "the loyalty client" --mark 27
 
-## Scene 6: the code under test
-note "The code under test: today's capture set-up. Its one header filter *replaces* Logbook's default."
+## Scene 6: the code under test, its header filter
+note "The code under test: today's capture. Its one header filter *replaces* Logbook's default."
 show TodaysCapture 18 23 "today's capture" --zoom 20
 
-## Scene 7: the weak test
-note "The *weak* test: checks that each request and answer has an entry, never what the entries say."
+## Scene 7: the code under test, its sink
+note "Its sink writes each message as plain HTTP. Nothing filters the bodies."
+show TodaysCapture 18 23 "today's capture" --zoom 21
+
+## Scene 8: the weak test asks for a customer
+note "The *weak* test: first, it asks the old service for one customer."
+show CaptureRecordsTest 15 23 "the weak test" --zoom 17
+
+## Scene 9: the weak test's checks
+note "Then it checks that each entry is there, never what it says."
 show CaptureRecordsTest 15 23 "the weak test" --zoom 18-22
 
-## Scene 8: the secrets test
-note "The first *strong* test: no secret anywhere in the recording."
+## Scene 10: the secrets
+note "The first *strong* test starts from a list of the secrets, each with a name."
+show ApprovedCaptureTest 18 28 "the secrets test" --zoom 18-21
+
+## Scene 11: no secret in the recording
+note "It keeps the name of each secret in the recording. The list must be empty."
 show ApprovedCaptureTest 18 28 "the secrets test" --zoom 25-27
 
-## Scene 9: the approval test
-note "The second *strong* test: the whole recording matches its approved file."
-show ApprovedCaptureTest 30 33 "the approval test" --mark 32
-show ApprovedCaptureTest 39 45 "comparing with the approved file" --mark 41
+## Scene 12: the approval test
+note "The second *strong* test: ApprovalTests compares the whole recording with its approved file."
+show ApprovedCaptureTest 30 33 "the approval test" --zoom 32
 
-## Scene 10: the recording holds the secrets
+## Scene 13: the recording holds the secrets
 note "Run the tests against today's capture:"
 run_live "./gradlew :lessons:capturing-with-logbook:test -Pcode=today"
 callout "Everything was recorded, so the weak test passed. So were both tokens and the customer's email, as they are."
 
-## Scene 11: the filtered capture
-note "The recording with Logbook's filters: the Authorization header hidden, and every email replaced."
-show FilteredCapture 19 26 "the filtered capture" --zoom 22-24
+## Scene 14: the fix hides the token
+note "The fix: Logbook's Authorization filter, back beside our own header filter."
+show FilteredCapture 19 26 "the filtered capture" --zoom 23
+
+## Scene 15: the fix replaces the email
+note "A body filter replaces every email address in the JSON."
+show FilteredCapture 19 26 "the filtered capture" --zoom 24
 run_live "./gradlew :lessons:capturing-with-logbook:test"
 callout "Logbook's filters mask each message before it is written, and the recording matches its approved file."
 
-## Scene 12: the approved capture
+## Scene 16: the approved capture
 note "The approved capture: checked by a person, kept beside the tests, and holding no secrets."
 show ApprovedCaptureTest.matchesTheApprovedCapture.approved.txt 1 18 "the approved capture" --zoom 4-8

@@ -51,7 +51,8 @@ Picture: magnifier
 Say: So what goes wrong today? [pause 1600ms] The shop's consumer acknowledges each message as soon as it arrives,
   before the book records the payment. If the book is busy, the broker has already forgotten the message, so the
   payment is lost. The message from the old till can never be read, and it vanishes without a trace. And a payment
-  sent twice goes in the book twice. Yet the unit test passes, because no broker takes part in it.
+  sent twice goes in the book twice. Yet the hand-built test passes. It never sends a payment twice. And with no
+  broker, it can't tell when a message is acknowledged, or where a failed one goes.
 
 ## intro: Apache Artemis, inside the test
 - A message broker, written in plain Java

@@ -18,6 +18,7 @@ CDI = C D I
 API = A P I
 SDK = S D K
 EJB = E J B
+SLF4J = S L F four jay
 JSON = /dʒˈeɪsən/
 # Years, said the way people say them
 1967 = nineteen sixty-seven
@@ -583,3 +584,4 @@ error page = /ˈɛɹəpeɪdʒ/
 miso = /mˈiːsəʊ/
 T.Y. Chen = tee why chen
 Segura = /sɛɡˈuːɹə/
+Log4j = log four jay

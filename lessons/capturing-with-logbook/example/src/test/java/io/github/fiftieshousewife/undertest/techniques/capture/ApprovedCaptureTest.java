@@ -29,18 +29,6 @@ class ApprovedCaptureTest {
 
     @Test
     void matchesTheApprovedCapture() throws IOException, InterruptedException {
-        verifyApproved(OldService.captureOf("C-1001"));
-    }
-
-    /*
-     * Compares the capture with its approved file. ApprovalTests' own message lists full file paths, so a failure says
-     * what failed in one line, and the build's approval summary shows the lines that differ.
-     */
-    private static void verifyApproved(final String capture) {
-        try {
-            Approvals.verify(capture, new Options().withReporter(new QuietReporter()));
-        } catch (Error difference) {
-            throw new AssertionError("the capture differs from its approved file", difference);
-        }
+        Approvals.verify(OldService.captureOf("C-1001"), new Options().withReporter(new QuietReporter()));
     }
 }

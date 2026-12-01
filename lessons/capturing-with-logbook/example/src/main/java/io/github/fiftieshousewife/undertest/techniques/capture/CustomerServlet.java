@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Serial;
 import java.util.Map;
+import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
 
 /**
@@ -14,6 +15,7 @@ import tools.jackson.databind.json.JsonMapper;
  * which it asks the loyalty provider for.
  */
 @SuppressFBWarnings(value = "SE_TRANSIENT_FIELD_NOT_RESTORED", justification = "Made in code, never serialised")
+@Slf4j
 public final class CustomerServlet extends HttpServlet {
 
     @Serial
@@ -30,8 +32,9 @@ public final class CustomerServlet extends HttpServlet {
     }
 
     @Override
-    @SuppressFBWarnings(value = {"SERVLET_HEADER", "XSS_SERVLET"},
-            justification = "The example only checks that a token is there; the answer is JSON that Jackson writes")
+    @SuppressFBWarnings(value = {"SERVLET_HEADER", "XSS_SERVLET", "CRLF_INJECTION_LOGS"},
+            justification = "The example only checks that a token is there; the answer is JSON that Jackson writes;"
+                    + " the logged id is the service's own record of the customer, never the request's text")
     protected void doGet(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
         final String token = request.getHeader("Authorization");
         final Customer customer = customers.get(String.valueOf(request.getPathInfo()).replaceFirst("^/", ""));
@@ -40,6 +43,7 @@ public final class CustomerServlet extends HttpServlet {
         } else if (customer == null) {
             response.sendError(HttpServletResponse.SC_NOT_FOUND);
         } else {
+            log.info("Answering for customer {}", customer.id());
             response.setContentType("application/json");
             response.getWriter().write(JSON.createObjectNode()
                     .put("id", customer.id())

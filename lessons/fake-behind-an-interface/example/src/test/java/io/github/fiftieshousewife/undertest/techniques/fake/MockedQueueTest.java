@@ -6,8 +6,9 @@ import static org.mockito.Mockito.verify;
 import org.junit.jupiter.api.Test;
 
 /*
- * BEFORE: a mock of the queue. The test checks that each call was made, which repeats the code line by line. It can't
- * tell that the fraud-check message was sent after the commit, so it is never delivered.
+ * BEFORE: a mock of the queue. The test checks that each call was made, which repeats the code line by line. It doesn't
+ * check their order, so it passes though the fraud-check message is sent after the commit and never delivered.
+ * Mockito's inOrder could check the order, but every such test would then repeat the queue's rule.
  */
 class MockedQueueTest {
 

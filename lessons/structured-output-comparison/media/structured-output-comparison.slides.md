@@ -52,8 +52,8 @@ Say: JSONUnit is the library that fixes this. It compares JSON as data, not as t
 - The same code, inside the frame
 - JSONUnit checks every field and every value
 - The id and the time only have to be there
-Diagram: The structured comparison
-Say: Now the structured comparison. The same code is inside the frame. Only the check is different. JSONUnit checks
+Picture: scales
+Say: Now the structured comparison. Its frame is the same as the loosened test's. Only the check is different. JSONUnit checks
   every field and every value, the total included. The id and the time only have to be there.
 
 Include: how-we-build

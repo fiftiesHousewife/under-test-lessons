@@ -37,7 +37,8 @@ Say: So what goes wrong? [pause 1600ms] On a price of 3 pence before tax, the VA
 - Each run is named, and reported, on its own
 - A new test case costs one more row
 Picture: robot
-Say: JUnit's parameterised tests fix that. A parameterised test runs once for each row of a table of test cases. The
+Say: The missing case needs a new row, and that row is what will catch the bug. JUnit's parameterised tests make each
+  row cheap. A parameterised test runs once for each row of a table of test cases. The
   table can sit in the test itself, or in a file. Each run is named, and reported, on its own. So a new test case costs
   one more row, not a whole copied method.
 
