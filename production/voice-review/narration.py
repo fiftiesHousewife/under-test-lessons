@@ -2,6 +2,7 @@
 narration, the pronunciation list, and a sentence split into words with their sounds. The sounds come from a phonemize
 function passed in, so all of this is tested without the voice installed (test_narration.py).
 """
+
 import hashlib
 import os
 import re
@@ -66,18 +67,27 @@ def save_rule(list_file, phrase, sounds, section):
 def _paragraphs(root, lesson):
     """(file, shape, indent) for the lesson's narration: slides' Say paragraphs, then scenes' numbered lines."""
     media = os.path.join(root, "lessons", lesson, "media")
-    return [(os.path.join(media, lesson + ".slides.md"), re.compile(r"^(Say: )(.*?)(?=\n\S|\n\n|\Z)", re.S | re.M), "  "),
-            (os.path.join(media, lesson + ".narration.md"),
-             re.compile(r"^(\d+\. )(.*?)(?=\n\d+\. |\n\n|\Z)", re.S | re.M), "   ")]
+    return [
+        (
+            os.path.join(media, lesson + ".slides.md"),
+            re.compile(r"^(Say: )(.*?)(?=\n\S|\n\n|\Z)", re.DOTALL | re.MULTILINE),
+            "  ",
+        ),
+        (
+            os.path.join(media, lesson + ".narration.md"),
+            re.compile(r"^(\d+\. )(.*?)(?=\n\d+\. |\n\n|\Z)", re.DOTALL | re.MULTILINE),
+            "   ",
+        ),
+    ]
 
 
 def lesson_items(root, lesson):
     """Every sentence a lesson's deck says, in the deck's order, each under its slide's title or scene's number."""
     opening, closing, scenes = [], [], []
     slides = os.path.join(root, "lessons", lesson, "media", lesson + ".slides.md")
-    for block in re.split(r"^## ", read(slides), flags=re.M)[1:]:
+    for block in re.split(r"^## ", read(slides), flags=re.MULTILINE)[1:]:
         kind, _, title = block.split("\n", 1)[0].partition(":")
-        said = re.search(r"^Say: (.*?)(?=\n\S|\n\n|\Z)", block, re.S | re.M)
+        said = re.search(r"^Say: (.*?)(?=\n\S|\n\n|\Z)", block, re.DOTALL | re.MULTILINE)
         if said:
             (closing if kind.strip() == "closing" else opening).append((title.strip(), said.group(1)))
     narration = _paragraphs(root, lesson)[1]
@@ -90,14 +100,21 @@ def lesson_items(root, lesson):
         for sentence in SENTENCE_END.split(PAUSE.sub("", re.sub(r"\s+", " ", text)).strip()):
             key = line_id(lesson, plain(sentence))
             seen[key] = seen.get(key, 0) + 1
-            found.append({"id": key if seen[key] == 1 else "%s-%d" % (key, seen[key]), "group": title, "phrase": "",
-                          "sentence": sentence, "lesson": lesson})
+            found.append(
+                {
+                    "id": key if seen[key] == 1 else f"{key}-{seen[key]}",
+                    "group": title,
+                    "phrase": "",
+                    "sentence": sentence,
+                    "lesson": lesson,
+                }
+            )
     return found
 
 
 def line_id(lesson, sentence):
     """A lesson line's name, from its words, so a saved answer stays with its sentence when lines move around it."""
-    return "%s:%s" % (lesson, hashlib.sha1(sentence.encode("utf-8")).hexdigest()[:10])
+    return f"{lesson}:{hashlib.sha1(sentence.encode('utf-8')).hexdigest()[:10]}"
 
 
 def apply_to_lesson(root, lesson, old, new):
@@ -114,10 +131,16 @@ def apply_to_lesson(root, lesson, old, new):
             hit = wanted.search(flat)
             if not hit:
                 continue
-            changed = flat[:hit.start()] + new + flat[hit.end():]
-            wrapped = textwrap.fill(changed, width=WIDTH, initial_indent=m.group(1), subsequent_indent=indent,
-                                    break_on_hyphens=False, break_long_words=False)
-            write(path, text[:m.start()] + wrapped + text[m.end():])
+            changed = flat[: hit.start()] + new + flat[hit.end() :]
+            wrapped = textwrap.fill(
+                changed,
+                width=WIDTH,
+                initial_indent=m.group(1),
+                subsequent_indent=indent,
+                break_on_hyphens=False,
+                break_long_words=False,
+            )
+            write(path, text[: m.start()] + wrapped + text[m.end() :])
             return True
     return False
 
@@ -139,7 +162,7 @@ def _phrase_rules(found, table, phonemize):
                 joined, at = said[0], 0
                 lengths = [len(re.sub("[ˈˌ]", "", phonemize(t["word"]))) for t in run]
                 for j, t in enumerate(run):
-                    take, piece = lengths[j] if j < len(run) - 1 else 10 ** 6, ""
+                    take, piece = lengths[j] if j < len(run) - 1 else 10**6, ""
                     while at < len(joined) and (take > 0 or joined[at] in "ˈˌ"):
                         take -= 0 if joined[at] in "ˈˌ" else 1
                         piece += joined[at]
@@ -164,7 +187,7 @@ def tokens(sentence, table, phonemize):
     for i, t in enumerate(found):
         article = t.get("word", "").lower()
         if article in WEAK:
-            after = next((x["sounds"] for x in found[i + 1:] if "word" in x), "")
+            after = next((x["sounds"] for x in found[i + 1 :] if "word" in x), "")
             vowel = after.lstrip("ˈˌ")[:1] in VOWELS
             t["sounds"] = BEFORE_A_VOWEL.get(article, WEAK[article]) if vowel else WEAK[article]
     return found
@@ -173,10 +196,95 @@ def tokens(sentence, table, phonemize):
 # How the page shows a word: a syllable for each vowel sound, each strong (ˈ), light (ˌ) or weak; page.html does the same.
 SYLLABLE_VOWELS = "aeiouæɑɐɒɔəɛɜɪʊʌɚɝœøyɨʉ"
 MARKS = {"strong": "ˈ", "light": "ˌ", "weak": ""}
-SMALL = set("a an the and or but of to in on at for with by from as is are was were be been it its this that these those "
-            "which who what when where how why than then so if not no do does did can could will would should may might "
-            "must has have had we you they he she i our your their there here one each every all any some just only also "
-            "into out up over after before about such same other another both".split())
+SMALL = {
+    "a",
+    "an",
+    "the",
+    "and",
+    "or",
+    "but",
+    "of",
+    "to",
+    "in",
+    "on",
+    "at",
+    "for",
+    "with",
+    "by",
+    "from",
+    "as",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "it",
+    "its",
+    "this",
+    "that",
+    "these",
+    "those",
+    "which",
+    "who",
+    "what",
+    "when",
+    "where",
+    "how",
+    "why",
+    "than",
+    "then",
+    "so",
+    "if",
+    "not",
+    "no",
+    "do",
+    "does",
+    "did",
+    "can",
+    "could",
+    "will",
+    "would",
+    "should",
+    "may",
+    "might",
+    "must",
+    "has",
+    "have",
+    "had",
+    "we",
+    "you",
+    "they",
+    "he",
+    "she",
+    "i",
+    "our",
+    "your",
+    "their",
+    "there",
+    "here",
+    "one",
+    "each",
+    "every",
+    "all",
+    "any",
+    "some",
+    "just",
+    "only",
+    "also",
+    "into",
+    "out",
+    "up",
+    "over",
+    "after",
+    "before",
+    "about",
+    "such",
+    "same",
+    "other",
+    "another",
+    "both",
+}
 
 
 def plain(sentence):
@@ -261,8 +369,10 @@ def stress_rules(found, state):
                 a -= 1
             else:
                 continue
-        span = run[a:b + 1]
-        sounds = "".join((" " if j and not state[i].get("joinPrev") else "") + stressed(found[i]["sounds"], state[i]["st"])
-                         for j, i in enumerate(span))
+        span = run[a : b + 1]
+        sounds = "".join(
+            (" " if j and not state[i].get("joinPrev") else "") + stressed(found[i]["sounds"], state[i]["st"])
+            for j, i in enumerate(span)
+        )
         rules.append((" ".join(found[i]["word"] for i in span), "/" + sounds + "/"))
     return rules

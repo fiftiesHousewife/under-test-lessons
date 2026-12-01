@@ -4,6 +4,7 @@ README.md. Production only: it runs the lesson voice (Kokoro), set up by :produc
     ./gradlew :production:voice-review:reviewVoice          (or, from the repository root:)
     build/voice/venv/bin/python production/voice-review/server.py [port]
 """
+
 import functools
 import importlib.util
 import json
@@ -16,7 +17,7 @@ from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
-import narration  # noqa: E402
+import narration
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
 REVIEW = os.path.join(ROOT, "build/voice-review")
@@ -26,17 +27,18 @@ PAGE = os.path.join(HERE, "page.html")
 SECTION = "# From the voice review: stress chosen by ear."
 PAUSE_MARK = "‖"  # a pause in what the page asks for: silence, as [pause 400ms] is in the decks
 PAUSE_SECONDS = 0.4
-VOICE = dict(voice=os.environ.get("KOKORO_VOICE", "bf_emma"), speed=float(os.environ.get("KOKORO_SPEED", "1.0")),
-             lang="en-gb")
+VOICE = dict(
+    voice=os.environ.get("KOKORO_VOICE", "bf_emma"), speed=float(os.environ.get("KOKORO_SPEED", "1.0")), lang="en-gb"
+)
 
 spec = importlib.util.spec_from_file_location("speak", os.path.join(ROOT, "production/deck-voice/speak-kokoro.py"))
 speak = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(speak)
 
-import numpy  # noqa: E402
-import soundfile  # noqa: E402
-from kokoro_onnx import Kokoro  # noqa: E402
-from kokoro_onnx.tokenizer import Tokenizer  # noqa: E402
+import numpy
+import soundfile
+from kokoro_onnx import Kokoro
+from kokoro_onnx.tokenizer import Tokenizer
 
 MODELS = os.environ.get("KOKORO_MODELS", os.path.join(ROOT, "build/voice"))
 kokoro = Kokoro(os.path.join(MODELS, "kokoro-v1.0.onnx"), os.path.join(MODELS, "voices-v1.0.bin"))
@@ -44,7 +46,7 @@ tokenizer = Tokenizer()
 LOCK = threading.RLock()  # one thing voiced at a time: two at once on one model only slow each other
 
 
-@functools.lru_cache(maxsize=None)
+@functools.cache
 def phonemize(words):
     with LOCK:
         return tokenizer.phonemize(words, "en-gb")
@@ -147,13 +149,16 @@ class Handler(SimpleHTTPRequestHandler):
             items = os.path.join(REVIEW, "items.json")
             self.reply(json.loads(narration.read(items)) if os.path.exists(items) else [])
         elif path.startswith("/items/"):
-            lesson = path[len("/items/"):]
+            lesson = path[len("/items/") :]
             if not re.fullmatch(r"[a-z0-9-]+", lesson) or not os.path.isdir(os.path.join(ROOT, "lessons", lesson)):
                 self.send_error(404)
                 return
             items = narration.lesson_items(ROOT, lesson)
-            reworded = {narration.plain(v["in_lesson"]): k for k, v in results().items()
-                        if v.get("in_lesson") and v.get("lesson") == lesson}
+            reworded = {
+                narration.plain(v["in_lesson"]): k
+                for k, v in results().items()
+                if v.get("in_lesson") and v.get("lesson") == lesson
+            }
             for item in items:  # a line reworded on the page keeps its answer under its new words
                 item["id"] = reworded.get(item["sentence"], item["id"])
             self.reply(items)
@@ -170,7 +175,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.reply({"tokens": narration.tokens(body["sentence"], table(), phonemize)})
             elif self.path == "/try":
                 text = body.get("raw") or narration.apply_list(body["sentence"], table())
-                name = "try-%s-%d.wav" % (re.sub(r"[^\w-]", "-", str(body["id"])), int(time.time() * 1000))
+                name = f"try-{re.sub(r'[^\w-]', '-', str(body['id']))}-{int(time.time() * 1000)}.wav"
                 voice(text, os.path.join(REVIEW, name))
                 self.reply({"url": name})
             elif self.path == "/save":
@@ -179,12 +184,12 @@ class Handler(SimpleHTTPRequestHandler):
                 self.reply(results())
             else:
                 self.send_error(404)
-        except Exception as e:  # tell the page, and keep serving
+        except Exception as e:  # noqa: BLE001 - any error goes to the page, and the server keeps serving
             self.reply({"error": str(e)})
 
 
 if __name__ == "__main__":
     os.makedirs(REVIEW, exist_ok=True)
     port = int(sys.argv[1]) if len(sys.argv) > 1 else 8765
-    print("Voice review: http://localhost:%d/" % port, flush=True)
+    print(f"Voice review: http://localhost:{port}/", flush=True)
     ThreadingHTTPServer(("127.0.0.1", port), Handler).serve_forever()

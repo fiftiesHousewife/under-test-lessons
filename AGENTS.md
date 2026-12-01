@@ -91,6 +91,7 @@ is missing; with other assistants, run it once after cloning.
 | Local variables `final` where not reassigned; braces always; no star imports | Checkstyle |
 | Versions only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml) | Review |
 | New tools are Java Gradle tasks; Python only where the voice library needs it ([decision](docs/decisions/0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md)) | Review |
+| The voice's Python (`production/`) passes ruff's checks and format, with the settings in `production/ruff.toml` | `lintVoicePython`, in `check` where `production/` is present |
 | Ids use the `io.github.fiftieshousewife` namespace | Review |
 
 Tests that need a real service start it inside the test from a library in the repository manager (embedded PostgreSQL

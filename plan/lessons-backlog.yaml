@@ -840,8 +840,9 @@ items:
     done_by: "ai"
     done_when:
       - "Only the voice is Python: production/deck-voice/speak-kokoro.py, and the parts of production/voice-review that call Kokoro; the review's narration handling moves to Java if it can, behind the same page"
-      - "ruff checks and formats that Python, installed in the voice's own environment by setUpLessonVoice, and run by ./gradlew check where production/ is present"
-      - "speak-kokoro.py's tests run under Gradle, as the voice review's already do"
+      - "Done: ruff checks and formats that Python (production/ruff.toml), from its own environment, build/lint-venv, pinned by production/lint-requirements.txt, apart from the voice's environment, whose packages name the voice; lintVoicePython runs in ./gradlew check where production/ is present"
+      - "Done: speak-kokoro.py's tests run under Gradle (testDeckVoice), as the voice review's already do"
+    notes: "Left: moving the voice review's narration handling (narration.py) to Java, behind the same page. speak-kokoro.py is checked but never reformatted: its checksum names the voice, so changing it would make every deck's clips stale."
   - key: "no-new-python"
     type: "deliverable"
     title: "New tools are Java: a decision, and a line in AGENTS.md"
@@ -923,6 +924,8 @@ items:
     done_by: "tool"
     done_when:
       - "apm.lock.yaml is committed, as apm.yml says"
+    notes: "Done: committed from APM 0.38.1. APM installs the skills into .agents/skills/, which git ignores, as it does .claude/skills/."
+    status: "done"
   - key: "main-builds-green-on-github-again"
     type: "deliverable"
     title: "main builds green on GitHub again"

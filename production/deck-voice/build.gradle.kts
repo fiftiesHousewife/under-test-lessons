@@ -151,3 +151,58 @@ tasks.register<JavaExec>("buildLessonDeckVoice") {
 underTest {
     maxClassesPerPackage = 22
 }
+
+// The voice's Python is checked as the Java is (decision 0036): its tests, and ruff, a linter and formatter, with the
+// settings in production/ruff.toml. Ruff has an environment of its own, build/lint-venv, made with the machine's
+// python3 and pinned by production/lint-requirements.txt, apart from the voice's environment, whose packages name the
+// voice. On Windows, where that environment's paths differ, ruff is left to the Linux build.
+val lintVenv = rootDir.resolve("build/lint-venv")
+val lintRequirements = rootDir.resolve("production/lint-requirements.txt")
+val notWindows = !System.getProperty("os.name").lowercase().contains("windows")
+
+val createLintEnvironment = tasks.register<Exec>("createLintEnvironment") {
+    val dir = lintVenv
+    val runs = notWindows
+    onlyIf { runs && !dir.resolve("bin/python").isFile }
+    commandLine("python3", "-m", "venv", dir.absolutePath)
+}
+
+val installRuff = tasks.register<Exec>("installRuff") {
+    dependsOn(createLintEnvironment)
+    val dir = lintVenv
+    val requirements = lintRequirements
+    val runs = notWindows
+    onlyIf {
+        runs && (!dir.resolve(".ruff-installed").isFile
+            || dir.resolve(".ruff-installed").readText() != requirements.readText())
+    }
+    commandLine(dir.resolve("bin/pip").absolutePath, "install", "-q", "--require-hashes", "--no-deps", "-r",
+        requirements.absolutePath)
+    doLast { requirements.copyTo(dir.resolve(".ruff-installed"), overwrite = true) }
+}
+
+val lintVoicePython = tasks.register<Exec>("lintVoicePython") {
+    group = "verification"
+    description = "Checks the voice's Python with ruff: its lint rules, then its formatting."
+    dependsOn(installRuff)
+    val runs = notWindows
+    onlyIf { runs }
+    workingDir = rootDir.resolve("production")
+    inputs.files(fileTree(rootDir.resolve("production")) { include("**/*.py", "ruff.toml"); exclude("**/build/**") })
+    outputs.upToDateWhen { false }
+    val ruff = lintVenv.resolve("bin/ruff").absolutePath
+    commandLine("sh", "-c", "'$ruff' check . && '$ruff' format --check .")
+}
+
+val testDeckVoice = tasks.register<Exec>("testDeckVoice") {
+    group = "verification"
+    description = "Tests the voice's narration handling, without the voice (needs python3 only)."
+    workingDir = projectDir
+    inputs.files(fileTree(projectDir) { include("*.py") })
+    outputs.upToDateWhen { false }
+    commandLine("python3", "-m", "unittest", "discover", "-s", ".", "-p", "test_*.py")
+}
+
+tasks.check {
+    dependsOn(lintVoicePython, testDeckVoice)
+}

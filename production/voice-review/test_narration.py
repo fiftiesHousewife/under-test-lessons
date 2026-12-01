@@ -1,7 +1,8 @@
 """Tests of the voice review's narration handling, with a made-up lesson in a temporary folder and a fake voice.
 
-    python3 -m unittest discover -s production/voice-review
+python3 -m unittest discover -s production/voice-review
 """
+
 import os
 import tempfile
 import unittest
@@ -43,26 +44,35 @@ class Lesson(unittest.TestCase):
         items = narration.lesson_items(self.root, "demo")
         self.assertEqual(
             [(i["group"], i["sentence"]) for i in items],
-            [("Our example", "Our example is a small shop."), ("Our example", "It sells kettles."),
-             ("Our example", "Each order has a safety net."),
-             ("Scene 1", "Here is the code under test, today's loan."),
-             ("Scene 1", "A loan is requested, then approved, then repaid."),
-             ("Find out more", "To find out more, read the guide.")])
+            [
+                ("Our example", "Our example is a small shop."),
+                ("Our example", "It sells kettles."),
+                ("Our example", "Each order has a safety net."),
+                ("Scene 1", "Here is the code under test, today's loan."),
+                ("Scene 1", "A loan is requested, then approved, then repaid."),
+                ("Find out more", "To find out more, read the guide."),
+            ],
+        )
         self.assertEqual({i["lesson"] for i in items}, {"demo"})
 
     def test_writes_a_change_across_line_breaks_and_pauses(self):
-        changed = narration.apply_to_lesson(self.root, "demo", "It sells kettles. Each order",
-                                            "It sells kettles and toasters. [pause 400ms] Each order")
+        changed = narration.apply_to_lesson(
+            self.root, "demo", "It sells kettles. Each order", "It sells kettles and toasters. [pause 400ms] Each order"
+        )
         text = narration.read(self.slides)
         self.assertTrue(changed)
-        self.assertIn("Say: Our example is a small shop. It sells kettles and toasters. [pause 400ms] Each order has a "
-                      "safety net.\n", text)
+        self.assertIn(
+            "Say: Our example is a small shop. It sells kettles and toasters. [pause 400ms] Each order has a "
+            "safety net.\n",
+            text,
+        )
         self.assertIn("## closing: Find out more\nSay: To find out more, read the guide.\n", text)
 
     def test_writes_a_scene_line_and_wraps_it(self):
         longer = "Here is the code under test, today's loan, " + "which the shop has run for many years " * 3 + "."
-        self.assertTrue(narration.apply_to_lesson(self.root, "demo", "Here is the code under test, today's loan.",
-                                                  longer))
+        self.assertTrue(
+            narration.apply_to_lesson(self.root, "demo", "Here is the code under test, today's loan.", longer)
+        )
         lines = narration.read(self.scenes).split("\n")
         self.assertTrue(lines[2].startswith("1. Here is"))
         self.assertTrue(lines[3].startswith("   "))
@@ -84,8 +94,10 @@ class Words(unittest.TestCase):
 
     def test_a_phrase_rule_said_as_one_word_marks_the_join(self):
         found = narration.tokens("a safety net", {"safety net": "/ˈsafetynet/"}, fake)
-        self.assertEqual([(t["word"], t["sounds"], t.get("joinPrev")) for t in found[1:]],
-                         [("safety", "ˈsafety", False), ("net", "net", True)])
+        self.assertEqual(
+            [(t["word"], t["sounds"], t.get("joinPrev")) for t in found[1:]],
+            [("safety", "ˈsafety", False), ("net", "net", True)],
+        )
 
     def test_a_phrase_rule_with_a_sound_for_each_word(self):
         found = narration.tokens("tests we have now", {"tests we have now": "/tˈɛsts wiː hˈav nˈaʊ/"}, fake)
@@ -121,8 +133,9 @@ class List(unittest.TestCase):
         narration.write(path, "# The list\nPIT = pit\n")
         narration.save_rule(path, "safety net", "/sˈeɪfti nɛt/", "# From the voice review.")
         narration.save_rule(path, "safety net", "/sˈeɪftinɛt/", "# From the voice review.")
-        self.assertEqual(narration.read(path),
-                         "# The list\nPIT = pit\n\n# From the voice review.\nsafety net = /sˈeɪftinɛt/\n")
+        self.assertEqual(
+            narration.read(path), "# The list\nPIT = pit\n\n# From the voice review.\nsafety net = /sˈeɪftinɛt/\n"
+        )
 
     def test_the_list_applies_the_longest_match_first(self):
         table = {"code": "kode", "old code": "/əʊld kˈəʊd/"}

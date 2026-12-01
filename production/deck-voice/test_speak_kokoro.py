@@ -1,6 +1,7 @@
 """Tests speak-kokoro.py's handling of sounds given exactly, without the voice installed:
-    python3 production/deck-voice/test_speak_kokoro.py
+python3 production/deck-voice/test_speak_kokoro.py
 """
+
 import importlib.util
 import os
 import unittest
@@ -16,7 +17,6 @@ def fake(words):
 
 
 class ToSoundsTest(unittest.TestCase):
-
     def test_text_with_no_sounds_given_is_turned_into_sounds_whole(self):
         self.assertEqual("<An outside test.>", SPEAK.to_sounds("An outside test.", fake))
 
@@ -24,12 +24,16 @@ class ToSoundsTest(unittest.TestCase):
         self.assertEqual("ən ˈaʊtsaɪd ˈɪn <test.>", SPEAK.to_sounds("An /ˈaʊtsaɪd ˈɪn/ test.", fake))
 
     def test_sounds_at_the_start_and_before_punctuation(self):
-        self.assertEqual("ɹɪkˈɔːd <what it does,> ɹɪkˈɔːd<, then.>",
-                         SPEAK.to_sounds("/ɹɪkˈɔːd/ what it does, /ɹɪkˈɔːd/, then.", fake))
+        self.assertEqual(
+            "ɹɪkˈɔːd <what it does,> ɹɪkˈɔːd<, then.>",
+            SPEAK.to_sounds("/ɹɪkˈɔːd/ what it does, /ɹɪkˈɔːd/, then.", fake),
+        )
 
     def test_sounds_stressed_on_their_first_sound_and_two_runs_in_one_sentence(self):
-        self.assertEqual("<In> ði ˈadmɪn peɪdʒ<, then> ði ˈɑːkɪtɛktʃə ɹuːlz<.>",
-                         SPEAK.to_sounds("In the /ˈadmɪn peɪdʒ/, then the /ˈɑːkɪtɛktʃə ɹuːlz/.", fake))
+        self.assertEqual(
+            "<In> ði ˈadmɪn peɪdʒ<, then> ði ˈɑːkɪtɛktʃə ɹuːlz<.>",
+            SPEAK.to_sounds("In the /ˈadmɪn peɪdʒ/, then the /ˈɑːkɪtɛktʃə ɹuːlz/.", fake),
+        )
 
     def test_an_article_before_given_sounds_is_said_weakly(self):
         self.assertEqual("ɐ bˈɒdifɪltə <replaces it>", SPEAK.to_sounds("A /bˈɒdifɪltə/ replaces it", fake))
@@ -43,12 +47,11 @@ class ToSoundsTest(unittest.TestCase):
 
 
 class ReadListTest(unittest.TestCase):
-
     def write(self, text):
         import tempfile
-        f = tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8")
-        f.write(text)
-        f.close()
+
+        with tempfile.NamedTemporaryFile("w", suffix=".txt", delete=False, encoding="utf-8") as f:
+            f.write(text)
         self.addCleanup(os.unlink, f.name)
         return f.name
 

@@ -1,0 +1,13 @@
+# Ruff's settings for the voice's Python (production/), checked by ./gradlew check where production/ is present
+# (decision 0036). Ruff's own default rules, at the repo's line length.
+line-length = 120
+target-version = "py313"
+
+# speak-kokoro.py's checksum names the voice, so reformatting it would make every deck's clips stale: ruff checks it,
+# but never reformats it.
+[format]
+exclude = ["deck-voice/speak-kokoro.py"]
+
+[lint]
+# dict(...) calls are as clear as literals; the one in speak-kokoro.py can't change without re-voicing every deck.
+extend-ignore = ["C408"]
