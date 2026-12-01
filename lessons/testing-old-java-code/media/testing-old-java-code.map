@@ -1,0 +1,45 @@
+# The test map of the overview deck: one shop, drawn once for each size of test, so the frames grow from one class to
+# a whole journey. The format is described in lessons/black-box-tests/media/black-box-tests.map.
+map An online shop
+caller   customer   "A customer"
+code     web        "Web layer"          "takes requests"
+code     rules      "Order rules"        "the business rules"
+code     data       "Data layer"         "saves orders"
+code     client     "Warehouse client"   "calls another team"
+store    database   "Database"
+external warehouse  "Warehouse service"  "another team's"
+arrow customer -> web
+arrow web -> rules
+arrow rules -> data
+arrow rules -> client
+arrow data -> database
+arrow client -> warehouse
+
+view A unit test
+caption A unit test checks one class on its own. Stand-ins take the place of what it calls.
+stand-in test  "Test code"  "calls the class"      for customer web
+stand-in fake  "A fake"     "keeps orders in memory"  for data database
+stand-in stub  "A stub"     "gives fixed answers"  for client warehouse
+frame "Unit test" rules
+
+view A slice test
+caption A slice test starts one layer with its framework, here the web layer, and stands in for the rest.
+stand-in test  "Test code"  "sends requests"        for customer
+stand-in rest  "A mock"     "for the order rules"   for rules data client database warehouse
+frame "Slice test" web
+
+view An integration test
+caption An integration test uses something real, here the database, and checks the code that talks to it.
+stand-in test  "Test code"  "saves and reads orders"  for customer web rules client warehouse
+frame "Integration test" data database
+
+view An outside-in test
+caption An outside-in test starts the whole service and drives it through its edges. Another team's service is stood in.
+stand-in test      "Test code"  "sends real requests"       for customer
+stand-in wiremock  "WireMock"   "answers as the warehouse"  for warehouse
+frame "Outside-in test" web rules data client database
+
+view An end-to-end test
+caption An end-to-end test follows a whole journey through every real system, the other team's included.
+stand-in test  "Test code"  "a customer's journey"  for customer
+frame "End-to-end test" web rules data client database warehouse

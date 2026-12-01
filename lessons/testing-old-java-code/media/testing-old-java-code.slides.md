@@ -98,26 +98,59 @@ Say: The journey ends with a look ahead. [pause 600ms] A test tries some inputs.
   interesting. But they read only part of Java, and take real expertise, so they aren't ready for most teams yet.
 
 ## intro: From small to large
-- A unit test checks one class
-- A slice test checks one layer, with its framework
-- An integration test uses a real dependency, such as a database
-- An outside-in test drives a running service through its edges
-- An end-to-end test follows a whole journey
+- Tests come in sizes, from one class to a whole journey
+- Smaller tests are faster and more exact
+- Larger ones catch the wiring between the parts
 Picture: layers
-Say: Tests come in sizes. [pause 600ms] A unit test checks one class on its own. [pause 600ms] A slice test checks one
-  layer, with the framework around it. [pause 600ms] An integration test uses something real, such as a database in a
-  container. [pause 600ms] An outside-in test drives a running service through its edges. [pause 600ms] And an
-  end-to-end test follows a whole journey. [pause 800ms] Smaller tests are faster and more exact. Larger ones catch the
-  wiring between the parts.
+Say: Tests come in sizes. Smaller tests are faster and more exact. Larger ones catch the wiring between the parts.
+  [pause 600ms] The next five slides draw the same online shop five times. Each time, a frame shows what one size of
+  test covers.
+
+## intro: A unit test
+- It checks one class on its own
+- Stand-ins take the place of what the class calls
+Diagram: A unit test
+Say: A unit test checks one class on its own. Here, it's the order rules. A fake keeps orders in memory, and a stub
+  answers for the warehouse, so the test is fast and exact. But nothing outside the frame is tested.
+
+## intro: A slice test
+- It starts one layer, with its framework
+- The rest of the application is stood in
+Diagram: A slice test
+Say: A slice test starts one layer, with the framework around it. Here, it's the web layer, as the application's
+  framework really runs it. A mock stands in for the order rules, so the test checks only how requests come in and
+  answers go out.
+
+## intro: An integration test
+- It uses something real, such as a database
+- It checks the code that talks to it
+Diagram: An integration test
+Say: An integration test uses something real. Here, it's the database, started by the test, so the code that saves
+  orders runs against the real thing. Mistakes in the SQL, and in how the database behaves, show up here.
+
+## intro: An outside-in test
+- It starts the whole service, as it ships
+- It drives it only through its edges
+Diagram: An outside-in test
+Say: An outside-in test starts the whole service, as it ships, and drives it only through its edges, as a customer
+  would. Everything inside the frame is real. Only another team's service is stood in, by WireMock.
+
+## intro: An end-to-end test
+- It follows a whole journey
+- Every system is real, another team's included
+Diagram: An end-to-end test
+Say: And an end-to-end test follows a whole journey, through every real system, the other team's included. It's the
+  truest test, and the slowest, and it fails for reasons outside your own code.
 
 ## intro: The mix for old code starts with large tests
 - At first, a few large tests protect the most for the least effort
 - As we make the code testable, the mix moves to many small tests
 - Large tests stay, fewer of them, for the wiring
 Picture: blocks
-Say: For old code, the mix starts the other way round from new code. At first, a few large tests from the outside
-  protect the most behaviour for the least effort, because the code inside can't yet be tested in small pieces. As the
-  code is made testable, the mix moves to many small, fast tests. A few large tests stay, to check the wiring.
+Say: For old code, the mix starts the other way round from new code. At first, a few large tests, with the big frames
+  we've just seen, protect the most behaviour for the least effort, because the code inside can't yet be tested in small
+  pieces. As the code is made testable, the mix moves to many small, fast tests. A few large tests stay, to check the
+  wiring.
 
 ## intro: Plug the leaks: masking, filters
 - Personal data masked before any of it is kept
