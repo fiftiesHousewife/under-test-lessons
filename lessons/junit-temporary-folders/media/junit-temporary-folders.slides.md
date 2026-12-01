@@ -51,12 +51,13 @@ Say: Here's what the tests with a fixed folder cover. The export is inside the f
   outside it, and both tests share it. Nothing cleans it up, so the second test can read the file the first one left.
 
 ## intro: Tests with a temporary folder
-- The same export, inside the frame
-- A new, empty folder for each test
+- The same export as the fixed-folder tests
+- A new, empty folder for each test, not one shared folder
 - No file left over, so a missing one shows
-Diagram: The temporary-folder tests
-Say: The tests with a temporary folder have the same frame. What changes is the folder at its edge. Each test gets a
-  new, empty one, so the only file in it is the one the export wrote. If the export writes none, the test finds none.
+Picture: folders
+Say: The tests with a temporary folder cover the same export. What changes is the folder it writes into. Each test gets
+  a new, empty one, in place of one shared folder. So the only file in it is the one the export wrote. If the export
+  writes none, the test finds none.
 
 Include: how-we-build
 

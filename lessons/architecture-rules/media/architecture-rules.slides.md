@@ -51,13 +51,13 @@ Say: Here's what the unit test covers. All three layers run inside the frame: th
   reached its number never comes into it.
 
 ## intro: The architecture rule
-- The same three layers, inside the frame
+- The same three layers as the unit test
 - ArchUnit runs none of the code
-- It checks each arrow between the layers
-Diagram: The architecture rule
-Say: The architecture rule has the same three layers inside its frame, but it runs none of the code. ArchUnit reads the
-  compiled classes, and checks each arrow between the layers. The arrow from the admin page straight to storage breaks
-  the rule, so the rule fails.
+- It reads the compiled classes, and checks which layer uses which
+Picture: layers
+Say: The architecture rule covers the same three layers as the unit test: the admin page, the service and storage.
+  But it runs none of the code. ArchUnit reads the compiled classes, and checks which layer uses which. The admin page
+  uses storage directly, which breaks the rule, so the rule fails.
 
 Include: how-we-build
 

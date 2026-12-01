@@ -74,11 +74,11 @@ Say: Here's the weak test. The refunds are inside the frame. A Mockito mock stan
   frame, and nothing checks it.
 
 ## intro: What the strong test covers
-- The same refunds, inside the frame
+- The same refunds as the weak test
 - A fake order book, holding a real order
 - One mock, where money leaves, with a captor
-Diagram: The strong test
-Say: And the strong test. The same refunds are inside the frame. A fake order book holds a real order, so there's
+Picture: scales
+Say: And the strong test. It covers the same refunds as the weak test. A fake order book holds a real order, so there's
   nothing to stub. The one mock sits where money leaves, at card payments. Its captor catches the refund the code really
   sent, and the test checks its exact amount. That check is what catches the wrong refund. The fake order book is there
   so the test doesn't tell a mock what to answer, repeating the code.

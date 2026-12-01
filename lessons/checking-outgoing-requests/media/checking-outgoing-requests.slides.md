@@ -57,13 +57,13 @@ Say: Here's the weak test. The refund client is inside the frame. WireMock stand
   wrong request still passes.
 
 ## intro: What the strong test covers
-- The same client, inside the frame
+- The same refund client as the weak test
 - WireMock keeps each request, as a mock does
 - The test checks the request itself
-Diagram: The strong test
-Say: Now the strong test. The same client is inside the frame. This time, WireMock works as a mock, a stand-in that
-  records how it was called. The test checks the request the client really sent: its headers, and its body. So the
-  wrong amount and the missing key fail the test.
+Picture: camera
+Say: Now the strong test. It covers the same refund client as the weak test. This time, WireMock works as a mock, a
+  stand-in that records how it was called. It keeps every request, where the stub only answered. The test checks the
+  request the client really sent: its headers, and its body. So the wrong amount and the missing key fail the test.
 
 Include: how-we-build
 

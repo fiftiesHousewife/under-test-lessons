@@ -60,13 +60,13 @@ Say: Why don't ordinary tests find a race? [pause 1s] Here's what they cover. Th
   never mix, so the race can't happen.
 
 ## intro: What the threads test covers
-- The same box office, inside the frame
-- Two real threads, started by the test
+- The same box office and seats as the ordinary tests
+- Two real threads, started by the test, book at once
 - The order of their steps is left to luck
-Diagram: The threads test
-Say: A test that starts two threads itself does better. The same box office is inside the frame, and two real threads
-  call it at once. But the order of their steps is up to the machine. The window for a race is a few nanoseconds. So
-  the test passes almost every run, and a pass proves nothing.
+Picture: dice
+Say: A test that starts two threads itself does better. It covers the same box office and seats as the ordinary tests.
+  But two real threads call the box office at once. The order of their steps is up to the machine. The window for a
+  race is a few nanoseconds. So the test passes almost every run, and a pass proves nothing.
 
 ## intro: What an interleaving is
 - Each call is a few small steps: read the field, then write it
@@ -91,13 +91,13 @@ Say: That's where Lincheck comes in. We name the operations, and nothing more: n
   them? If so, the code is fine. If no order fits, Lincheck stops, and prints the interleaving that broke it.
 
 ## intro: What the Lincheck test covers
-- The same box office, inside the frame
+- The same box office and seats again
 - Lincheck takes the place of the customers
-- It switches threads between their steps
-Diagram: The Lincheck test
-Say: Here's the Lincheck test. The same box office is inside the frame, and Lincheck takes the place of the customers.
-  It calls the box office from two threads, and switches threads between the steps of each call. So it finds the
-  interleaving where both customers get the last seat, and it finds it every run.
+- It tries many interleavings, switching threads between steps
+Picture: switch
+Say: Here's the Lincheck test. It covers the same box office and seats again, and Lincheck takes the place of the
+  customers. It calls the box office from two threads, and switches threads between the steps of each call. So it tries
+  many interleavings. It finds the one where both customers get the last seat, and it finds it every run.
 
 Include: how-we-build
 

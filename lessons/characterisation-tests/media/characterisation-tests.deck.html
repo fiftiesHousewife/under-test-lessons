@@ -459,8 +459,8 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 // back) move between slides; N shows the speaker notes; the address remembers the slide (#3), so a link can point at
 // one. A deck with its voice (buildLessonDeckVoice) plays itself when it opens: each slide's narration, then the next
 // slide when it ends. The Mute button, or V, stops the voice, and the deck then moves only when you move it; Unmute
-// carries on from the slide you are on. Muting is remembered, so the next deck opens muted too. Pause (or P) holds
-// the voice and the slide; Play carries on.
+// carries on from the slide you are on. While muted, moving by hand stays silent too. Muting is remembered, so the
+// next deck opens muted too. Pause (or P) holds the voice and the slide; Play carries on.
 (function () {
   var slides = Array.prototype.slice.call(document.querySelectorAll('.deck-slide'));
   var counter = document.createElement('div');
@@ -488,6 +488,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   var paused = false;
   var pauseButton = null;
   var readSlide = -1;
+  var muted = false;
   function clipSource(index) {
     var clip = slides[index] && slides[index].querySelector('audio.voice');
     return clip ? clip.getAttribute('src') : null;
@@ -538,7 +539,8 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
       nextTimer = setTimeout(function () { start(copy, waitForClick); }, Math.max(0, LEAD_MS - (Date.now() - shown)));
     });
   }
-  // Moving to a slide by hand reads its narration once, at once, without moving on when it ends.
+  // Moving to a slide by hand, when the deck has stopped by itself (its end), reads that slide's narration once, at
+  // once, without moving on when it ends. Once muted, it reads nothing.
   function readThisSlide() {
     stopVoice();
     var source = clipSource(current);
@@ -597,6 +599,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   }
   function toggleSound() {
     var muting = listening;
+    muted = muting;
     try { window.localStorage.setItem(MUTED, muting ? '1' : '0'); } catch (e) { /* not remembered, nothing more */ }
     setListening(!muting);
   }
@@ -624,7 +627,12 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
     slides.forEach(function (slide, i) { slide.classList.toggle('current', i === current); });
     counter.textContent = (current + 1) + ' / ' + slides.length;
     history.replaceState(null, '', '#' + (current + 1));
-    if (listening) { stopVoice(); if (!paused) { playVoice(); } } else if (byHand && listen) { readThisSlide(); }
+    if (listening) {
+      stopVoice();
+      if (!paused) { playVoice(); }
+    } else if (byHand && listen && !muted) {
+      readThisSlide();
+    }
   }
   function move(step) { show(current + step, true); }
   function control(className, text, onClick) {
@@ -676,6 +684,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   window.addEventListener('resize', fit);
   fit();
   show(current);
-  if (listen && !remembered()) { setListening(true); }
+  muted = Boolean(listen) && remembered();
+  if (listen && !muted) { setListening(true); }
 }());
 </script></body></html>

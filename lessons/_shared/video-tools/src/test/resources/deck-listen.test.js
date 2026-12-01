@@ -137,6 +137,12 @@ const store = {};
 global.window.localStorage = { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); } };
 freshListen.click(); // mute
 check('Mute stops the voice and offers Unmute', freshListen.textContent === 'Unmute' && store['deck-voice-muted'] === '1');
+const freshNext = appended.find(el => el.className.indexOf('deck-next') >= 0);
+const startedBeforeMutedMove = started.length;
+const playingAfterMute = everyAudio.filter(a => !a.paused).length;
+freshNext.click();
+check('Next while muted moves on in silence', started.length === startedBeforeMutedMove
+  && everyAudio.filter(a => !a.paused).length === playingAfterMute && freshListen.textContent === 'Unmute');
 appended.length = 0;
 const startedBeforeMutedDeck = started.length;
 eval(script);

@@ -39,15 +39,15 @@ Say: Look at what the example tests cover. An example test gives the code one in
   postcode's area up to that space. A line with no space in its postcode is outside anything the tests try.
 
 ## intro: What the fuzz test covers
-- The same reader, inside the frame
+- The same reader as the example tests
 - Jazzer writes the lines, any lines at all
 - A rule that must always hold: read the line, or refuse it
 - Any other exception fails the test
-Diagram: The fuzz test
-Say: A fuzz test works the other way round. The same reader is inside its frame, but Jazzer writes the lines, any lines
-  at all. So the test can't know each answer. Instead, it checks a rule that must hold every time. [pause 600ms] Our
-  rule is the reader's own job: read the line, or refuse it. If any other exception escapes, such as an index out of
-  bounds, the test fails.
+Picture: robot
+Say: A fuzz test works the other way round. It covers the same reader as the example tests, but Jazzer writes the lines,
+  any lines at all. So the test can't know each answer. Instead, it checks a rule that must hold every time.
+  [pause 600ms] Our rule is the reader's own job: read the line, or refuse it. If any other exception escapes, such as
+  an index out of bounds, the test fails. Jazzer saves the line that failed, and every later test run tries it again.
 
 ## intro: What a crash means here
 - In Java, an exception the code never expected escapes

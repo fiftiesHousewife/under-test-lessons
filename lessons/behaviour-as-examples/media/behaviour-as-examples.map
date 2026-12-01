@@ -1,5 +1,6 @@
-# The test map of the behaviour-as-examples deck: the shop's refund rules, the returns team's table of examples, and
-# one view for each test the lesson contrasts. A slide shows a view with "Diagram: <view name>". The lines:
+# The test map of the behaviour-as-examples deck: the shop's refund rules and the returns team's table of examples,
+# with one view, of the weak tests. The strong test covers the same rules, so it has no view of its own. A slide shows
+# a view with "Diagram: <view name>". The lines:
 #   map <title>                                    the system the map draws
 #   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
 #   arrow <from> -> <to>                           a call from one part to another
@@ -25,10 +26,3 @@ caption The weak tests run the refund rules with answers taken from the code its
 stand-in test "Test code" "answers read from the code" for tests examples
 frame "Weak tests" policy
 note policy "day 30: store credit"
-
-view The strong test
-caption The strong test runs the same rules once for each row of the returns team's table, named in the team's words.
-stand-in test "Test code" "one run for each row" for tests
-frame "Strong test" policy
-note policy "day 30: store credit"
-note examples "day 30: refund to card"

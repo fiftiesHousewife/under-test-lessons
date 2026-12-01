@@ -1,5 +1,4 @@
 # Who or what made each voice clip: "voice <key> <engine>" is the machine voice, from what it was given; "person <name>", or no line, a person's recording.
-1020733580a18a9d.m4a voice e3c9a6e66b19a3f6 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 18f6932ab4cf1d42.m4a voice 59c9a59cc20f5485 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 19eb22fc2869040d.m4a voice 8aa44538ce0732d5 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 1d0db7e0516b1ebf.m4a voice e3e6544372ada52a kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
@@ -28,4 +27,5 @@ d09c8477915794e9.m4a voice a5c6d0ad90234838 kokoro-onnx-0.6.1/bf_emma/1.0/models
 da76e4e723d12253.m4a voice d813b7b1914cb895 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 dfb0be4e828416de.m4a voice 5aa44545c6b5300f kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 e73cd3288c5bafc4.m4a voice eaf3a04ddf958d10 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
+e9029711a4e4b2c3.m4a voice 45ba5cb7ed22b9a9 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7
 f1e56088506bd995.m4a voice b0ed27c76fabfc10 kokoro-onnx-0.6.1/bf_emma/1.0/models-7d5df8ec-bca610b8/packages-7c508b47/script-678b52a7

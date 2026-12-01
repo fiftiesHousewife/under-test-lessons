@@ -114,12 +114,12 @@ Say: Before the test, the team agrees its limits with the people who use the ser
   limit is broken, the build fails, just as a failing test would fail it.
 
 ## intro: What the load test covers
-- The same price service, inside the frame
+- The same price service as the ordinary tests
 - Gatling plays 30 shoppers at once
 - Requests queue, and Gatling measures every wait
-Diagram: The load test
-Say: Now the load test. The same price service is inside the frame. This time, Gatling stands in for the shop's
-  pages, and plays 30 shoppers at once. If requests have to take turns anywhere inside the frame, they queue. And
+Picture: queue
+Say: Now the load test. It covers the same price service as the ordinary tests. This time, Gatling stands in for the
+  shop's pages, and plays 30 shoppers at once. If requests have to take turns anywhere in the service, they queue. And
   Gatling measures how long each one waited.
 
 ## intro: What we'll do in the code

@@ -63,13 +63,13 @@ Say: Here's the mock test. The order placement is inside the frame. A Mockito mo
   before a commit are delivered, and repeat it. The fake states that rule once.
 
 ## intro: What the fake test covers
-- The same order placement, inside the frame
-- A fake queue behind the interface
+- The same order placement as the mock test
+- A fake queue behind the interface, in place of the mock
 - It delivers on commit, as the real queue does
-Diagram: The fake test
-Say: Now the fake test. The same order placement is inside the frame. Behind the interface sits a fake queue, kept in
-  memory. Like the real queue, it holds each message until a commit, then delivers it. So the test checks what arrived,
-  and the lost fraud check shows.
+Picture: plug
+Say: Now the fake test. It covers the same order placement as the mock test. But behind the interface, a fake queue
+  takes the mock's place, kept in memory. Like the real queue, it holds each message until a commit, then delivers it.
+  So the test checks what arrived, and the lost fraud check shows.
 
 ## intro: Keeping the fake in reach
 - The real connection code sits behind the interface

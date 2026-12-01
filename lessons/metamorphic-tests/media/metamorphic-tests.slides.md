@@ -74,13 +74,13 @@ Say: Here's what the example tests cover. The pricing is inside the frame. The t
   edge of the discount never gets tried.
 
 ## intro: The metamorphic tests
-- The same pricing, inside the frame
+- The same pricing as the example tests
 - Every mix of 5 products: 3,125 baskets
 - Pairs of totals compared, with no expected answers
-Diagram: The metamorphic tests
-Say: The metamorphic tests have the same frame. What changes is the baskets, and what the tests check. They price all
-  3,125 baskets, then a changed copy of each, and compare the two totals. They need no expected answers, and plenty of
-  those baskets sit near 10,000 yen.
+Picture: twins
+Say: The metamorphic tests cover the same pricing as the example tests. What changes is the baskets, and what the tests
+  check. They price all 3,125 baskets, then a changed copy of each, and compare the two totals. They need no expected
+  answers, and plenty of those baskets sit near 10,000 yen.
 
 ## intro: What we'll do in the code
 - Read today's pricing, and its example tests

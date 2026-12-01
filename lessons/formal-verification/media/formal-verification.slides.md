@@ -197,23 +197,23 @@ Say: In KeY, by default, the answer is no. [pause 600ms] Its default model treat
   assumptions. We'll see KeY prove the buggy code, and then switch on Java's own rules.
 
 ## intro: What the default-rules proof covers
+- The same search and midpoint as the example tests
 - KeY covers every sorted array and every number
-- The search and its midpoint, inside the frame
 - KeY's own model of an int stands in for Java's
-Diagram: The default-rules proof
-Say: Here's the first proof, with KeY's default rules. KeY takes the place of every caller at once. Every sorted
-  array, and every number. The search and its midpoint are inside the frame. [pause 600ms] But Java's int is
-  outside it. KeY's own model of an int stands in for it, a whole number with no limit. So the midpoint is proved,
-  and the proof is wrong about Java.
+Picture: magnifier
+Say: Here's the first proof, with KeY's default rules. It covers the same search and midpoint as the example tests.
+  But KeY takes the place of every caller at once. Every sorted array, and every number. [pause 600ms] Java's own int
+  arithmetic is left out. KeY's model of an int stands in for it, a whole number with no limit. So the midpoint is
+  proved, and the proof is wrong about Java.
 
 ## intro: What the Java-rules proof covers
-- The same proof, over every input
-- Java's own int, inside the frame this time
+- The same search and midpoint, over every input
+- Java's own rules for an int, in place of KeY's model
 - The midpoint can no longer be proved
-Diagram: The Java-rules proof
-Say: Now the second proof. KeY still covers every input. This time, Java's own rules for an int are inside the frame.
-  A sum past the largest int wraps round. So KeY can't prove the midpoint keeps its contract, and that proof stays
-  open.
+Picture: boundary
+Say: Now the second proof. It covers the same search and midpoint, and KeY still covers every input. This time, Java's
+  own rules for an int take the place of KeY's model. A sum past the largest int wraps round. So KeY can't prove the
+  midpoint keeps its contract, and that proof stays open.
 
 ## intro: The tools on Maven Central
 - KeY: proves real Java against JML contracts

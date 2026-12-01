@@ -63,13 +63,13 @@ Say: Here's the sleeping test. The order desk, the background thread and the mai
   check comes too soon, and the test fails.
 
 ## intro: What the waiting test covers
-- The same code, inside the same frame
-- At the edge, Awaitility checks every 50 milliseconds
+- The same order desk, background thread and mail server
+- Awaitility checks the mail server every 50 milliseconds
 - It goes on once the email has gone
-Diagram: The waiting test
-Say: The waiting test has the same frame, round the same code. Only the edge differs. Awaitility checks the mail server
-  every 50 milliseconds, for at most 2 seconds, and goes on once the email has gone. A slow email only makes the test
-  wait a little longer.
+Picture: server
+Say: The waiting test covers the same code as the sleeping test: the order desk, the background thread and the mail
+  server. Only the waiting differs. Awaitility checks the mail server every 50 milliseconds, for at most 2 seconds, and
+  goes on once the email has gone. A slow email only makes the test wait a little longer.
 
 Include: how-we-build
 

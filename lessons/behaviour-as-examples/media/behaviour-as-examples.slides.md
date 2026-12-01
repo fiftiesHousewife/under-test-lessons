@@ -66,12 +66,13 @@ Say: Here's what the weak tests cover. The refund rules are inside the frame. A 
   days, so day 30 never runs. What will catch the bug is a day 30 row, with the answer the returns team gives.
 
 ## intro: The strong test
-- The same refund rules, inside the frame
+- The same refund rules as the weak tests
 - The test reads the returns team's table
 - One run for each row, day 30 included
-Diagram: The strong test
-Say: The strong test has the same frame, the refund rules. What changes is where the answers come from. The test reads
-  the returns team's table, and runs once for each row. Day 30 is one of the rows, and its answer comes from the team.
+Picture: table
+Say: The strong test covers the same refund rules as the weak tests. What changes is where the answers come from. The
+  test reads the returns team's table, and runs once for each row. Day 30 is one of the rows, and its answer comes from
+  the team: a refund to the card.
 
 Include: how-we-build
 

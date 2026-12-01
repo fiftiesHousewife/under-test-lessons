@@ -62,13 +62,13 @@ Say: Here's what the weak tests cover. The stock client is inside the frame, wit
   nothing ever makes the client wait.
 
 ## intro: What the strong tests cover
-- The same code, inside the frame
+- The same stock client and HTTP client as the weak tests
 - WireMock answers late, or breaks the connection
 - The test allows the shop 3 seconds
-Diagram: The strong tests
-Say: Now the strong tests. The same code is inside the frame. This time, WireMock answers 5 seconds late, or breaks
-  the connection. The test allows the shop 3 seconds, and expects a clear answer: supplier unavailable. A client with
-  no timeout can't give one.
+Picture: plug
+Say: Now the strong tests. They cover the same code as the weak tests: the stock client, and Java's HTTP client. This
+  time, WireMock answers 5 seconds late, or breaks the connection. The test allows the shop 3 seconds, and expects a
+  clear answer: supplier unavailable. A client with no timeout can't give one.
 
 Include: how-we-build
 

@@ -50,13 +50,13 @@ Say: Here's what the example tests cover. The splitter is inside the frame. The 
   hand, and each leaves a cent or none over. So the tests run the right code, but their bills never reach the bug.
 
 ## intro: The property test
-- The same splitter, inside the frame
+- The same splitter as the example tests
 - jetCheck makes up the bills: a hundred of them
 - 3 rules, checked on every bill
-Diagram: The property test
-Say: The property test has the same frame. What changes is where the bills come from. jetCheck makes up a hundred of
-  them, and the test checks 3 rules on every one. When a bill breaks a rule, jetCheck shrinks it to the smallest bill
-  that still fails.
+Picture: dice
+Say: The property test covers the same splitter as the example tests. What changes is where the bills come from.
+  jetCheck makes up a hundred of them, and the test checks 3 rules on every one. When a bill breaks a rule, jetCheck
+  shrinks it to the smallest bill that still fails.
 
 Include: how-we-build
 
