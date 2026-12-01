@@ -18,16 +18,19 @@ note "The rewrite's *own tests*: one typical weight from each row of the price l
 show RewriteExamplesTest 8 16 "the rewrite's own tests" --zoom 12
 
 ## Scene 4: the differential test
-note "A *differential* test: ask both calculators about every weight, and list where they disagree."
+note "A *differential* test: one row for each band of the price list, and no weight where the two disagree."
 show OldAndNewAgreeTest 22 37 "the differential test" --mark 25,37
+
+## Scene 5: every weight, asked of both
+note "Every weight in the band, asked of both calculators. Each stretch where they differ is listed once."
 show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 42-43,58
 
-## Scene 5: the comparison finds a gap
+## Scene 6: the comparison finds a gap
 note "Run the tests against the rewrite as it is today:"
 run_live "./gradlew :lessons:differential-testing:test -Pcode=today"
 callout "Every example passes. The comparison finds 50 weights, 451 g to 500 g, where the rewrite charges more."
 
-## Scene 6: the corrected price list
+## Scene 7: the corrected price list
 note "The price list, checked against the printed one:"
 show PriceList 8 12 "the price list" --zoom 9-12
 run_live "./gradlew :lessons:differential-testing:test"

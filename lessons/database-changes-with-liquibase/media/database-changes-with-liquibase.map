@@ -1,0 +1,39 @@
+# The test map of the database-changes-with-liquibase deck: the code that brings the shop's database up to date,
+# Liquibase, the changelog and the database, with one view for each test the lesson contrasts. A slide shows a view
+# with "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The shop's database changes
+
+caller   app        "The application"    "starts up"
+code     changes    "DatabaseChanges"    "applies the changes"
+code     liquibase  "Liquibase"          "the update command"
+file     changelog  "The changelog"      "one change at a time"
+store    database   "Customer database"  "PostgreSQL in production"
+
+arrow app -> changes
+arrow changes -> liquibase
+arrow liquibase -> changelog
+arrow liquibase -> database
+
+view The test on H2
+caption The test on H2 applies every change to a database held in memory. H2 takes the raw SQL as written.
+stand-in test "Test code"  "applies every change"       for app
+stand-in h2   "H2"         "a database held in memory"  for database
+frame "Test on H2" changes liquibase changelog h2
+note changelog "raw SQL: TINYINT"
+note h2 "has TINYINT"
+
+view The test on PostgreSQL
+caption The test on PostgreSQL applies the same changes to the database production uses, started by the test from jars.
+stand-in test "Test code"  "applies every change"  for app
+frame "Test on PostgreSQL" changes liquibase changelog database
+note changelog "raw SQL: TINYINT"
+note database "real PostgreSQL, started by the test"

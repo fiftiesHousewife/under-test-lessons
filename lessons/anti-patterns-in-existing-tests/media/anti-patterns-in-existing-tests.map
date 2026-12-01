@@ -1,0 +1,36 @@
+# The test map of the anti-patterns-in-existing-tests deck: the old shop, its old tests, the checks that read them and
+# the register, with one view for what the coverage figure counts and one for what the checks read. A slide shows a
+# view with "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one measure; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<measure's name>" <ids>                 the frame around what the measure treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The old shop's tests
+
+caller   coverage  "The coverage report"    "runs the old tests"
+caller   checks    "AntiPatternChecksTest"  "ArchUnit rules, and the ratchet"
+code     oldtests  "The old tests"          "13 tests, as they came"
+file     register  "The register"           "each finding, with its decision"
+code     shop      "The old shop"           "basket, refunds, checkout"
+
+arrow coverage -> oldtests
+arrow checks -> oldtests
+arrow checks -> register
+arrow oldtests -> shop
+
+view The coverage figure
+caption The coverage report runs the old tests, and counts every line of the shop they reach. It never asks what a test checks.
+frame "Coverage" shop
+note oldtests "8 of 13 hide a habit"
+note shop "every line reached counts"
+
+view The anti-pattern checks
+caption The checks never run the shop. ArchUnit reads the old tests' compiled classes, and the ratchet compares each finding with the register.
+frame "Anti-pattern checks" oldtests
+note oldtests "read as compiled classes"
+note shop "never runs"

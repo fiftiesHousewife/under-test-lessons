@@ -4,13 +4,13 @@ Sources: William M. McKeeman, "Differential Testing for Software", Digital Techn
 1998.
 
 ## intro: Differential testing
-- The problem: the rewrite overcharges, and its tests pass
-- The fix: ask the old calculator
-- The tool: JUnit, with no extra library
+- A shop rewrites its postage calculator
+- The rewrite overcharges for 50 weights
+- Its own tests pass
 Picture: road
 Say: In this lesson, we look at differential testing: giving the old code and its rewrite the same inputs, thousands of
-  them, and comparing their answers. We'll see a rewrite with a mistyped price that its own tests miss, and how a test
-  that asks the old calculator finds it.
+  them, and comparing their answers. It needs no library beyond JUnit. [pause 600ms] Here is the problem. A shop
+  rewrites its postage calculator. The rewrite charges too much for 50 different weights. And its own tests pass.
 
 ## intro: Our example: postage prices
 - The price of posting a parcel, by weight, up to 5 kg
@@ -19,6 +19,45 @@ Say: In this lesson, we look at differential testing: giving the old code and it
 Picture: statement
 Say: Our example prices parcels by weight, up to 5 kilograms. There's an old calculator, a long chain of if statements,
   in use for years. And there's a rewrite, which reads the same prices from a price list.
+
+## intro: Why the rewrite's tests miss it
+- A developer typed one row of the price list wrong
+- Up to 500 g became up to 450 g
+- So 451 g to 500 g costs £3.15, not £1.95
+- The tests try one typical weight a row
+Picture: magnifier
+Say: So why do the rewrite's tests miss it? [pause 1600ms] A developer typed one row of the price list wrong. Up to
+  500 grams became up to 450. So a parcel of 451 to 500 grams costs 3 pounds 15, not 1 pound 95. The rewrite's tests
+  try one typical weight from each row, and none of them falls in that gap.
+
+## intro: What the rewrite's own tests cover
+- The rewrite and its price list, inside the frame
+- 5 weights, with prices typed into the test
+- None between 451 and 500 grams
+Diagram: The rewrite's own tests
+Say: Here are the rewrite's own tests. The rewrite and its price list are inside the frame. The tests try 5 weights,
+  with the prices a developer typed in. None of them falls between 451 and 500 grams, so the mistake slips past them.
+
+## intro: The fix: ask the old calculator
+- Ask the old code and the new the same questions
+- Every weight, from 1 gram to 5 kilograms
+- The old answers are the expected ones
+- Only JUnit: two versions and a loop
+Picture: scales
+Say: The answer is differential testing. We ask the old calculator and the rewrite the same questions, and compare their
+  answers. Here, that's every weight, from 1 gram to 5 kilograms. The old calculator's answers are the prices the
+  business means to charge, so there are no expected prices to type. And it needs only JUnit: two versions, and a loop.
+
+## intro: What the differential test covers
+- Both calculators, inside the frame
+- Every weight, asked of each
+- Any difference fails the test
+Diagram: The differential test
+Say: Now the differential test. Both calculators are inside its frame. It asks each one about every gram, and lists
+  every stretch of weights where their prices differ. Any difference fails the test, so the gap in the price list
+  can't hide.
+
+Include: how-we-build
 
 ## closing: When to use differential testing
 - Whenever you rewrite old code, move it to a new platform, or upgrade it

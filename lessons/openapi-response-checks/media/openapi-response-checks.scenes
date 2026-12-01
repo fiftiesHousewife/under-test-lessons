@@ -6,12 +6,12 @@
 #   callout "<text>"      a boxed sentence saying what a result means
 
 ## Scene 1: step 1, the version catalogue
-note "Step 1: add the OpenAPI request validator to the version catalogue."
-show libs.versions.toml "/openapi-request-validator/" gradle/libs.versions.toml
+note "Step 1: REST Assured and the OpenAPI request validator in the version catalogue, with Jackson for the service's JSON."
+show libs.versions.toml "/^rest-assured|openapi-request-validator|^jackson3\\s|jackson3-databind/" gradle/libs.versions.toml
 
-## Scene 2: step 2, the test dependency
-note "Step 2: add it as a test dependency, beside REST Assured."
-show lessons/openapi-response-checks/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 11
+## Scene 2: step 2, the dependencies
+note "Step 2: Jackson for the service. REST Assured, and the validator's REST Assured filter, for the tests."
+show lessons/openapi-response-checks/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-11
 
 ## Scene 3: the published schema
 note "The *published schema*, openapi.yaml: what other teams build against."
@@ -26,16 +26,19 @@ note "The *weak* tests: the status code and a few fields they know."
 show ParcelFieldsTest 19 33 "the weak tests" --zoom 23-25
 
 ## Scene 6: the strong tests
-note "The *strong* tests: the same checks, and every answer compared with the schema."
+note "The *strong* tests: the same requests and checks, through one filter."
 show ParcelSchemaTest 13 24 "the strong tests" --mark 13,23
+
+## Scene 7: the filter
+note "The filter, built on Atlassian's validator: every answer compared with the schema."
 show SchemaCheck 18 31 "the filter, built on Atlassian's validator" --zoom 23,30-31
 
-## Scene 7: the schema check names each contradiction
+## Scene 8: the schema check names each contradiction
 note "Run the tests against today's service:"
 run_live "./gradlew :lessons:openapi-response-checks:test -Pcode=today"
 callout "The weak tests pass. The schema check names the field and the rule each answer breaks."
 
-## Scene 8: the fixed service
+## Scene 9: the fixed service
 note "The service that answers as the schema says:"
 show SchemaParcelBodies 10 21 "the fixed answers" --zoom 15-20
 run_live "./gradlew :lessons:openapi-response-checks:test"

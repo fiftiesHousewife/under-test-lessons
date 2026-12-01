@@ -6,14 +6,13 @@ data types (no TINYINT; SMALLINT is the smallest integer type); github.com/zonky
 licence; runs real PostgreSQL from binaries shipped in jars, for macOS, Windows and Linux, with no Docker).
 
 ## intro: Database changes with Liquibase
-- The problem: it works on H2, and fails in production
-- The fix: test the changelog for real
-- The tools: Liquibase and embedded PostgreSQL
+- A change adds a column to the customers table
+- It works on the developers' in-memory database
+- It fails in production
 Picture: road
-Say: The next stop on the journey is testing database changes on the real database, inside a test. Liquibase is a tool
-  that applies database changes in order, from a changelog. Embedded PostgreSQL is a library that starts a
-  real PostgreSQL server inside the test. We'll see a change that works on H2 and fails in production, and catch it
-  before it ships.
+Say: The next stop on the journey is testing database changes on the real database, inside a test. We'll use two
+  libraries, Liquibase and embedded PostgreSQL. [pause 600ms] Here is the problem. A change adds a column to the shop's
+  customers table. It works on the developers' in-memory database. And it fails in production.
 
 ## intro: Our example: a loyalty level
 - Customers are stored in a customers table
@@ -22,6 +21,54 @@ Say: The next stop on the journey is testing database changes on the real databa
 Picture: statement
 Say: Our example stores customers in a customers table. A new change adds a loyalty level to each customer. And that
   change was only ever tried on the developers' in-memory database.
+
+## intro: Liquibase
+- A tool that applies database changes in order
+- A file called a changelog lists each change
+- It records which changes a database has had
+- The application runs it when it starts
+Picture: changelog
+Say: Liquibase is a tool that applies changes to a database, in order. A file called a changelog lists each change.
+  It is the database's history. Liquibase records which changes a database has had, in a table of its own, and
+  applies only the new ones. Our application runs it when it starts.
+
+## intro: Why the change fails in production
+- A developer wrote it as raw SQL
+- It asks for a TINYINT column
+- H2 has that type, and PostgreSQL doesn't
+- The tests only ever use H2
+Picture: magnifier
+Say: So why does the change fail in production? [pause 1600ms] A developer wrote it as raw SQL, which goes to the
+  database as it is. It asks for a column of a very small number type, called tiny int. H2, the in-memory database,
+  has that type. PostgreSQL, the database production uses, doesn't. And the tests only ever apply the changes to H2.
+
+## intro: What the test on H2 covers
+- Liquibase and the changelog, inside the frame
+- H2 stands in for the real database
+- It takes the raw SQL as written
+Diagram: The test on H2
+Say: Here's the test on H2. The code that applies the changes, Liquibase, and the changelog are inside the frame. H2, a
+  database held in memory, stands in for the real one. It's quick, and needs nothing installed. But it takes the tiny
+  int column, so the test passes. The real database never takes part.
+
+## intro: Real PostgreSQL, started by the test
+- A library ships the PostgreSQL server in jars
+- Each test starts its own, on a free port
+- If PostgreSQL can't start, the test fails
+- lesson: Real databases in tests (real-databases-in-tests)
+Picture: database
+Say: Embedded PostgreSQL is a library that packs the PostgreSQL server itself into ordinary jars, one for each operating
+  system. Each test starts its own server on a free port, and stops it afterwards. It needs no Docker and no install.
+  And if PostgreSQL can't start, the test fails. It never quietly skips. The lesson on real databases in tests shows
+  it in more depth.
+
+## intro: What the test on PostgreSQL covers
+- The same changes, applied by the same code
+- Real PostgreSQL, started by the test
+- Now the real database is inside the frame
+Diagram: The test on PostgreSQL
+Say: Now the test on PostgreSQL. It applies the same changes, with the same code. This time the database production
+  uses is inside the frame, started by the test. So PostgreSQL's refusal fails the test, before the change ships.
 
 Include: how-we-build
 

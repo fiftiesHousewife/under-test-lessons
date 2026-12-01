@@ -5,13 +5,14 @@ approved file and a received file); Michael Feathers, Working Effectively with L
 characterisation tests.
 
 ## intro: Characterisation tests
-- The problem: A tidy rewrite changes the statements
-- The fix: record what it does today
-- The tool: ApprovalTests
+- A developer tidies up an old statement printer
+- The rewrite moves a closing balance by 25 pounds
+- The old test still passes
 Picture: road
 Say: The next stop on the journey is characterisation tests: tests that record what old code does today, right or wrong,
-  so any change is noticed. ApprovalTests is a library that saves a test's whole output, and compares every later run
-  with it. We'll see a tidy rewrite quietly change a bank statement, and see ApprovalTests show the difference.
+  so any change is noticed. We'll write one with a library called ApprovalTests. [pause 600ms] Here is the problem. A
+  developer tidies up a bank's old statement printer. The rewrite quietly moves a customer's closing balance by 25
+  pounds. And the old test still passes.
 
 ## intro: Our example: a bank statement printer
 - Prints a month of transactions with a running balance
@@ -21,6 +22,52 @@ Picture: statement
 Say: Our example is a bank's statement printer. It prints a month of transactions with a running balance. It charges a
   25 pound overdraft fee when the balance goes too low, and it turns out that includes a balance of exactly zero. And it
   adds interest when the balance ends the month over 1000 pounds. Its rules are written down only in its code.
+
+## intro: Why the old test misses the change
+- Its one test checks only that a statement came back
+- The rewrite charges no fee at exactly zero
+- Every balance after that moves by 25 pounds
+Picture: magnifier
+Say: So why does the old test miss the change? [pause 1600ms] The printer's one test prints a short statement, and
+  checks only that a closing balance line came back. The rewrite stops charging the fee at a balance of exactly zero.
+  Every balance after that moves by 25 pounds. And the old test still passes.
+
+## intro: What the weak test covers
+- The printer is inside the frame
+- Two transactions, typed into the test
+- It checks only that one line is there
+Diagram: The weak test
+Say: Here's the old test, a weak test. The printer is inside its frame, and every line of the printer runs. But the
+  test checks only that a closing balance line is there. Any amounts would pass.
+
+## intro: The fix: record what it does today
+- Run a month that reaches every rule
+- Keep the whole statement it prints
+- Any later change to it fails the test
+- A person decides: a fix, or a bug
+Picture: camera
+Say: The answer is characterisation tests. A characterisation test records what the code does today, right or wrong.
+  It runs a month that reaches every rule, and keeps the whole statement. Any later change to that statement fails the
+  test. Then a person decides whether the change is a fix, or a bug.
+
+## intro: ApprovalTests
+- A library that compares a whole output with an approved file
+- The first run writes a received file
+- A person checks it, and approves it
+- A later run that differs fails
+Picture: files
+Say: ApprovalTests is a library that compares a test's whole output with a saved copy, the approved file. On the first
+  run, it writes the output to a received file. A person checks it, and approves it by renaming it. After that, a run
+  whose output differs fails, and leaves a new received file beside the approved one.
+
+## intro: What the characterisation test covers
+- The same printer, inside the frame
+- A month that reaches every rule
+- Every line compared with the approved file
+Diagram: The characterisation test
+Say: Now the characterisation test. The same printer is inside the frame. The test prints a month that reaches every
+  rule, and ApprovalTests compares every line with the approved file. So a change to any amount, fee or balance fails
+  the test.
 
 Include: how-we-build
 

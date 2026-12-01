@@ -7,13 +7,14 @@ Deursen, Moonen, van den Bergh and Kok, Refactoring Test Code, XP2001, Cagliari,
 smells); Gerard Meszaros, xUnit Test Patterns: Refactoring Test Code, Addison-Wesley, 2007; this lesson's runs.
 
 ## intro: Anti-patterns in existing tests
-- The problem: the tests look better than they are
-- The fix: record them, refuse new ones
-- The tool: ArchUnit
+- An old shop has 13 tests
+- Its coverage figure counts every one
+- 8 of them have a habit that hides bugs
 Picture: road
 Say: In this lesson, we look at the tests you already have, and the habits that make them look stronger than they are.
-  ArchUnit is a library that reads compiled Java code and checks rules about it. We'll use it to find five kinds of
-  anti-pattern in an old online shop's tests. Then we'll write each one down, and make the build refuse new ones.
+  We'll find them with ArchUnit, write each one down, and make the build refuse new ones. [pause 600ms] Here is the
+  problem. An old online shop has 13 tests, and its coverage figure counts every one. Yet 8 of them have a habit that
+  hides bugs.
 
 ## intro: Our example: an old online shop
 - Its basket takes 5% off orders of £50 or more
@@ -25,6 +26,56 @@ Picture: basket
 Say: Our example is an old online shop. Its basket takes 5 percent off orders of 50 pounds or more. It refunds orders,
   numbers them, and sends paid ones to the warehouse. Its checkout reserves the stock, adds VAT, takes the payment and
   sends the receipt. Each part has its old tests, which we won't change.
+
+## intro: Why the tests look better than they are
+- Some check nothing, or only that an answer exists
+- A developer switched one off, and it stayed off
+- Some sleep, or pass only in a set order
+- One test class mocks everything it uses
+Picture: magnifier
+Say: So why do the old tests look better than they are? [pause 1600ms] Coverage counts the lines a test runs, not what
+  it checks. One old test checks nothing at all, and another checks only that an answer exists. A developer switched
+  one off when it started failing, and it stayed off. Some sleep, and hope the work is done. Some pass only in a set
+  order. And one test class mocks everything the checkout uses. Habits like these are called anti-patterns, or test smells.
+
+## intro: What the coverage figure counts
+- The coverage report runs the old tests
+- It counts every line of the shop they reach
+- It never asks what a test checks
+Diagram: The coverage figure
+Say: Here's what the coverage figure measures. The report runs the old tests, and the shop is inside its frame. It
+  counts every line of the shop the tests reach. It never asks whether a test checked anything useful. So 8 tests with
+  a habit that hides bugs still count in full.
+
+## intro: The fix: a register and a ratchet
+- Find each anti-pattern, with its test, file and line
+- Write it down in a register, with a decision
+- A ratchet test refuses any new one
+- Delete no old test yet
+Picture: checklist
+Say: The fix deletes no old test. Some of them pin down behaviour that nothing else records. Instead, we find each
+  anti-pattern, with its test, file and line. We write each one down in a register, a plain text file, with the
+  decision taken on it. Then a ratchet test compares what we find with the register. Like a ratchet, it turns one way
+  only. It fails on any anti-pattern the register doesn't hold.
+
+## intro: ArchUnit reads compiled code
+- A library that checks rules about Java code
+- It reads the compiled classes, and runs none of them
+- Each rule is ordinary Java, checked in a test
+- lesson: Architecture rules (architecture-rules)
+Picture: robot
+Say: ArchUnit is a library that checks rules about Java code. It reads the compiled classes, and runs none of them.
+  Each rule is ordinary Java, checked in a JUnit test. The lesson on architecture rules uses it on an application's
+  layers. Here, we point it at the old tests themselves.
+
+## intro: What the checks read
+- The checks never run the shop
+- ArchUnit reads the old tests' compiled classes
+- The ratchet compares each finding with the register
+Diagram: The anti-pattern checks
+Say: Now the checks. They never run the shop. Only the old tests are inside the frame, and ArchUnit reads them as
+  compiled classes. So a test that checks nothing can't hide behind the lines it runs. The ratchet then compares each
+  finding with the register.
 
 Include: how-we-build
 

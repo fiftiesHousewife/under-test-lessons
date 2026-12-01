@@ -8,15 +8,19 @@ others; validates requests and responses against Swagger 2 and OpenAPI 3 schemas
 Assured, WireMock, Spring MockMvc and Pact; full support for OpenAPI 3.0, partial for 3.1); its pom on Maven Central
 (com.atlassian.oai, built for Java 21, inception year 2016); asyncapi.com (the AsyncAPI schema describes an
 application's messages and channels, a contract between senders and receivers; the AsyncAPI Initiative is under the
-Linux Foundation); docs.pact.io (Pact needs the provider team to verify, and doesn't suit an outside supplier's API).
+Linux Foundation); docs.pact.io (Pact needs the provider team to verify, and doesn't suit an outside supplier's API);
+rest-assured.io and its usage guide (a Java library for testing REST services from outside; filters get each request
+and response); the OpenAPI Specification 3.0 (paths, responses by status code, and schemas of their fields).
 
 ## intro: Checking answers against OpenAPI
-- The problem: the answer changed, and the tests still pass
-- The fix: check answers against the schema
-- The tool: Atlassian's OpenAPI validator
+- A parcel service publishes a schema of its answers
+- Its answers drift away from it
+- Every test still passes
 Picture: road
 Say: A service's published OpenAPI schema says what its answers look like, and here we check every answer against it.
-  We'll see an answer that changed while every test passed, and how a validator checks each answer against the schema.
+  We'll do it with two libraries, REST Assured and Atlassian's OpenAPI validator. [pause 600ms] Here is the problem. A
+  parcel tracking service publishes a schema of its answers. Its answers drift away from it. And every test still
+  passes.
 
 ## intro: Our example: a parcel tracking service
 - Callers ask where a parcel is, by its id
@@ -27,6 +31,64 @@ Say: Our example is a parcel tracking service. Callers ask where a parcel is, by
   its status, and its weight in grams, as a whole number. And when no parcel has that id, the service responds with
   404, which means not found. The reason goes in a field called error. The service describes all of this in a
   published schema.
+
+## intro: OpenAPI
+- A standard way to describe a web service
+- Its schema is a published file, often in YAML
+- Every path, status code and field, with its type
+- Other teams build against it, not against the code
+Picture: files
+Say: OpenAPI is a standard way to describe a web service. Its schema is a published file, often written in YAML. It
+  lists every path the service answers, every status code, and every field, with its type. Other teams build their
+  code against that file, not against the service's code.
+
+## intro: Why the tests miss it
+- Today's service sends the weight as text
+- A tidy-up renamed the error field
+- The schema stayed the same
+- The tests check only the fields they know
+Picture: magnifier
+Say: So why do the tests miss it? [pause 1600ms] Today's service sends the weight as text, because a label printer
+  wanted it that way. A tidy-up renamed the error field to message. The schema stayed the same, so every team that
+  reads the weight as a number, or looks for the error field, now breaks. And the tests check only the status code,
+  and the fields their author thought of.
+
+## intro: REST Assured
+- A library for testing web services from outside
+- A test sends a real request, then checks the answer
+- Filters get every request and answer as they pass
+- lesson: Outside-in HTTP tests (outside-in-http-tests)
+Picture: plug
+Say: REST Assured is a library for testing web services from outside. A test sends a real request to the running
+  service, then checks the answer: its status code, and its fields. REST Assured also takes filters, code that gets
+  every request and answer as they pass. The lesson on outside-in HTTP tests shows it in more depth.
+
+## intro: What the weak tests cover
+- The running service, inside the frame
+- REST Assured checks a few fields
+- Nothing reads the schema
+Diagram: The weak tests
+Say: Here are the weak tests. The running service is inside their frame. REST Assured asks it for a parcel, then checks
+  the status code and a few fields. Nothing compares the answer with the schema, so a field of the wrong type passes.
+
+## intro: Atlassian's OpenAPI validator
+- A library that checks requests and answers against a schema
+- It reads the OpenAPI file itself
+- It names each field that breaks a rule
+- It plugs into REST Assured as a filter
+Picture: checklist
+Say: Atlassian's OpenAPI validator is a library that checks requests and answers against a schema. It reads the OpenAPI
+  file itself, and names each field that breaks a rule. It used to be called the Swagger request validator. And it
+  plugs into REST Assured as a filter, so the tests you have check every answer they get.
+
+## intro: What the strong tests cover
+- The same service, inside the frame
+- The same requests, through a filter
+- Every answer checked against the schema
+Diagram: The strong tests
+Say: Now the strong tests. The same service is inside the frame. They make the same requests, through a filter. The
+  validator checks every answer against the published schema. So the weight sent as text, and the renamed field, fail
+  the tests.
 
 Include: how-we-build
 

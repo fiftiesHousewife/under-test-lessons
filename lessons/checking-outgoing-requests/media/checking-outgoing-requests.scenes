@@ -6,12 +6,12 @@
 #   callout "<text>"      a boxed sentence saying what a result means
 
 ## Scene 1: step 1, the version catalogue
-note "Step 1: add WireMock to the version catalogue."
-show libs.versions.toml "/wiremock/" gradle/libs.versions.toml
+note "Step 1: WireMock in the version catalogue, and Jackson, which the client uses to write JSON."
+show libs.versions.toml "/^wiremock\\s|^jackson3\\s|jackson3-databind/" gradle/libs.versions.toml
 
-## Scene 2: step 2, the test dependency
-note "Step 2: add it as a test dependency of the lesson."
-show lessons/checking-outgoing-requests/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 10
+## Scene 2: step 2, the dependencies
+note "Step 2: Jackson for the client's JSON. WireMock as a test dependency."
+show lessons/checking-outgoing-requests/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
 
 ## Scene 3: the code under test
 note "The code under test: today's refund client. It sends the amount in *pounds*, and no Idempotency-Key header."
@@ -21,16 +21,24 @@ show TodaysRefundClient 23 36 "today's refund client" --zoom 30
 note "The *weak* test: a stand-in provider answers, and the test checks the answer was handled."
 show RefundResponseTest 35 39 "the weak test" --zoom 38
 
-## Scene 5: the strong test
-note "The *strong* test: WireMock verifies the request the code really sent."
-show RefundRequestTest 22 44 "the strong test" --zoom 22,26-27,38-43
+## Scene 5: WireMock as the provider
+note "The *strong* test starts WireMock as the provider, before each test, and stops it after."
+show RefundRequestTest 22 33 "the stand-in provider" --zoom 22,26-27
 
-## Scene 6: the request is wrong
+## Scene 6: checking the request it received
+note "Then WireMock verifies the request the code really sent."
+show RefundRequestTest 35 44 "the strong test" --zoom 38-43
+
+## Scene 7: each refund has its own key
+note "A second *strong* test: each refund has its own key, and a retry repeats it."
+show RefundKeyTest 23 42 "the key test" --mark 24 --zoom 34-36,38-41
+
+## Scene 8: the request is wrong
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:checking-outgoing-requests:test -Pcode=today"
 callout "The answer was handled. The request was wrong: no Idempotency-Key header, and 12.5 where the provider expects 1250 pence."
 
-## Scene 7: the fixed client
+## Scene 9: the fixed client
 note "The client that sends pence, and the Idempotency-Key header:"
 show RefundClient 19 29 "the fixed client" --zoom 22-26
 run_live "./gradlew :lessons:checking-outgoing-requests:test"

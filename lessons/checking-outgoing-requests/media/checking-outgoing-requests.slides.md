@@ -9,13 +9,13 @@ github.com/wiremock/wiremock (Apache 2.0 licence; created by Tom Akehurst); Mave
 HTTP Header Field" (a request header that makes a POST safe to repeat).
 
 ## intro: Checking the requests your code sends
-- The problem: the refund is sent wrong, and the tests pass
-- The fix: check the request that was sent
-- The tool: WireMock
+- A shop sends refunds to a payment provider
+- Each refund goes out wrong
+- Every test passes
 Picture: road
 Say: Here, we look at checking the requests your code sends to other services, not just the answers it gets back.
-  WireMock is a library that stands in for another web service. We'll see a refund sent wrong while every test passes.
-  Then WireMock checks the request itself.
+  We'll do it with a library called WireMock. [pause 600ms] Here is the problem. A shop sends a refund of 12 pounds 50
+  to its payment provider. The request goes out wrong. And every test passes.
 
 ## intro: Our example: refunds to a provider
 - A shop gives money back to a customer for an order
@@ -27,6 +27,43 @@ Say: Our example is a shop that gives money back to customers. For each refund, 
   provider: the order's number, and the amount in pence, as JSON. It also sends a header called Idempotency-Key, which
   names the refund. If the same refund arrives twice, say after a timeout and a retry, the provider pays it only once.
   The provider responds with 201, which means successfully created. Its answer holds an id for the refund.
+
+## intro: Why the tests miss it
+- Today's client sends the amount in pounds, not pence
+- It sends no Idempotency-Key header
+- The tests check only the answer that comes back
+Picture: magnifier
+Say: So why do the tests miss it? [pause 1600ms] Today's client sends the amount in pounds, where the provider expects
+  pence. So 12 pounds 50 goes out as 12.5. It sends no Idempotency-Key header either, so a refund sent twice could be
+  paid twice. And the tests check only the answer that comes back, never the request that went out.
+
+## intro: WireMock
+- A library that stands in for another web service
+- The test tells it what to answer
+- It keeps every request it receives
+- So a test can check those requests
+Picture: robot
+Say: WireMock is a library that stands in for another web service. It runs a small web server inside the test, and the
+  test tells it what to answer. It also keeps every request it receives, in what it calls its request journal. So a
+  test can check the requests, as well as the answers.
+
+## intro: What the weak test covers
+- The refund client, inside the frame
+- WireMock as a stub, with a fixed answer
+- The test checks only the id it gets back
+Diagram: The weak test
+Say: Here's the weak test. The refund client is inside the frame. WireMock stands in for the provider as a stub, a
+  stand-in that gives fixed answers. It answers every refund with a 201 and an id. The test checks only that id, so a
+  wrong request still passes.
+
+## intro: What the strong test covers
+- The same client, inside the frame
+- WireMock keeps each request, as a mock does
+- The test checks the request itself
+Diagram: The strong test
+Say: Now the strong test. The same client is inside the frame. This time, WireMock works as a mock, a stand-in that
+  records how it was called. The test checks the request the client really sent: its headers, and its body. So the
+  wrong amount and the missing key fail the test.
 
 Include: how-we-build
 

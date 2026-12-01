@@ -20,18 +20,21 @@ show lessons/database-changes-with-liquibase/example/src/main/resources/db/chang
 ## Scene 4: the test on an in-memory database
 note "A test applies every change to *H2*, the in-memory database the developers use."
 show InMemoryChangesTest 13 21 "the test on H2" --zoom 18-19
+
+## Scene 5: the code that applies the changes
+note "The code that applies the changes runs Liquibase's *update* command, as the application does when it starts."
 show DatabaseChanges 23 30 "the code that applies the changes" --mark 27-30
 
-## Scene 5: the test on real PostgreSQL
+## Scene 6: the test on real PostgreSQL
 note "The same changes applied to *real PostgreSQL*, started by the test from jars."
 show RealPostgresChangesTest 17 24 "the test on PostgreSQL" --zoom 19-21
 
-## Scene 6: PostgreSQL refuses the change
+## Scene 7: PostgreSQL refuses the change
 note "Run the tests against today's changelog:"
 run_live "./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today"
 callout "H2 takes the change. PostgreSQL has no TINYINT type: this release would have failed in production."
 
-## Scene 7: the fixed changelog
+## Scene 8: the fixed changelog
 note "The change written as a Liquibase change, which writes the right SQL for each database:"
 show lessons/database-changes-with-liquibase/example/src/main/resources/db/changelog.yaml 11 18 "the fixed changelog" --zoom 15-18
 run_live "./gradlew :lessons:database-changes-with-liquibase:test"

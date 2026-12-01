@@ -14,15 +14,16 @@ closing slides have their own narration, in
    an id and an author, here add loyalty level, by the shop. Its one change is raw SQL, sent to the database as
    written. It asks for a column of a very small number type, called tiny int.
 4. This is a test that applies every change to H2, the in-memory database the developers use, and checks the new
-   column is there. Below it is the method that applies the changes, as the application does when it starts. It runs
-   Liquibase's update command, which applies only the changes a database hasn't had yet, and records them in a table
-   of its own. So one changelog builds every database: the developers', the test ones, and production.
-5. Next, the same changes, applied to real PostgreSQL, the database production uses. The test starts PostgreSQL
+   column is there.
+5. Here is the method that applies the changes, as the application does when it starts. It runs Liquibase's update
+   command, which applies only the changes a database hasn't had yet, and records them in a table of its own. So one
+   changelog builds every database: the developers', the test ones, and production.
+6. Next, the same changes, applied to real PostgreSQL, the database production uses. The test starts PostgreSQL
    itself, on a free port, from the jars, with no Docker and no install. It applies the changes, checks the new
    column, and stops the server. Nothing skips it. If PostgreSQL can't start, the test fails.
-6. We run the tests against today's changelog. H2 takes the change. PostgreSQL refuses it: it has no tiny int type.
+7. We run the tests against today's changelog. H2 takes the change. PostgreSQL refuses it: it has no tiny int type.
    This release would have failed in production, part way through, on production data. And changes are hard to undo
    once they've run.
-7. Here is the change written as a Liquibase change: add a column to the customers table. Liquibase writes the right
+8. Here is the change written as a Liquibase change: add a column to the customers table. Liquibase writes the right
    SQL for each database. On PostgreSQL, it turns tiny int into small int, the smallest number type PostgreSQL has. We
    run the tests again. [pause 1s] Both databases take every change.

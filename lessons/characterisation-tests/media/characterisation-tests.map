@@ -1,0 +1,32 @@
+# The test map of the characterisation-tests deck: the bank's statement printer, the two tests the lesson contrasts,
+# and the approved file, with one view for each test. A slide shows a view with "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The bank's statement printer
+
+caller   weak      "StatementWeakTest"              "two transactions"
+caller   approval  "StatementCharacterisationTest"  "a month with every rule"
+code     printer   "LegacyStatement"                "the statement rules"
+file     approved  "The approved file"              "checked once by a person"
+
+arrow weak -> printer
+arrow approval -> printer
+arrow approval -> approved
+
+view The weak test
+caption The weak test prints a short statement, and checks only that a closing balance line came back. Any amounts would pass.
+frame "Weak test" printer
+note printer "checks one line is there"
+
+view The characterisation test
+caption The characterisation test prints a month that reaches every rule. ApprovalTests compares the whole statement with the approved file.
+frame "Characterisation test" printer
+note printer "fee at zero, pinned down"
+note approved "every line compared"
