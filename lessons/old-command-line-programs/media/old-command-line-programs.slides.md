@@ -30,6 +30,56 @@ Say: Our example is a nightly payments import. Payments arrive on standard input
   a total. At the first payment over the limit, it stops, with exit code 1. The exit code is the code a program ends
   with. A script runs the import every night, and reads that code. 0 means done. 1 means a person must look.
 
+## intro: What the tests leave out
+- The tests check the pieces: one line, and the limit
+- Nothing checks the limit's variable, the input or the output
+- Nothing checks the exit code the script reads
+- The program's own exit would end the test run
+Picture: magnifier
+Say: So what's missing? [pause 1600ms] The tests check the pieces: reading one line, and checking a payment against
+  the limit. Nothing checks that the program reads its limit from the environment, takes its payments from standard
+  input, or prints the right lines. Nothing checks the exit code the script relies on. And a test can't simply run the
+  program, because its call to Java's exit would end the whole test run.
+
+## intro: System Stubs
+- A test library for code that uses Java's System class
+- It sets environment variables, and gives the input
+- It catches what the program prints
+- It puts the real ones back after every test
+Picture: robot
+Say: System Stubs is a test library for code that uses Java's System class. It sets environment variables, gives the
+  program its standard input, and catches what it prints. Each of these is a stub, a stand-in that gives fixed answers.
+  After every test, System Stubs puts the real ones back.
+
+## intro: The exit needs one small change
+- Java's exit ends the whole process, test run included
+- System Stubs once caught it with the security manager
+- Java 24 permanently disabled the security manager
+- So the program is handed its exit instead
+Picture: door
+Say: The exit is harder. Java's exit ends the whole process, and the test run with it. System Stubs used to catch it
+  with the security manager, which Java 24 permanently disabled. So we make one small change to the program: we hand it
+  its exit. In a test, that exit only records the code.
+
+## intro: The piece tests
+- Only the payment code, inside the frame
+- The tests call it directly
+- The program never runs
+Diagram: The piece tests
+Say: Here's what the piece tests cover. Only the payment code is inside the frame: reading a line, and checking the
+  limit. The tests call it directly, so the program never runs. Its environment, its input, its output and its exit all
+  go untested.
+
+## intro: The whole-program test
+- The program and its pieces, inside the frame
+- System Stubs for the limit, the input and the output
+- A recording exit, which keeps the code
+Diagram: The whole-program test
+Say: Now the whole-program test. The program and its pieces are inside the frame. System Stubs stands in for the
+  environment, the input and the output. In place of Java's exit, the test hands the program an exit that keeps the
+  code, as a mock does. A mock is a stand-in that records how it was called. So the test checks everything the script
+  relies on.
+
 Include: how-we-build
 
 ## closing: When to test a program whole

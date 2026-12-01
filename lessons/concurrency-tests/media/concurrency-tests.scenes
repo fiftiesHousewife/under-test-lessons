@@ -31,14 +31,18 @@ show BoxOfficeThreadsTest 16 33 "the hand-threaded test" --mark 21-29,32
 
 ## Scene 7: the Lincheck test
 note "The *Lincheck* test: the operations, and nothing else."
-show BoxOfficeLincheckTest 19 44 "the Lincheck test" --mark 22,24-32,36,40-43
+show BoxOfficeLincheckTest 19 37 "the Lincheck test" --mark 19,22,24-32,36
 
-## Scene 8: today's box office
+## Scene 8: the Lincheck settings
+note "Its settings: *model checking*, and ten random mixes of calls."
+show BoxOfficeLincheckTest 39 44 "the Lincheck settings" --mark 40-43
+
+## Scene 9: today's box office
 note "Run the tests on today's box office:"
 run_live "./gradlew :lessons:concurrency-tests:test -Pcode=today"
 callout "The ordinary tests pass. Lincheck finds the interleaving where both customers get the last seat."
 
-## Scene 9: the fixed box office
+## Scene 10: the fixed box office
 note "The *fixed* box office: check and take the seat in one atomic step."
 show FixedBoxOffice 10 31 "the fixed box office" --zoom 20,25
 run_live "./gradlew :lessons:concurrency-tests:test"

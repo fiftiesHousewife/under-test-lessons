@@ -8,7 +8,8 @@ voted in November 2025 to establish Apache Artemis as its own project, and 2.50.
 release under the new name and groupId); jakarta.ee/specifications/messaging (Jakarta Messaging 2.0, 3.0 and 3.1);
 jakarta.ee QueueBrowser documentation (a browser looks at messages without removing them, and may not see a fixed
 snapshot); kafka.apache.org design documentation (consumer groups; saving the position before processing is
-at-most-once, after processing at-least-once).
+at-most-once, after processing at-least-once); site.mockito.org (Mockito, a library that makes stand-ins for Java
+interfaces and classes).
 
 ## intro: Message consumers
 - The problem: one payment lost, another counted twice
@@ -40,6 +41,57 @@ Say: A broker is a program that holds messages on queues, until another program 
   send and take them is JMS, now called Jakarta Messaging. [pause 600ms] Acknowledging a message tells the broker it can
   forget it. [pause 600ms] Acknowledge it before the work is done, and a failure loses it. [pause 600ms] Deliver it
   again after a failure, and the same message can arrive twice.
+
+## intro: What goes wrong today
+- The consumer acknowledges each message as it arrives
+- If the book is busy, that payment is lost
+- The unreadable message vanishes, with no trace
+- A payment sent twice is recorded twice
+Picture: magnifier
+Say: So what goes wrong today? [pause 1600ms] The shop's consumer acknowledges each message as soon as it arrives,
+  before the book records the payment. If the book is busy, the broker has already forgotten the message, so the
+  payment is lost. The message from the old till can never be read, and it vanishes without a trace. And a payment
+  sent twice goes in the book twice. Yet the unit test passes, because no broker takes part in it.
+
+## intro: Apache Artemis, inside the test
+- A message broker, written in plain Java
+- It can run inside your own program
+- A test starts a real broker in a fraction of a second
+- Set up as production's: three tries, then a dead-letter queue
+Picture: robot
+Say: Apache Artemis is a message broker, written in plain Java. It can run inside your own program. So a test can
+  start a real broker in a fraction of a second, with no network and no container. We set it up as production's
+  broker is. Each message gets three tries. After the last one, the broker moves it to a dead-letter queue, where
+  people can look at it.
+
+## intro: Stand-ins: a stub and a fake
+- A stand-in takes a real part's place in a test
+- A stub gives fixed answers, made here with Mockito
+- A fake is a small working version of the real thing
+- Our fake payment book can be busy once
+Picture: twins
+Say: Both tests use stand-ins, in place of real parts. A stub gives fixed answers. The unit test makes its message as
+  a stub, with Mockito, a library that makes stand-ins for Java interfaces. A fake is a small working version of the
+  real thing. Both tests keep payments in a fake payment book, in memory. It can be busy once, for one order, as a
+  database can be.
+
+## intro: What the hand-built test covers
+- Only the consumer, inside the frame
+- One message, a Mockito stub, built by hand
+- The fake book, never busy
+Diagram: The hand-built test
+Say: Here's the hand-built test. Only the consumer is inside the frame. The test hands it one message, a Mockito stub,
+  and the fake book is never busy. There's no broker, so the test can't tell when the consumer acknowledged the
+  message, or what happens to one that fails.
+
+## intro: What the broker test covers
+- The broker, consumer and dead-letter queue, inside the frame
+- Real Artemis, started by the test
+- The fake book is busy once
+Diagram: The broker test
+Say: Now the broker test. The broker, the consumer and the dead-letter queue are all inside the frame. The broker is
+  real Artemis, started by the test, with production's settings. The test sends the example messages, and the fake
+  book is busy once. So a payment acknowledged too early is lost, and the test fails.
 
 Include: how-we-build
 

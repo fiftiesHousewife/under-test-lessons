@@ -23,6 +23,45 @@ Say: Our example is a hotel booking service. Callers book a room for a number of
   happened. The service responds with 201, which means successfully created: the room is booked. Or it responds with
   400, which means a bad request: the booking is refused.
 
+## intro: What callers get today
+- A refused booking comes back as 200 OK
+- The refusal is only in the body
+- A new booking comes back with no address
+- The tests call the classes, never the service
+Picture: magnifier
+Say: So what do callers get today? [pause 1600ms] A booking for no nights is refused, but the service still responds
+  with 200, which means OK. The refusal is only in the body, so a caller that checks the status code thinks the room is
+  booked. A new booking comes back with no address, so the caller can't find it again. And the tests pass, because
+  they call the classes inside, and never get the answer a caller gets.
+
+## intro: REST Assured
+- A Java library for testing web services
+- It sends real requests to a running service
+- A test reads like a sentence: given, when, then
+- It checks the status code, the headers and the body
+Picture: robot
+Say: REST Assured is a Java library for testing web services. It sends real requests to a running service, over HTTP.
+  A test reads like a sentence, in three parts. [pause 300ms] Given a request. [pause 300ms] When we send it.
+  [pause 300ms] Then the answer must be right: its status code, its headers and its body.
+
+## intro: What the inside tests cover
+- Only the booking rules, inside the frame
+- The tests call them directly
+- The web server and the handler never run
+Diagram: The inside tests
+Say: Here's what the inside tests cover. Only the booking rules are inside the frame. The tests call them directly, and
+  check the price and the refusal. The web server and the handler never run, and the handler is where the status code
+  is chosen.
+
+## intro: What the outside tests cover
+- The whole service, inside the frame
+- REST Assured, in place of a caller
+- The tests get exactly what a caller gets
+Diagram: The outside tests
+Say: Now the outside tests. The whole service is inside the frame: the web server, the handler and the rules.
+  REST Assured takes the place of a caller, and sends real requests. So the tests get exactly what a caller gets,
+  status code and all.
+
 Include: how-we-build
 
 ## closing: When to test from outside

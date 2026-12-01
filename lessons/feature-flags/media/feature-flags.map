@@ -1,0 +1,40 @@
+# The test map of the feature-flags deck: the shop's checkout, the flag it reads through OpenFeature, the old and new
+# shipping rules, and one view for each test the lesson contrasts. A slide shows a view with "Diagram: <view name>".
+# The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The shop's shipping costs
+
+caller   shop      "The shop"            "prices a basket"
+code     checkout  "Checkout"            "asks the flag"
+code     client    "OpenFeature client"  "reads new shipping"
+code     classic   "ClassicShipping"     "the old rules"
+code     newrules  "TodaysNewShipping"   "the new rules"
+external flags     "Flag service"        "the shop switches it on"
+
+arrow shop -> checkout
+arrow checkout -> client
+arrow checkout -> classic
+arrow checkout -> newrules
+arrow client -> flags
+
+view The default tests
+caption The default tests never set the flag. An in-memory provider answers with no flags at all, so only the old rules run.
+stand-in test "Test code"          "never sets the flag"  for shop
+stand-in stub "In-memory provider" "a stub: no flags set" for flags
+frame "Default tests" checkout client classic
+note newrules "never runs"
+
+view The both-ways tests
+caption The both-ways tests run each check twice. The in-memory provider answers off, then on, so both sets of rules run.
+stand-in test "Test code"          "runs each test twice"       for shop
+stand-in stub "In-memory provider" "a stub: off, then on"       for flags
+frame "Both-ways tests" checkout client classic newrules
+note newrules "euros compared with cents"

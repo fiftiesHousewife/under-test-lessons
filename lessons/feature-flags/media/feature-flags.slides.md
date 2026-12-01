@@ -1,8 +1,9 @@
 # Slides: feature flags
 
 Sources: openfeature.dev (OpenFeature, a Cloud Native Computing Foundation project, Apache 2.0 licence; the Java SDK on
-Maven Central as dev.openfeature:sdk since October 2022); Pete Hodgson, "Feature Toggles (aka Feature Flags)",
-martinfowler.com, 2017; Paul Hammant, "Branch by Abstraction", 2007.
+Maven Central as dev.openfeature:sdk since October 2022; its concepts: the evaluation API, clients that read a flag with
+a default, and providers that supply the values; the Java SDK's in-memory provider); Pete Hodgson,
+"Feature Toggles (aka Feature Flags)", martinfowler.com, 2017; Paul Hammant, "Branch by Abstraction", 2007.
 
 ## intro: Feature flags
 - The problem: the new rules ship a €20 basket free
@@ -20,6 +21,45 @@ Say: This lesson covers feature flags: shipping new code behind a switch, and te
 Picture: basket
 Say: Our example works out the shop's shipping costs. Delivery costs 3 euros 99, and it's free from 50 euros. The old
   rules have run for years. New rules, written to give the same prices, wait behind a switch, ready to be turned on.
+
+## intro: What goes wrong with the flag on
+- With the flag on, a basket of €20 ships free
+- The new rules compare 50 euros with a price in cents
+- Every test leaves the flag off
+- So no test runs the new rules
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] With the flag switched on, a basket of 20 euros ships free. The new rules keep
+  the threshold in euros, 50, but compare it with the basket's price in cents, 2000. And every test leaves the flag
+  off, so no test runs the new rules. The bug waits for the day the shop switches them on.
+
+## intro: OpenFeature reads the flags
+- A standard way for code to read its feature flags
+- The code asks a client for a flag, with a default
+- A provider supplies the values: a flag service, or memory
+- Tests use the in-memory provider, and set each flag
+Picture: robot
+Say: OpenFeature is a standard way for code to read its feature flags. The code asks an OpenFeature client for a flag's
+  value, and gives a default, in case the flag isn't set. Behind the client sits a provider, which supplies the values.
+  In production, that's a flag service. In tests, it's OpenFeature's in-memory provider, and the test sets each flag
+  itself.
+
+## intro: What the default tests cover
+- The checkout and the old rules, inside the frame
+- An in-memory provider, as a stub, with no flags set
+- The new rules never run
+Diagram: The default tests
+Say: Here's what the default tests cover. The checkout, the OpenFeature client and the old rules are inside the frame.
+  OpenFeature's in-memory provider stands in for the flag service, as a stub: a stand-in that gives fixed answers. Here
+  it has no flags at all. So the flag stays off, and the new rules never run.
+
+## intro: What the both-ways tests cover
+- The checkout and both sets of rules, inside the frame
+- The stub answers off, then on
+- Each check runs against both sets of rules
+Diagram: The both-ways tests
+Say: Now the tests that run both ways. Both sets of rules are inside the frame. The same stub answers off for the first
+  run of each test, and on for the second. So every check runs against the old rules and the new ones, and the mix of
+  euros and cents shows.
 
 Include: how-we-build
 

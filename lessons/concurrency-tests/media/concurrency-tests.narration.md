@@ -20,16 +20,17 @@ own narration, in [concurrency-tests.slides.md](concurrency-tests.slides.md). Wr
    one thread to run between the other's two steps, a window of a few nanoseconds. Whether that happens is up to the
    machine.
 7. And this is the Lincheck test. It starts the box office with one seat left. [pause 600ms] It names two operations:
-   reserve, and the seats left. There are no threads here, and no expected results. [pause 600ms] The settings choose
-   model checking, which tries the interleavings step by step, and ten random mixes of calls. Every mix starts with the
-   seat still for sale. Lincheck throws if any result couldn't come from one-at-a-time calls. A small JUnit extension
-   keeps its report to one screen.
-8. We run all the tests on today's box office. [pause 1s] The ordinary tests pass, and so does the test with two
+   reserve, and the seats left. There are no threads here, and no expected results. [pause 600ms] Lincheck throws if
+   any result couldn't come from one-at-a-time calls. A small JUnit extension, named at the top, keeps its report to
+   one screen.
+8. The settings choose model checking, which tries the interleavings step by step, and ten random mixes of calls. Every
+   mix starts with the seat still for sale.
+9. We run all the tests on today's box office. [pause 1s] The ordinary tests pass, and so does the test with two
    threads, as it does almost every run. [pause 600ms] Lincheck fails. Both customers got the last seat, which no
    one-at-a-time order allows. Then it prints the interleaving. Thread two checks, and finds one seat. Lincheck
    switches threads. Thread one reserves the seat. Thread two carries on, and takes another. The seats left are now
    minus one. [pause 600ms] It finds the same interleaving every run.
-9. Here is the fixed box office. The seats left are an atomic integer. Reserving checks and takes a seat in one atomic
+10. Here is the fixed box office. The seats left are an atomic integer. Reserving checks and takes a seat in one atomic
    step, so no other thread can run between the two. Cancelling adds one in the same way. [pause 600ms] We run the
    tests again. [pause 1s] Lincheck tries the same interleavings, and every result fits some one-at-a-time order. All
    the tests pass.

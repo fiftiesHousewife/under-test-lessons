@@ -27,17 +27,6 @@ Say: We're going to look at concurrency tests, with Lincheck. [pause 600ms] Conc
   is a library from JetBrains that runs your class from several threads in many orders, and prints the order that breaks
   it.
 
-## intro: Shared state in old code
-- Old code, written when one thread did all the work
-- A field that every thread reads and changes
-- A race: two threads change it at once, and one change is lost
-- It hides for years, then double-books a seat
-Picture: bug
-Say: Much old code was written when one thread did all the work. It keeps its state in plain fields, and reads and
-  changes them in several steps. [pause 600ms] Then the code moves to a web server, where many threads run it at once.
-  If two threads run those steps at the same moment, one can undo the other's work. That's called a race. [pause 600ms]
-  A race can hide for years, because it needs two threads to meet at exactly the wrong moment.
-
 ## intro: Our example: a theatre's box office
 - Old code that sells the last seats of a show
 - Reserve a seat, cancel one, count the seats left
@@ -49,27 +38,35 @@ Say: Our example is old code from a theatre's box office. It sells the last seat
   once. So what happens when there's one seat left, and two customers press buy at the same moment? [pause 1600ms] Only
   one of them should get it.
 
-## intro: When to use concurrency tests
-- Early, before you change old code that threads share
-- Caches, counters, pools, queues and in-memory stores
-- When code moves from one thread to many
-- Alongside ordinary tests, not instead of them
-Picture: map
-Say: When should you write concurrency tests? [pause 1s] Early: before you change old code that many threads share, so
-  you know what it gets wrong today. Look for caches, counters, pools, queues and anything kept in memory. And write them
-  whenever code moves from one thread to many. [pause 600ms] Keep your ordinary tests too: they check the answers, and a
-  concurrency test checks what happens when calls overlap.
+## intro: Shared state in old code
+- Old code, written when one thread did all the work
+- A field that every thread reads and changes
+- A race: two threads change it at once, and one change is lost
+- It hides for years, then double-books a seat
+Picture: bug
+Say: Much old code was written when one thread did all the work. It keeps its state in plain fields, and reads and
+  changes them in several steps. [pause 600ms] Then the code moves to a web server, where many threads run it at once.
+  If two threads run those steps at the same moment, one can undo the other's work. That's called a race. [pause 600ms]
+  A race can hide for years, because it needs two threads to meet at exactly the wrong moment. The box office is
+  old code like that.
 
-## intro: Why ordinary tests miss a race
-- An ordinary test calls one method at a time
-- So the steps of two calls never mix
-- A test that starts threads leaves the order to luck
-- It passes almost every run, so it proves nothing
-Picture: dice
-Say: Why don't ordinary tests find a race? [pause 1s] An ordinary test calls one method, waits for it to finish, then
-  calls the next. The steps of two calls never mix, so the race can't happen. [pause 600ms] A test that starts two
-  threads itself does better, but the order of their steps is up to the machine. The window for a race is a few
-  nanoseconds. So the test passes almost every run, and a pass proves nothing.
+## intro: What the ordinary tests cover
+- The box office and its seats, inside the frame
+- One call at a time, from one thread
+- The steps of two calls never mix
+Diagram: The ordinary tests
+Say: Why don't ordinary tests find a race? [pause 1s] Here's what they cover. The box office and the seats left are
+  inside the frame. The test calls one method, waits for it to finish, then calls the next. The steps of two calls
+  never mix, so the race can't happen.
+
+## intro: What the threads test covers
+- The same box office, inside the frame
+- Two real threads, started by the test
+- The order of their steps is left to luck
+Diagram: The threads test
+Say: A test that starts two threads itself does better. The same box office is inside the frame, and two real threads
+  call it at once. But the order of their steps is up to the machine. The window for a race is a few nanoseconds. So
+  the test passes almost every run, and a pass proves nothing.
 
 ## intro: What an interleaving is
 - Each call is a few small steps: read the field, then write it
@@ -93,17 +90,27 @@ Say: That's where Lincheck comes in. We name the operations, and nothing more: n
   [pause 600ms] Then it checks every set of results. Could the same calls, made one at a time in some order, have given
   them? If so, the code is fine. If no order fits, Lincheck stops, and prints the interleaving that broke it.
 
-## intro: What we'll do in the code
-- Read today's box office, and its ordinary tests
-- Read a test that starts two threads itself
-- Write a Lincheck test, and run it on today's code
-- Run it again on the fix
-Picture: checklist
-Say: Here's what we'll do in the code. [pause 600ms] First, we add Lincheck to the build. Then we read today's box
-  office, the ordinary tests it has now, and a test that starts two threads itself. Next, we write a Lincheck test, and
-  run them all on today's code. Finally, we run them again on the fix.
+## intro: What the Lincheck test covers
+- The same box office, inside the frame
+- Lincheck takes the place of the customers
+- It switches threads between their steps
+Diagram: The Lincheck test
+Say: Here's the Lincheck test. The same box office is inside the frame, and Lincheck takes the place of the customers.
+  It calls the box office from two threads, and switches threads between the steps of each call. So it finds the
+  interleaving where both customers get the last seat, and it finds it every run.
 
 Include: how-we-build
+
+## closing: When to use concurrency tests
+- Early, before you change old code that threads share
+- Caches, counters, pools, queues and in-memory stores
+- When code moves from one thread to many
+- Alongside ordinary tests, not instead of them
+Picture: map
+Say: When should you write concurrency tests? [pause 1s] Early: before you change old code that many threads share, so
+  you know what it gets wrong today. Look for caches, counters, pools, queues and anything kept in memory. And write them
+  whenever code moves from one thread to many. [pause 600ms] Keep your ordinary tests too: they check the answers, and a
+  concurrency test checks what happens when calls overlap.
 
 ## closing: Where Lincheck came from
 - Linearizability: Maurice Herlihy and Jeannette Wing, in 1990
