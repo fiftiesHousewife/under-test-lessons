@@ -40,6 +40,15 @@ Say: Our example is an old price service from an outdoor shop. Every page of the
   and the answer comes back in about 20 milliseconds. But in a sale, 30 pages ask at the same moment. How long does
   each one wait then? [pause 1600ms] The tests the service has today never ask.
 
+## intro: What the ordinary tests cover
+- The whole price service, inside the frame
+- The test code sends one request, then the next
+- So no request ever waits for another
+Diagram: The ordinary tests
+Say: Here's what the ordinary tests cover. The whole price service is inside the frame: its web server, the code that
+  answers, and the price list it reads. But the test code sends one request, waits for the answer, then sends the next.
+  So no request ever waits for another, and a queue never forms.
+
 ## intro: When to use load tests
 - Before and after a change to a service many people call
 - Before moving a service to new machines or a new framework
@@ -61,6 +70,16 @@ Say: So what does a load test actually do? [pause 1s] It starts simulated users.
   does: here, it asks for a price, then pauses. The users join a few at a time, up to the full number. That's called
   a ramp. [pause 600ms] Then they keep going for a while, not just for one request. All the time, the tool measures
   how long each answer took, and counts every request that failed.
+
+## intro: Gatling
+- An open-source tool for load tests
+- A simulation: a Java class that describes the users
+- It runs from the build, through its Gradle plugin
+- It ends with a summary of every response time
+Picture: terminal
+Say: Gatling, our tool, does all of this, and it's open source. We describe the users in a Java class, which
+  Gatling calls a simulation. [pause 600ms] Gatling runs it from the build, through its Gradle plugin.
+  At the end, it prints a summary of every response time.
 
 ## intro: Reading results: percentiles
 - Thousands of response times, sorted from fast to slow
@@ -93,6 +112,15 @@ Say: Before the test, the team agrees its limits with the people who use the ser
   of every 100 prices must come back within 200 milliseconds. [pause 600ms] In Gatling, a limit is called an
   assertion. When the run ends, Gatling checks every assertion, and prints each result with the real value. If any
   limit is broken, the build fails, just as a failing test would fail it.
+
+## intro: What the load test covers
+- The same price service, inside the frame
+- Gatling plays 30 shoppers at once
+- Requests queue, and Gatling measures every wait
+Diagram: The load test
+Say: Now the load test. The same price service is inside the frame. This time, Gatling stands in for the shop's
+  pages, and plays 30 shoppers at once. If requests have to take turns anywhere inside the frame, they queue. And
+  Gatling measures how long each one waited.
 
 ## intro: What we'll do in the code
 - Add Gatling's plugin to the build

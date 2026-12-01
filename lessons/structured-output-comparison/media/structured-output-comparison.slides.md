@@ -20,6 +20,42 @@ Picture: basket
 Say: Our example is an order summary, sent to the warehouse as JSON, a common text format for data. It lists each item,
   its price, and how many were bought. And it has a total, a new id, and the time it was made.
 
+## intro: Why the wrong total gets through
+- Today's total forgets how many of each item were bought
+- The test once compared the whole text
+- The id and the time differ on every run, so it always failed
+- So we loosened it, to look for a few words
+Picture: magnifier
+Say: So how does a wrong total get through? [pause 1600ms] Today's total forgets how many of each item were bought.
+  The test once compared the whole text of the summary. But the id and the time are different on every run, so it
+  failed every time. So we loosened it. Now it only looks for a few words, and passes whatever the numbers are.
+
+## intro: What the loosened test covers
+- The order summary, inside the frame
+- The real clock, and a new id each run
+- The test only looks for three words in the text
+Diagram: The loosened test
+Say: Here's what the loosened test covers. The order summary is inside the frame, with the code that writes it as JSON,
+  and the real clock. Everything runs. But the test only looks for three words in the text, so a wrong total passes.
+
+## intro: JSONUnit
+- A library that compares JSON as data, not as text
+- Field by field, in any order, whatever the spacing
+- A placeholder accepts any value, for a field that changes
+- On a failure, it names the field and both values
+Picture: scales
+Say: JSONUnit is the library that fixes this. It compares JSON as data, not as text. It checks field by field, in any
+  order, whatever the spacing. For a field that changes on every run, a placeholder accepts any value. And when a value
+  differs, it names the field, and both values.
+
+## intro: What the structured comparison covers
+- The same code, inside the frame
+- JSONUnit checks every field and every value
+- The id and the time only have to be there
+Diagram: The structured comparison
+Say: Now the structured comparison. The same code is inside the frame. Only the check is different. JSONUnit checks
+  every field and every value, the total included. The id and the time only have to be there.
+
 Include: how-we-build
 
 ## closing: When to compare structure

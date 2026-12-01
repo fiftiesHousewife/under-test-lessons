@@ -19,17 +19,18 @@ in [load-tests.slides.md](load-tests.slides.md). Written to be spoken.
    the map at the same time, the whole method is synchronized. [pause 600ms] That means requests take turns. One
    caller waits 20 milliseconds. Thirty callers wait for each other.
 6. Next, the ordinary tests the service has now. One asks for a tent, and checks the price. One asks for a product
-   the shop doesn't sell. One times five prices in a row, and expects them within a second. [pause 600ms] We run
-   them on today's code. [pause 1s] All three pass. Each request is alone, so it never waits for another.
-7. And this is the Gatling simulation. It starts the price service, then describes the shoppers. [pause 600ms]
+   the shop doesn't sell. One times five prices in a row, and expects them within a second.
+7. We run the ordinary tests on today's code. [pause 1s] All three pass. Each request is alone, so it never waits for
+   another.
+8. And this is the Gatling simulation. It starts the price service, then describes the shoppers. [pause 600ms]
    Each shopper asks for the price of a tent, checks the answer is OK, and pauses for a tenth of a second. The
    shoppers join over 5 seconds, up to 30 at once, and keep going for 10 seconds more. [pause 600ms] At the top is
    the agreed limit, as an assertion. The 95th percentile of response times must be under 200 milliseconds.
-8. We run the simulation on today's price service. [pause 1s] It takes about 20 seconds. Then Gatling prints its
+9. We run the simulation on today's price service. [pause 1s] It takes about 20 seconds. Then Gatling prints its
    summary. The 95th percentile is over 600 milliseconds, more than three times the limit. The median is nearly as
    slow, because almost every request queued behind the others. [pause 600ms] Gatling checks the assertion, prints
    false with the real value, and the build stops.
-9. Here is the fixed price service. It reads the price list once, when the service starts, into a map that no
+10. Here is the fixed price service. It reads the price list once, when the service starts, into a map that no
    request ever changes. With nothing shared to change, it needs no lock. [pause 600ms] We run the same simulation.
    [pause 1s] The same 30 shoppers make about six times as many requests, and the 95th percentile is a single
    millisecond. The assertion holds, and the build passes.

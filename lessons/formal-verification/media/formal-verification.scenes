@@ -6,12 +6,12 @@
 #   callout "<text>"      a boxed sentence saying what a result means
 
 ## Scene 1: step 1, the version catalogue
-note "Step 1: add KeY to the version catalogue. It's on Maven Central, under GPL-2.0."
-show libs.versions.toml "/^key/" gradle/libs.versions.toml
+note "Step 1: add KeY to the version catalogue. It's on Maven Central, under GPL-2.0. JavaSMT and two solvers are for the exercise."
+show libs.versions.toml "/^key|java-smt|princess|ostrich/" gradle/libs.versions.toml
 
 ## Scene 2: step 2, KeY as a test dependency
 note "Step 2: KeY goes in as a test dependency only, so it's never shipped."
-show lessons/formal-verification/example/build.gradle.kts "/^dependencies/" "lesson build file" --mark 17
+show lessons/formal-verification/example/build.gradle.kts "/^dependencies/" "lesson build file" --mark 17-20
 
 ## Scene 3: step 3, what KeY reads and where it writes
 note "Step 3: tell KeY where the source is, and keep its settings inside the build folder."
@@ -29,32 +29,42 @@ show TodaysBinarySearch 19 39 "today's binary search" --mark 22-25,29
 note "The midpoint has a contract of its own: the answer lies between low and high."
 show TodaysBinarySearch 41 49 "today's midpoint" --mark 42,43,48
 
-## Scene 7: running KeY from a test
+## Scene 7: the example tests
+note "The *example* tests: seven order numbers, found at the start, the middle and the end, and one that isn't there."
+show BinarySearchExamplesTest 11 31 "the example tests" --mark 13,19,25,30
+
+## Scene 8: running KeY from a test
 note "A small helper runs KeY without its windows, and lists the proofs it couldn't close."
 show KeyProofs 31 51 "running KeY" --mark 33,34,36,48,49
 
-## Scene 8: two proofs, two sets of rules
-note "The same proof twice: once with KeY's *default* rules for int, once with *Java's* rules."
+## Scene 9: two sets of rules
+note "Two sets of rules for int: KeY's *default*, and *Java's*."
 show IntegerRules 10 13 "the two sets of rules" --mark 12,13
+
+## Scene 10: the proof test
+note "The proof test asks KeY for the proofs still open, and expects none."
 show DefaultRulesProofTest 14 18 "the proof with KeY's default rules" --mark 17
 
-## Scene 9: KeY's default rules on today's code
+## Scene 11: KeY's default rules on today's code
 note "Prove *today's* code with KeY's default rules:"
 run_live "./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest"
 callout "Proved, and wrong: by default KeY treats an int as a number that never overflows."
 
-## Scene 10: Java's rules on today's code
+## Scene 12: Java's rules on today's code
 note "Prove *today's* code again, with Java's rules for int:"
 run_live "./gradlew :lessons:formal-verification:test -Pcode=today --tests JavaRulesProofTest"
 callout "With Java's rules, KeY can't prove the midpoint. The rest is proved, trusting the midpoint's contract."
 
-## Scene 11: the open proof, made concrete
+## Scene 13: a test of the midpoint
 note "An open proof isn't a counterexample. A plain test supplies one: two large indexes."
 show MidpointTest 13 19 "the midpoint test" --mark 13,14,18,19
+
+## Scene 14: the open proof, made concrete
+note "Run the midpoint test on *today's* code:"
 run_live "./gradlew :lessons:formal-verification:test -Pcode=today --tests MidpointTest"
 callout "1.2 billion plus 1.5 billion is past the largest int, so the sum wraps round to a negative number."
 
-## Scene 12: the fix, proved
+## Scene 15: the fix, proved
 note "The *fix*: add half the distance from low to high on to low."
 show FixedBinarySearch 41 49 "the fixed midpoint" --zoom 48
 run_live "./gradlew :lessons:formal-verification:test"

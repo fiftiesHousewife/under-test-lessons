@@ -6,31 +6,39 @@
 #   callout "<text>"      a boxed sentence saying what a result means
 
 ## Scene 1: step 1, the version catalogue
-note "Step 1: add WireMock to the version catalogue."
-show libs.versions.toml "/wiremock/" gradle/libs.versions.toml
+note "Step 1: WireMock in the version catalogue, and Jackson, which the client uses to read JSON."
+show libs.versions.toml "/^wiremock\\s|^jackson3\\s|jackson3-databind/" gradle/libs.versions.toml
 
-## Scene 2: step 2, the test dependency
-note "Step 2: add it as a test dependency of the lesson."
-show lessons/slow-and-failing-dependencies/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 10
+## Scene 2: step 2, the dependencies
+note "Step 2: Jackson for the client's JSON. WireMock as a test dependency."
+show lessons/slow-and-failing-dependencies/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
 
 ## Scene 3: the code under test
 note "The code under test: today's stock client. *No timeout*, and a failed connection is thrown on."
 show TodaysStockClient 26 37 "today's stock client" --zoom 29-32
 
-## Scene 4: the weak test
-note "The *weak* tests: a stand-in supplier answers at once, with stock or with 503."
-show StockAnswerTest 33 44 "the weak tests" --zoom 41-43
+## Scene 4: WireMock as the supplier
+note "Each test starts WireMock as the supplier, on a free port, and stops it after."
+show StockAnswerTest 19 31 "the stand-in supplier" --zoom 21,25,30
 
-## Scene 5: the strong tests
-note "The *strong* tests: WireMock makes the supplier slow, or breaks the connection."
-show SupplierFaultTest 43 56 "the strong tests" --zoom 45-47
+## Scene 5: the weak tests
+note "The *weak* tests: the stand-in supplier answers at once, with stock or with 503."
+show StockAnswerTest 33 44 "the weak tests" --zoom 35,41
 
-## Scene 6: the supplier fails
+## Scene 6: a slow supplier
+note "The first *strong* test: WireMock answers 5 seconds late. The shop has 3 seconds."
+show SupplierFaultTest 43 48 "the slow supplier" --zoom 45-47
+
+## Scene 7: a broken connection
+note "The second *strong* test runs once for each fault: a reset, an empty answer, and garbage."
+show SupplierFaultTest 50 56 "the broken connection" --zoom 51,53,55
+
+## Scene 8: the supplier fails
 note "Run the tests against today's code:"
 run_live "./gradlew :lessons:slow-and-failing-dependencies:test -Pcode=today"
 callout "A slow supplier kept the shop waiting, and a broken connection became an exception, not an answer."
 
-## Scene 7: the fixed client
+## Scene 9: the fixed client
 note "The client with a connect and a read timeout, and a clear fallback:"
 show StockClient 24 43 "the fixed client" --zoom 25,33
 run_live "./gradlew :lessons:slow-and-failing-dependencies:test"

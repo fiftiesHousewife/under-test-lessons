@@ -93,6 +93,15 @@ Say: In Java, it isn't always right. [pause 600ms] A Java int holds whole number
   low and high are both over a billion, their sum overflows. The midpoint comes out negative, and the search fails.
   It only happens with huge arrays, so no ordinary test ever finds it.
 
+## intro: What the example tests cover
+- The search, its midpoint and Java's int, inside the frame
+- Seven order numbers, so every sum stays small
+- The int never wraps, and every test passes
+Diagram: The example tests
+Say: Here's what the example tests cover. The search is inside the frame, with its midpoint, and Java's own int
+  arithmetic. Everything is real. [pause 600ms] But the tests search an array of seven order numbers. Low and high
+  never get anywhere near a billion. So the int never wraps, and every test passes.
+
 ## intro: A real bug, for nine years
 - The JDK's own binary search had this bug
 - Joshua Bloch described it in 2006
@@ -186,6 +195,25 @@ Say: In KeY, by default, the answer is no. [pause 600ms] Its default model treat
   number, which never overflows. Under that model, today's search really is correct, just as it was in the book. In
   real Java, it isn't. [pause 600ms] That's the most important thing in this lesson. A proof is only as good as its
   assumptions. We'll see KeY prove the buggy code, and then switch on Java's own rules.
+
+## intro: What the default-rules proof covers
+- KeY covers every sorted array and every number
+- The search and its midpoint, inside the frame
+- KeY's own model of an int stands in for Java's
+Diagram: The default-rules proof
+Say: Here's the first proof, with KeY's default rules. KeY takes the place of every caller at once. Every sorted
+  array, and every number. The search and its midpoint are inside the frame. [pause 600ms] But Java's int is
+  outside it. KeY's own model of an int stands in for it, a whole number with no limit. So the midpoint is proved,
+  and the proof is wrong about Java.
+
+## intro: What the Java-rules proof covers
+- The same proof, over every input
+- Java's own int, inside the frame this time
+- The midpoint can no longer be proved
+Diagram: The Java-rules proof
+Say: Now the second proof. KeY still covers every input. This time, Java's own rules for an int are inside the frame.
+  A sum past the largest int wraps round. So KeY can't prove the midpoint keeps its contract, and that proof stays
+  open.
 
 ## intro: The tools on Maven Central
 - KeY: proves real Java against JML contracts

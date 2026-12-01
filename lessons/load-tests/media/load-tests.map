@@ -1,0 +1,34 @@
+# The test map of the load-tests deck: the shop's pages, the old price service and the price list it reads, and one
+# view for the ordinary tests and one for the Gatling load test. A slide shows a view with "Diagram: <view name>".
+# The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The shop's price service
+
+caller   pages    "The shop's pages"    "ask for each price"
+code     server   "PriceServer"         "50 worker threads"
+code     handler  "TodaysPriceHandler"  "rereads, one at a time"
+store    prices   "Price list"          "20 ms to read"
+
+arrow pages -> server
+arrow server -> handler
+arrow handler -> prices
+
+view The ordinary tests
+caption The ordinary tests run the whole price service, but send one request at a time, so no request ever waits for another.
+stand-in test "Test code"  "one request at a time"  for pages
+frame "Ordinary tests" server handler prices
+note handler "never a queue"
+
+view The load test
+caption The load test runs the same service. Gatling plays 30 shoppers at once, and measures every answer.
+stand-in gatling "Gatling"  "30 simulated users at once"  for pages
+frame "Load test" server handler prices
+note handler "requests take turns"

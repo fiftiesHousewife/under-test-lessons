@@ -31,6 +31,45 @@ Say: Our example is an online shop. Before it gives a delivery date, it asks its
   stock, say kettles. The supplier answers with a number, as JSON. When the supplier can't say, the shop should tell the
   customer it will confirm by email. It must never keep the customer waiting, or show them an error page.
 
+## intro: Why a slow supplier hurts the shop
+- Today's stock client sets no timeout
+- So when the supplier is slow, the shop waits for ever
+- A dropped connection becomes an error page
+- The tests' stand-in supplier always answers at once
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] Today's stock client sets no timeout, no limit on how long it waits. So
+  when the supplier is slow, the shop waits for ever, and so does the customer. When the connection drops, the client
+  passes the error on, and the customer gets an error page. Yet the tests pass. Their stand-in supplier always answers
+  at once.
+
+## intro: WireMock
+- A library that stands in for another web service
+- The test tells it what to answer
+- It can also answer late, or break the connection
+- So a test can make the supplier fail, on purpose
+Picture: robot
+Say: Let's look at WireMock more closely. It runs a small web server inside the test, in place of the supplier, and
+  the test tells it what to answer. It can also answer late, or break the connection in several ways. So a test can
+  make the supplier slow or broken, on purpose, and check what the shop does.
+
+## intro: What the weak tests cover
+- The stock client and Java's HTTP client, inside the frame
+- WireMock as a stub supplier, which answers at once
+- Nothing ever makes the client wait
+Diagram: The weak tests
+Say: Here's what the weak tests cover. The stock client is inside the frame, with Java's HTTP client, which sends the
+  request. WireMock stands in for the supplier, as a stub. It answers at once, with 12 kettles, or with an outage. So
+  nothing ever makes the client wait.
+
+## intro: What the strong tests cover
+- The same code, inside the frame
+- WireMock answers late, or breaks the connection
+- The test allows the shop 3 seconds
+Diagram: The strong tests
+Say: Now the strong tests. The same code is inside the frame. This time, WireMock answers 5 seconds late, or breaks
+  the connection. The test allows the shop 3 seconds, and expects a clear answer: supplier unavailable. A client with
+  no timeout can't give one.
+
 Include: how-we-build
 
 ## closing: When to test failing dependencies

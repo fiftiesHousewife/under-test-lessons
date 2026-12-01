@@ -6,12 +6,12 @@
 #   callout "<text>"      a boxed sentence saying what a result means
 
 ## Scene 1: step 1, the version catalogue
-note "Step 1: add JSONUnit to the version catalogue."
-show libs.versions.toml "/json-unit/" gradle/libs.versions.toml
+note "Step 1: JSONUnit in the version catalogue, and Jackson, which the code uses to write JSON."
+show libs.versions.toml "/json-unit|^jackson3\\s|jackson3-databind/" gradle/libs.versions.toml
 
-## Scene 2: step 2, the test dependency
-note "Step 2: add it as a test dependency. It reads JSON with Jackson, which the code already uses."
-show lessons/structured-output-comparison/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 10
+## Scene 2: step 2, the dependencies
+note "Step 2: Jackson for the code. JSONUnit as a test dependency, which reads JSON with Jackson too."
+show lessons/structured-output-comparison/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 9-10
 
 ## Scene 3: the output
 note "The code writes an order summary as JSON. The *id* and the *time* are different on every run."

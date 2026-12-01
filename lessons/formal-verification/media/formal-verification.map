@@ -1,0 +1,42 @@
+# The test map of the formal-verification deck: the old binary search, the midpoint it asks for, and the int arithmetic
+# the midpoint relies on, with one view for the example tests and one for each of KeY's proofs: with its default rules
+# for int, and with Java's. A slide shows a view with "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+# KeY reads the code rather than calling it: it follows every path through the search, for every input at once.
+
+map The old binary search
+
+caller   callers   "Its callers"     "any sorted array"
+code     search    "indexOf"         "keeps the half that can hold it"
+code     midpoint  "midpoint"        "adds low and high, then halves"
+code     arith     "Java's int"      "wraps past 2.1 billion"
+
+arrow callers -> search
+arrow search -> midpoint
+arrow midpoint -> arith
+
+view The example tests
+caption The example tests run the search on seven order numbers. Every sum stays tiny, so the int never wraps.
+stand-in tests "Example tests"  "seven order numbers"  for callers
+frame "Example tests" search midpoint arith
+note midpoint "never near a billion"
+
+view The default-rules proof
+caption KeY proves the search for every sorted array and every number, but with its default model of an int, which never overflows.
+stand-in key   "KeY"                "every input at once"       for callers
+stand-in model "KeY's default int"  "a whole number: no limit"  for arith
+frame "Default-rules proof" search midpoint
+note midpoint "proved, and wrong"
+
+view The Java-rules proof
+caption The same proof, with Java's own rules for an int. KeY can no longer prove the midpoint keeps its contract.
+stand-in key "KeY"  "every input at once"  for callers
+frame "Java-rules proof" search midpoint arith
+note midpoint "the proof stays open"

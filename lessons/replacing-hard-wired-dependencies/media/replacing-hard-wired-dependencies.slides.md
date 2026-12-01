@@ -21,6 +21,52 @@ Picture: statement
 Say: Our example is an invoice. The lines are priced in pounds, in pence, and the total is charged in euros, at today's
   exchange rate, rounded to the nearest cent. And the rate comes from the bank's live rate service, over the network.
 
+## intro: Why the invoice can't be tested
+- Today's invoice fetches its own exchange rate
+- It asks the one and only live rate service
+- A test machine has no network, and no account at the bank
+- So the test fails before it checks a single number
+Picture: magnifier
+Say: So why can't the invoice be tested? [pause 1600ms] Today's invoice fetches its own exchange rate. It asks the
+  one and only live rate service, which calls the bank. A test machine has no network, and no account at the bank. So
+  the test fails before it checks a single number. Code that reaches for what it needs, instead of being given it,
+  has a hard-wired dependency.
+
+## intro: What today's test covers
+- The invoice, the live rates and the bank, inside the frame
+- The test has nowhere to hand over its own rates
+- So the bank is part of every test
+Diagram: Today's test
+Say: Here's what today's test covers. The invoice is inside the frame, and so are the live rates and the bank's
+  service. The test has rates of its own to offer, but nowhere to hand them over. So every test of the invoice needs
+  the bank.
+
+## intro: Mockito makes stand-ins
+- A library that makes stand-ins for interfaces and classes
+- The test tells the stand-in what to answer
+- Here, a stub: always 1.17 euros to the pound
+Picture: robot
+Say: Mockito is a library that makes stand-ins for Java interfaces and classes. The test tells the stand-in what to
+  answer. Here, it's a stub, a stand-in that gives fixed answers. It always answers one euro seventeen to the pound.
+
+## intro: The fix: pass the rates in
+- The invoice takes its rates through its constructor
+- Whatever builds the invoice chooses them
+- The shop passes the live rates, and the test a stand-in
+- Handing a class what it needs is dependency injection
+Picture: plug
+Say: The fix is small. The invoice takes its rates through its constructor, and whatever builds the invoice chooses
+  them. The shop passes the live rates. The test passes a stand-in. [pause 600ms] Handing a class what it needs, rather
+  than letting it fetch it, is called dependency injection.
+
+## intro: What the test of the fix covers
+- The invoice alone, inside the frame
+- A Mockito stub in place of the live rates and the bank
+- No network, and the same rate every time
+Diagram: The test of the fix
+Say: Now the test of the fix. Only the invoice is inside the frame. A Mockito stub stands in for the live rates and
+  the bank. So the test needs no network, gets the same rate every time, and checks the invoice's own arithmetic.
+
 Include: how-we-build
 
 ## closing: When to replace a hard-wired dependency
