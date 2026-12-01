@@ -53,7 +53,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #118 | [The Python the voice needs has its own checks](https://github.com/fiftiesHousewife/under-test-lessons/issues/118) | deliverable | Lessons Owner | ai | – |
-| #57 | [Commit apm.lock.yaml](https://github.com/fiftiesHousewife/under-test-lessons/issues/57) | deliverable | Lessons Owner | tool | – |
 
 ## Dropped
 
