@@ -44,6 +44,7 @@ public final class LessonFileChecks {
         final List<Lesson> lessons = new LessonReader().read(root, problems);
         problems.addAll(LessonTables.catalogue(root, lessons, techniques));
         problems.addAll(LessonTables.index(root, lessons));
+        problems.addAll(LessonCount.check(root, lessons));
         problems.addAll(lessonsWithoutATechnique(root, lessons));
         problems.addAll(lessonsWithoutAnExercise(root, lessons));
         techniques.ifPresent(ids -> {

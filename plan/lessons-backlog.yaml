@@ -73,7 +73,7 @@ items:
     done_when:
       - "Each deck is read, with its voice (Listen), and changes are agreed"
       - "Agreed changes are made and the decks rebuilt"
-    notes: "The decks are the lessons' finished form: a full video per lesson is no longer made. The decks are published at the deck links in the README."
+    notes: "The gap review and the map rollout fixed every deck's story; left: listening to each deck's voice and agreeing changes. The decks are the lessons' finished form: a full video per lesson is no longer made. The decks are published at the deck links in the README."
   - key: "zoom-in-on-the-key-code"
     type: "deliverable"
     title: "Zoom in on the key code while the narration explains it"
@@ -162,6 +162,7 @@ items:
     done_when:
       - "No two lessons use the same set of figures"
       - "The figures stay hand-drawn and public domain, committed as SVG"
+    notes: "A cast of fifty, five per kind of slide, with each lesson picking its own (decision 0043), is done. Left: guarantee no two lessons share a set, and neighbouring lessons never share a person, for example by basing the pick on each lesson's place in the series."
   - key: "video-length-as-a-check"
     type: "deliverable"
     title: "Fail a script whose video would run over ten minutes"
@@ -554,7 +555,8 @@ items:
       - "Its example builds in ./gradlew check, with today's code behind its switch"
       - "Its README, slides, narration and script are written and its deck is voiced"
       - "Its facts are checked at their sources, named in its slides file"
-    notes: "Waits for the toolkit's acceptance check."
+    notes: "Dropped: judging tests from any source, AI included, is what the mutation testing lesson teaches; AI-written tests aren't a technique of their own. Waits for the toolkit's acceptance check."
+    status: "dropped"
   - key: "lesson-stand-in-commands"
     type: "deliverable"
     title: "Lesson: stand-in commands for shell scripts"
@@ -851,6 +853,8 @@ items:
     done_when:
       - "A decision record says new tools are Java Gradle tasks, and Python is used only where the voice library needs it"
       - "AGENTS.md's code standards say so, and the write-a-technique-lesson and make-a-lesson-deck skills name the Gradle tasks"
+    notes: "Done: decision 0036, AGENTS.md's code standards, and the skills name the Gradle tasks."
+    status: "done"
   - key: "mockito-agent-for-jdk-25"
     type: "deliverable"
     title: "Set Mockito's agent in build-logic for JDK 25"
@@ -1334,6 +1338,8 @@ items:
     done_by: "tool"
     done_when:
       - "The badge's count is generated or checked against the catalogue"
+    notes: "Done: the lesson checks hold the README's lessons badge to the number of lesson.yaml files."
+    status: "done"
   - key: "readiness-review-marked-as-a-snapshot"
     type: "deliverable"
     title: "The readiness review is marked as a snapshot"
@@ -1398,6 +1404,8 @@ items:
       - "The build exports each .excalidraw file to SVG in Chrome and fails on a missing or stale SVG"
       - "The first diagrams: a request through a stand-in, a message redelivered, a job restarting"
     decision_record: "docs/decisions/0031-diagrams-are-drawn-in-excalidraw.md"
+    notes: "Dropped: decision 0042 replaced it; test maps are generated from a text file, hand-drawn in look, in every lesson."
+    status: "dropped"
   - key: "decks-show-their-place-in-the-series"
     type: "deliverable"
     title: "Published decks show their place in the series"

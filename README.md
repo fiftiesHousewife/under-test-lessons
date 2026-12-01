@@ -4,7 +4,7 @@
 [![runs on: Java 25](https://img.shields.io/badge/runs%20on-Java%2025-blue)](#try-it)
 [![licence: Apache-2.0](https://img.shields.io/badge/licence-Apache--2.0-blue)](LICENSE)
 [![decisions: MADR](https://img.shields.io/badge/decisions-MADR-informational)](docs/decisions/README.md)
-[![lessons: 38](https://img.shields.io/badge/lessons-38-brightgreen)](lessons/CATALOGUE.md)
+[![lessons: 44](https://img.shields.io/badge/lessons-44-brightgreen)](lessons/CATALOGUE.md)
 [![slide decks: HTML](https://img.shields.io/badge/slide%20decks-HTML%20%2B%20CSS-lightgrey)](docs/decisions/0003-the-look-is-set-by-css-and-the-newspaper-style-is-the-default.md)
 
 **Short, practical lessons on testing old code: each one a runnable before-and-after example and a narrated slide
