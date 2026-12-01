@@ -11,7 +11,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | #114 | [The code scenes talk the viewer through the code on screen](https://github.com/fiftiesHousewife/under-test-lessons/issues/114) | deliverable | Lessons Owner | ai | – |
 | #2 | [Review every lesson's deck, with its voice and clips](https://github.com/fiftiesHousewife/under-test-lessons/issues/2) | deliverable | Lessons Owner | person | – |
 | #99 | [Slides about a thing show it drawn in the speech bubble](https://github.com/fiftiesHousewife/under-test-lessons/issues/99) | deliverable | Lessons Owner | ai | – |
-| #100 | [Diagrams are drawn in Excalidraw and exported in the build](https://github.com/fiftiesHousewife/under-test-lessons/issues/100) | deliverable | Lessons Owner | ai | – |
 | #9 | [Large hand-drawn objects on the slides about the subject](https://github.com/fiftiesHousewife/under-test-lessons/issues/9) | deliverable | Lessons Owner | ai | – |
 | #10 | [Different people on the slides in different lessons](https://github.com/fiftiesHousewife/under-test-lessons/issues/10) | deliverable | Lessons Owner | ai | – |
 
@@ -21,7 +20,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 |---|---|---|---|---|---|
 | #115 | [Lesson: checks after release](https://github.com/fiftiesHousewife/under-test-lessons/issues/115) | deliverable | Lessons Owner | ai | – |
 | #58 | [Lesson: recording current behaviour from real traffic, with Keploy](https://github.com/fiftiesHousewife/under-test-lessons/issues/58) | deliverable | Lessons Owner | ai | – |
-| #32 | [Lesson: AI-written tests that pass the acceptance check](https://github.com/fiftiesHousewife/under-test-lessons/issues/32) | deliverable | Lessons Owner | ai | – |
 | #33 | [Lesson: stand-in commands for shell scripts](https://github.com/fiftiesHousewife/under-test-lessons/issues/33) | deliverable | Lessons Owner | ai | – |
 | #34 | [Lesson: checking what batch scripts write](https://github.com/fiftiesHousewife/under-test-lessons/issues/34) | deliverable | Lessons Owner | ai | – |
 | #35 | [Lesson: running script tests in CI](https://github.com/fiftiesHousewife/under-test-lessons/issues/35) | deliverable | Lessons Owner | ai | – |
@@ -55,9 +53,7 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #118 | [The Python the voice needs has its own checks](https://github.com/fiftiesHousewife/under-test-lessons/issues/118) | deliverable | Lessons Owner | ai | – |
-| #119 | [New tools are Java: a decision, and a line in AGENTS.md](https://github.com/fiftiesHousewife/under-test-lessons/issues/119) | deliverable | Lessons Owner | ai | – |
 | #57 | [Commit apm.lock.yaml](https://github.com/fiftiesHousewife/under-test-lessons/issues/57) | deliverable | Lessons Owner | tool | – |
-| #94 | [The README's lesson count comes from the catalogue](https://github.com/fiftiesHousewife/under-test-lessons/issues/94) | deliverable | Lessons Owner | tool | – |
 
 ## Dropped
 
@@ -65,6 +61,8 @@ Work decided against, kept in the backlog file as a record.
 
 - [Deck clips record only the scenes that changed, in one session per lesson](https://github.com/fiftiesHousewife/under-test-lessons/issues/113): Dropped: decks play live runs from casts, kept by the capture step, not recorded clips (decision 0035).
 - [Lesson: AI-drafted tests, judged by mutation testing](https://github.com/fiftiesHousewife/under-test-lessons/issues/108): Dropped: judging tests from any source, AI included, is what the mutation testing lesson already teaches, and AI-drafted tests aren't a testing technique of their own.
+- [Lesson: AI-written tests that pass the acceptance check](https://github.com/fiftiesHousewife/under-test-lessons/issues/32): Dropped: judging tests from any source, AI included, is what the mutation testing lesson teaches; AI-written tests aren't a technique of their own. Waits for the toolkit's acceptance check.
+- [Diagrams are drawn in Excalidraw and exported in the build](https://github.com/fiftiesHousewife/under-test-lessons/issues/100): Dropped: decision 0042 replaced it; test maps are generated from a text file, hand-drawn in look, in every lesson.
 - [Render every lesson's video in the black-and-white look](https://github.com/fiftiesHousewife/under-test-lessons/issues/3): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
 - [Render videos in CI and publish them with each release](https://github.com/fiftiesHousewife/under-test-lessons/issues/12): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
 - [Lesson: the overview's video, from its slides](https://github.com/fiftiesHousewife/under-test-lessons/issues/15): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
