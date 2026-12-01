@@ -6,7 +6,9 @@ Old code often keeps state shared by the whole program: settings, a clock, a wor
 up by hand, in every class, and the clean-up is the part people forget. A test that leaves something changed doesn't
 fail itself: it breaks a later test, which then blames the wrong code, and only when the tests run in that order. A
 JUnit extension is a small class JUnit runs around each test. Written once, it sets the state up before each test,
-puts it back after, and fails the test that left it changed. Extensions come with JUnit.
+puts it back after, and fails the test that left it changed. Extensions come with JUnit:
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

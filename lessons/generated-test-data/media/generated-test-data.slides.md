@@ -104,6 +104,24 @@ Say: Random data raises a fair question. If a test fails, how do we get the same
   prints its seed. [pause 600ms] Put that seed on the test, and it gets exactly the same data on every run, until you
   take it off.
 
+## intro: The hand-built tests
+- The dispatch and its rates, inside the frame
+- The order each test types out, inside it too
+- One address for the bill and the parcel alike
+Diagram: The hand-built tests
+Say: Here's what the hand-built tests cover. The dispatch and its rates are inside the frame, with the order each test
+  types out. Every one of those orders uses one address twice. So the billing country is always the delivery country,
+  and a dispatch that reads the wrong one still passes.
+
+## intro: The Instancio tests
+- The same dispatch and rates, inside the frame
+- Instancio makes the order, every field at random
+- The billing country changes on every run
+Diagram: The Instancio tests
+Say: The Instancio tests have the same frame. What changes is the order. Instancio makes it, with every field filled at
+  random, and the test sets only the delivery country and the value of the goods. So the billing address is somewhere
+  new on every run, and a dispatch that reads it gets caught.
+
 ## intro: What we'll do in the code
 - Add Instancio to the build, and show its seeds
 - Read the model, today's code and its hand-built tests

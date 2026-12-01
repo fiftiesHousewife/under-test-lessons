@@ -22,6 +22,52 @@ Say: Our example is an online shop's stock check. Before it takes an order, the 
   enough of the item. The quick tests use a warehouse kept in memory, which answers at once. The slow tests use the
   warehouse's own test system. They're worth keeping, because they check the real thing.
 
+## intro: Every run waits for the warehouse
+- The 4 quick tests take thousandths of a second
+- The 2 slow tests wait 2 seconds each for the warehouse
+- Today's build runs them all, on every change
+- So every run is as slow as the slowest test
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] The 4 quick tests take a few thousandths of a second each. The 2 slow tests
+  each wait 2 seconds for the warehouse's test system to start. Today's build runs all of them, together, after every
+  change. So every run is as slow as the slowest test.
+
+## intro: JUnit's tags
+- A tag is a label on a test, or on a whole test class
+- @Tag gives the label a name, such as slow
+- An annotation of our own can carry it, so the name is written once
+Picture: robot
+Say: JUnit's answer is a tag. A tag is a label, on one test or on a whole test class. JUnit's tag annotation gives it
+  a name, such as slow. And an annotation of our own can carry the tag, so its name is written only once.
+
+## intro: Gradle's tag filters
+- A test task can leave out the tests with a tag
+- Or run only the tests with that tag
+- One task for the quick tests, on every change
+- A second for the slow ones, which the check task runs
+Picture: switch
+Say: Gradle does the rest. Its test task can leave out every test with a given tag, or run only those tests. So one
+  task runs the quick tests, on every change. A second task runs the slow ones. The check task depends on it, so
+  continuous integration still runs them.
+
+## intro: The quick tests
+- The stock check, inside the frame
+- A stub warehouse: a map kept in memory
+- It answers at once
+Diagram: The quick tests
+Say: Here's what the quick tests cover. The stock check is inside the frame. A stub stands in for the warehouse: a map
+  kept in memory, which answers at once. So the quick tests check the stock check's own rules, in thousandths of a
+  second, but never the real warehouse.
+
+## intro: The slow tests
+- The stock check and the warehouse, inside the frame
+- The warehouse's own test system, the real thing
+- It takes 2 seconds to start, before every test
+Diagram: The slow tests
+Say: The slow tests cover more. The frame takes in the warehouse too, through its own test system. So they check the
+  stock check against the real thing, which makes them worth keeping. But the test system takes 2 seconds to start,
+  before every test.
+
 Include: how-we-build
 
 ## closing: When to use tags

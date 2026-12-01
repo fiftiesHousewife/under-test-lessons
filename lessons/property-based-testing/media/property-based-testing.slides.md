@@ -20,6 +20,44 @@ Picture: pizza
 Say: Our example splits a bill, in cents, between several people. Everyone pays the same share, and one person has to
   pay the cents left over. To be fair, no two people should pay more than a cent apart.
 
+## intro: Three cents, one payer
+- The first person pays every cent left over
+- With one cent over, that looks fair
+- 3 cents between 4 people: the first person pays all 3
+- The example tests never try a bill like that
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] The splitter gives every cent left over to the first person. With one cent
+  over, that looks fair. But split 3 cents between 4 people, and the first person pays all 3. The example tests check
+  only bills that leave a cent or none over. So they pass, and the unfair split goes unnoticed.
+
+## intro: How jetCheck works
+- A property: a rule that must hold for every input
+- jetCheck makes up a hundred inputs, and checks the rule on each
+- When one breaks the rule, jetCheck shrinks it
+- Shrinking finds the smallest input that still fails
+Picture: robot
+Say: The fix is a property: a rule that must hold for every input, such as the shares always adding up to the bill.
+  jetCheck makes up a hundred inputs, and checks the rule on each one. When an input breaks the rule, jetCheck shrinks
+  it. It tries smaller and simpler inputs, and keeps the smallest one that still fails. That's usually the clearest
+  example of the bug.
+
+## intro: The example tests
+- The splitter, inside the frame
+- 3 bills, picked by hand
+- Each leaves a cent or none over
+Diagram: The example tests
+Say: Here's what the example tests cover. The splitter is inside the frame. The test code gives it 3 bills, picked by
+  hand, and each leaves a cent or none over. So the tests run the right code, but their bills never reach the bug.
+
+## intro: The property test
+- The same splitter, inside the frame
+- jetCheck makes up the bills: a hundred of them
+- 3 rules, checked on every bill
+Diagram: The property test
+Say: The property test has the same frame. What changes is where the bills come from. jetCheck makes up a hundred of
+  them, and the test checks 3 rules on every one. When a bill breaks a rule, jetCheck shrinks it to the smallest bill
+  that still fails.
+
 Include: how-we-build
 
 ## closing: When to use property-based testing

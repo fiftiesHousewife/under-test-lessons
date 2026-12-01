@@ -5,7 +5,9 @@
 Old tests that check files often write them to a fixed place, such as a folder under the build or the system's temp
 folder with a fixed name, and never clean up. Then a file left by one test can make another test pass when it should
 fail: it reads the leftover, not what the code wrote. Tests that share a folder can't safely run at the same time
-either. JUnit's `@TempDir` gives a test a new, empty folder and deletes it afterwards. It comes with JUnit.
+either. JUnit's `@TempDir` gives a test a new, empty folder and deletes it afterwards. It comes with JUnit:
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

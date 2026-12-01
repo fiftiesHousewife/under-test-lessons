@@ -64,6 +64,24 @@ Say: Why does a relation find faults? [pause 1s] Because it needs no right answe
   out. [pause 600ms] If one more item ever makes a basket cheaper, the code is wrong, whatever the right total turns
   out to be. Testers call a missing right answer the oracle problem. Relations get round it.
 
+## intro: The example tests
+- The pricing, inside the frame
+- 3 baskets, each total worked out by hand
+- None near ¥10,000, where no one is sure
+Diagram: The example tests
+Say: Here's what the example tests cover. The pricing is inside the frame. The test code gives it 3 baskets, and a
+  developer worked out each total by hand. None of them is near 10,000 yen, where no one is sure of the answer. So the
+  edge of the discount never gets tried.
+
+## intro: The metamorphic tests
+- The same pricing, inside the frame
+- Every mix of 5 products: 3,125 baskets
+- Pairs of totals compared, with no expected answers
+Diagram: The metamorphic tests
+Say: The metamorphic tests have the same frame. What changes is the baskets, and what the tests check. They price all
+  3,125 baskets, then a changed copy of each, and compare the two totals. They need no expected answers, and plenty of
+  those baskets sit near 10,000 yen.
+
 ## intro: What we'll do in the code
 - Read today's pricing, and its example tests
 - Make every basket of up to 4 of each of 5 products

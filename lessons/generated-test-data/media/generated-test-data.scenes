@@ -13,41 +13,44 @@ show libs.versions.toml "/instancio/" gradle/libs.versions.toml
 note "Step 2: add it to the tests. It brings Instancio itself, and its JUnit extension."
 show lessons/generated-test-data/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 13
 
-## Scene 3: step 3, seeds on screen
-note "Step 3: put Instancio's list of failed tests and their seeds on screen."
+## Scene 3: step 3, seeds in the log
+note "Step 3: our logging settings keep Instancio's list of failed tests and their seeds, and put it on screen."
 show log4j2-test.xml 3 15 "the tests' logging settings" --mark 10
+
+## Scene 4: step 4, what the tests print
+note "Step 4: the test task shows what the tests print, so the seeds reach the screen."
 show lessons/generated-test-data/example/build.gradle.kts 17 27 "lesson build file" --mark 25
 
-## Scene 4: the model
+## Scene 5: the model
 note "The model: an order, its customer, and two addresses."
 show Order 7 18 "an order" --mark 13-14
 show Customer 6 15 "a customer" --mark 14
 
-## Scene 5: the code under test
+## Scene 6: the code under test
 note "The code under test: *today's* delivery charge."
 show DeliveryRates 13 19 "the delivery rates" --mark 15-18
 show TodaysDispatch 9 16 "today's dispatch" --zoom 14
 
-## Scene 6: the hand-built tests
+## Scene 7: the hand-built tests
 note "The *hand-built* tests: every field typed out, in every test."
 show HandBuiltDispatchTest 13 33 "the hand-built tests" --mark 15,18-19
 
-## Scene 7: the Instancio tests
+## Scene 8: the Instancio tests
 note "The *Instancio* tests: each sets only what its check depends on."
 show GeneratedDispatchTest 13 38 "the Instancio tests" --mark 14,17-18,24-27
 
-## Scene 8: today's dispatch
+## Scene 9: today's dispatch
 note "Run every test on today's dispatch:"
 run_live "./gradlew :lessons:generated-test-data:test -Pcode=today"
 callout "The hand-built tests pass. Instancio bills the customer abroad, and an order to Australia pays the overseas rate."
 
-## Scene 9: the fixed dispatch
+## Scene 10: the fixed dispatch
 note "The *fixed* dispatch: charge by where the parcel goes."
 show FixedDispatch 13 17 "the fixed dispatch" --zoom 15
 run_live "./gradlew :lessons:generated-test-data:test"
 callout "The same tests, unchanged, now pass, with new values on every run."
 
-## Scene 10: adding a field
+## Scene 11: adding a field
 note "A new field: a note for the courier. No test changes."
 show Order 10 18 "an order" --zoom 17
 show GeneratedDispatchTest 22 29 "an Instancio test, unchanged"

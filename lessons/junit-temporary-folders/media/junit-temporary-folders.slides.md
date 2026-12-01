@@ -22,6 +22,44 @@ Picture: files
 Say: Our example is a shop's end-of-day export. Every night, it writes the day's orders to a file. It has a header, then
   one line for each order, and cancelled orders are left out. The accounts system reads that file.
 
+## intro: A leftover file
+- Today's export writes no file on a day with a cancelled order
+- The tests all write to one fixed folder, never cleaned up
+- The cancelled-order test reads the file the test before it wrote
+- So it passes, and the bug goes unnoticed
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] Today's export writes no file at all on a day with a cancelled order. The
+  tests should catch that. But they all write to one fixed folder, and nothing cleans it up. So the cancelled-order
+  test reads the file the test before it wrote. It passes, and the missing file goes unnoticed.
+
+## intro: JUnit's temporary folders
+- @TempDir marks a test's folder: a parameter, or a field
+- Before the test, JUnit makes a new, empty folder
+- After the test, JUnit deletes it
+- Each test writes, and reads, only its own files
+Picture: robot
+Say: JUnit's temporary folders fix that. The temp dir annotation marks the folder a test needs. Before the test, JUnit
+  makes a new, empty folder, and passes it in. After the test, JUnit deletes it. So each test writes, and reads, only
+  its own files.
+
+## intro: Tests with a fixed folder
+- The export, inside the frame
+- One fixed folder, outside it, shared by both tests
+- The first test's file is still there for the second
+Diagram: The fixed-folder tests
+Say: Here's what the tests with a fixed folder cover. The export is inside the frame. The folder it writes into sits
+  outside it, and both tests share it. Nothing cleans it up, so the second test can read the file the first one left.
+
+## intro: Tests with a temporary folder
+- The same export, inside the frame
+- A new, empty folder for each test
+- No file left over, so a missing one shows
+Diagram: The temporary-folder tests
+Say: The tests with a temporary folder have the same frame. What changes is the folder at its edge. Each test gets a
+  new, empty one, so the only file in it is the one the export wrote. If the export writes none, the test finds none.
+
+Include: how-we-build
+
 ## closing: When to use a temporary folder
 - Whenever code under test reads or writes files: exports, imports, reports, caches
 - In old tests, look for fixed paths and the system's temp folder with a fixed name

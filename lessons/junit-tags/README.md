@@ -6,8 +6,9 @@ Old suites often mix quick unit tests with slow ones that start a database, a se
 run is then as slow as the slowest tests, so people stop running them. JUnit's `@Tag` labels a test or a test class;
 Gradle's test task can leave out tests with a tag (`excludeTags`) or run only those (`includeTags`). So one task runs
 the quick tests on every change, and a second task, which `check` depends on, runs the slow ones in continuous
-integration. Tags come with JUnit,
-and the filters with Gradle.
+integration. Tags come with JUnit, and the filters with Gradle:
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 

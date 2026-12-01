@@ -22,6 +22,47 @@ Say: Our example is a shop. Like many old systems, it keeps settings shared by t
   prices include VAT, and what the VAT rate is. Shop receipts read those settings. Trade invoices, for business
   customers, show prices without VAT.
 
+## intro: One test breaks another
+- The trade invoice switches VAT off, and leaves it off
+- The receipt test runs next, and gets £100 + VAT, not £120
+- The receipt's code is fine, but its test fails
+- Only when the tests run in that order
+Picture: magnifier
+Say: So what goes wrong? [pause 1600ms] Today's trade invoice switches the shop's VAT setting off, and never switches
+  it back. The tests set the settings once, by hand, and never put them back either. So the receipt test, which runs
+  next, gets 100 pounds plus VAT, not 120 pounds. The receipt's code is fine, but its test fails. And it fails only
+  when the tests run in that order.
+
+## intro: How a JUnit extension works
+- A small class that JUnit calls around each test
+- Before each test, it sets the shared settings up
+- After each test, it puts them back, and checks them
+- @ExtendWith puts it on any test class
+Picture: robot
+Say: The fix is a JUnit extension. An extension is a small class that JUnit calls around each test. Before each test,
+  it sets the shared settings up. After each test, it puts them back, and fails the test that left them changed.
+  Written once, it goes on any test class, with one annotation.
+
+## intro: Tests set up by hand
+- The trade invoice and the receipt, inside the frame
+- The shop's settings, outside it, shared by every test
+- Set once, and never put back
+Diagram: Set up by hand
+Say: Here's what the tests set up by hand cover. The trade invoice and the receipt are inside the frame. The shop's
+  settings sit outside it, shared by every test in the run. The tests set them once, before they start, and never put
+  them back. So whatever one test leaves changed, the next one gets.
+
+## intro: Tests with the extension
+- The same code, inside the frame
+- The settings come inside it too
+- Standard before each test, checked after it
+Diagram: With the extension
+Say: With the extension, the frame grows. The settings come inside it, because the extension sets them up before each
+  test, and checks them after it. A test that leaves a setting changed fails, by name. And the next test starts from
+  the standard settings again.
+
+Include: how-we-build
+
 ## closing: When to use an extension
 - When many test classes repeat the same set-up and clean-up: settings, clocks, folders, data
 - In old code with shared state, to find which test leaves it changed

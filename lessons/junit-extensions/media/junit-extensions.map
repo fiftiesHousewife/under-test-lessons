@@ -1,0 +1,37 @@
+# The test map of the junit-extensions deck: the trade invoice, the shop receipt and the shop-wide settings both read,
+# and one view for each way the tests set the settings up. A slide shows a view with "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+# The trade invoice also reuses the receipt's line; the map leaves that call out, so the two stand side by side.
+
+map The shop's settings
+
+caller   tests     "The tests"           "invoice first, then receipt"
+code     invoice   "TodaysTradeInvoice"  "prices without VAT"
+code     receipt   "ShopReceipt"         "prices with VAT"
+store    settings  "ShopSettings"        "shared by the whole program"
+
+arrow tests -> invoice
+arrow tests -> receipt
+arrow invoice -> settings
+arrow receipt -> settings
+
+view Set up by hand
+caption The tests set the settings once, before them all, and never put them back. Each test gets what the last one left.
+stand-in test "Test code" "sets the settings once" for tests
+frame "Set up by hand" invoice receipt
+note invoice "switches VAT off for good"
+note settings "VAT left off"
+
+view With the extension
+caption The extension sets the settings before each test, and checks them after, so they come inside each test's frame.
+stand-in test "Test code" "an extension around each test" for tests
+frame "With the extension" invoice receipt settings
+note invoice "switches VAT off for good"
+note settings "standard before, checked after"

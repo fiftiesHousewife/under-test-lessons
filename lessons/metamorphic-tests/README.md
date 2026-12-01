@@ -8,7 +8,9 @@ check only the few answers a developer worked out by hand. A metamorphic test ne
 relation between answers, such as "one more item never costs less", and checks it on many related inputs: if the
 relation ever breaks, the code is wrong, whatever the right answer turns out to be. Testers call a missing right answer
 the oracle problem, and metamorphic relations are a way round it. It needs no extra library: these are plain
-[JUnit](https://junit.org/) tests.
+[JUnit](https://junit.org/) tests, and
+[`junit-in-your-build.gradle.kts`](../_shared/junit-in-your-build.gradle.kts) has the Gradle blocks to copy; the
+lessons' own builds get the same from the plugin every lesson applies.
 
 ## Run the example
 
