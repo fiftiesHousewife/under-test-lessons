@@ -39,7 +39,7 @@ class PriceServiceTest {
 
     @Test
     void fivePricesInARowComeBackWithinOneSecond() throws IOException, InterruptedException {
-        get("/prices/stove"); // the first request starts the HTTP client, so it isn't timed
+        get("/prices/stove"); // the first request loads the JDK's HTTP classes, so it isn't timed
         assertTimeout(Duration.ofSeconds(1), () -> {
             for (int request = 0; request < 5; request++) {
                 get("/prices/tent");

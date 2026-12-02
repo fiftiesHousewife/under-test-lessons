@@ -11,7 +11,7 @@ plugins {
 // (answer/*AnswerTest), which -Pcode=today leaves out.
 val code = providers.gradleProperty("code").getOrElse("fixed")
 tasks.test {
-    systemProperty("code", if (code == "answer") "today" else code)
+    systemProperty("code", code)
     if (code == "today") {
         filter { excludeTestsMatching("*AnswerTest") }
     }

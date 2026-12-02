@@ -20,7 +20,7 @@ import org.springframework.core.io.FileSystemResource;
 /**
  * The nightly Spring Batch job, apart from its writer: it reads the payments file named by the job's "payments"
  * parameter, turns each payment into its settlement line, and writes the file named by "settlement". Today's job and
- * the fixed one each add the writer. Every settlement file starts with the line {@code HEADER}.
+ * the fixed one each add the writer. Every settlement file starts with the line {@code HEADER,SETTLEMENT}.
  */
 @Configuration(proxyBeanMethods = false)
 @EnableBatchProcessing

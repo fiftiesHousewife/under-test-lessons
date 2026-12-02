@@ -15,7 +15,7 @@ show lessons/openapi-response-checks/example/build.gradle.kts "/^dependencies/" 
 
 ## Scene 3: the published schema
 note "The *published schema*, openapi.yaml: what other teams build against."
-show lessons/openapi-response-checks/example/src/main/resources/openapi.yaml 16 47 "the OpenAPI schema" --zoom 40-41 --mark 22,28,44
+show lessons/openapi-response-checks/example/src/main/resources/openapi.yaml 16 49 "the OpenAPI schema" --zoom 41-42 --mark 22,28,34,45-46
 
 ## Scene 4: the code under test, its weight
 note "The code under test: today's parcel service. The weight goes out as *text*."

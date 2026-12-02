@@ -1,6 +1,4 @@
 $ ./gradlew :lessons:message-consumers:test -Pcode=today
-BrowsingTest > browsingReadsEveryMessageWithoutTakingAny() PASSED
-PaymentByHandTest > recordsThePaymentInAMessage() PASSED
 PaymentsOnABrokerTest > theSamePaymentSentTwiceIsRecordedOnce() FAILED
     java.lang.AssertionError: [the same payment, sent twice]
     Expected size: 1 but was: 2 in:
@@ -14,4 +12,6 @@ PaymentsOnABrokerTest > aPaymentIsRecordedEvenWhenTheBookIsBusyOnce() FAILED
     org.opentest4j.AssertionFailedError: [payments recorded]
     expected: ["A-1001", "A-1002", "A-1004"]
      but was: ["A-1001", "A-1004"]
+BrowsingTest > browsingReadsEveryMessageWithoutTakingAny() PASSED
+PaymentByHandTest > recordsThePaymentInAMessage() PASSED
 5 tests completed, 3 failed

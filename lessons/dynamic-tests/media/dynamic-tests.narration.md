@@ -9,7 +9,7 @@ narration, in [dynamic-tests.slides.md](dynamic-tests.slides.md). Written to be 
    nothing more to add.
 3. Here is a folder of examples, the kind old systems often have. Each file holds a customer record, as the old system
    stores it, and the name expected at the top of a letter.
-4. Here is the code under test, today's name formatter. It capitalises the first letter of each word, and makes the
+4. Here is the code under test, today's name formatter. It keeps the first letter of each word as it is, and makes the
    rest lower case. So O'BRIEN becomes O'brien, with a small b.
 5. Let's start with one test that loops over every example. For each file, it reads the record and the expected name,
    and checks what the formatter writes. The first wrong name stops the loop.

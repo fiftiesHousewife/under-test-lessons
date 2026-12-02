@@ -28,8 +28,9 @@ The example is a loan: requested, then approved, then repaid.
 
 Each nested class asks two questions. Ask a third in every situation: does a refused step leave the loan as it was?
 
-1. In [`LoanTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/nested/LoanTest.java), add a
-   test to each nested class that tries the step that should be refused, then checks the loan's state hasn't changed.
+1. Beside [`LoanTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/nested/LoanTest.java), add
+   a test class with a nested class for each of its situations. In each, add a test that tries the step that should be
+   refused, then checks the loan's state hasn't changed.
 2. Run `./gradlew :lessons:nested-tests:test -Pcode=today`: one of the three fails, and its message names the state
    today's loan was left in.
 3. Compare with the answer, [`RefusedStepAnswerTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/nested/answer/RefusedStepAnswerTest.java),

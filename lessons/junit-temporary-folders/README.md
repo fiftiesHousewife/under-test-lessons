@@ -12,7 +12,7 @@ lessons' own builds get the same from the plugin every lesson applies.
 ## Run the example
 
 ```bash
-./gradlew :lessons:junit-temporary-folders:test -Pcode=today   # today's export: only the temporary-folder test of a cancelled order fails, "No orders.csv was written"; the fixed-folder tests pass
+./gradlew :lessons:junit-temporary-folders:test -Pcode=today   # today's export: only the temporary-folder test of a cancelled order fails, "No orders.csv was written"; the shared-folder tests pass
 ./gradlew :lessons:junit-temporary-folders:test                # the fixed export: every test passes
 ```
 
@@ -23,7 +23,7 @@ cancelled ones. The switch chooses the code under test, as in the other lessons:
 
 - [`TodaysOrdersExport`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/tempfolders/today/TodaysOrdersExport.java)
   meant to skip a cancelled order, but returns instead, so on a day with one it writes no file at all.
-- [`FixedFolderTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/tempfolders/FixedFolderTest.java)
+- [`SharedFolderTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/tempfolders/SharedFolderTest.java)
   is the "before": both tests write to `build/out`, and nothing cleans it up. The cancelled-order test reads the file
   the first test wrote, so it passes on today's export.
 - [`TempDirTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/tempfolders/TempDirTest.java)

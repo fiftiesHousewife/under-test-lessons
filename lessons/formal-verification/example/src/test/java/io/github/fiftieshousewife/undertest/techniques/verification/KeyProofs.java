@@ -63,15 +63,18 @@ final class KeyProofs {
     }
 
     private static boolean proved(final KeYEnvironment<?> key, final Contract contract) {
+        final Proof proof;
         try {
-            final Proof proof = key.createProof(contract.createProofObl(key.getInitConfig(), contract));
-            useStrategy(proof);
-            key.getProofControl().startAndWaitForAutoMode(proof);
-            final boolean closed = proof.openGoals().isEmpty();
-            proof.dispose();
-            return closed;
+            proof = key.createProof(contract.createProofObl(key.getInitConfig(), contract));
         } catch (ProofInputException e) {
             throw new IllegalStateException("KeY couldn't set out the proof of " + methodOf(contract), e);
+        }
+        try {
+            useStrategy(proof);
+            key.getProofControl().startAndWaitForAutoMode(proof);
+            return proof.openGoals().isEmpty();
+        } finally {
+            proof.dispose();
         }
     }
 

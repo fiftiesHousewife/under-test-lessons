@@ -14,7 +14,7 @@ import net.datafaker.Faker;
 final class SyntheticPayments {
 
     private static final long SEED = 42L;
-    private static final int MOST_PENCE = 250_000;
+    private static final int PENCE_CAP = 250_000;
 
     private SyntheticPayments() {
     }
@@ -22,7 +22,7 @@ final class SyntheticPayments {
     @SuppressFBWarnings(value = "PREDICTABLE_RANDOM", justification = "A fixed seed, so runs make the same payments")
     static List<Payment> forTheDay(final int count) {
         final Faker faker = new Faker(new Random(SEED));
-        return Stream.generate(() -> new Payment(faker.number().digits(8), faker.number().numberBetween(1, MOST_PENCE)))
+        return Stream.generate(() -> new Payment(faker.number().digits(8), faker.number().numberBetween(1, PENCE_CAP)))
                 .limit(count).toList();
     }
 

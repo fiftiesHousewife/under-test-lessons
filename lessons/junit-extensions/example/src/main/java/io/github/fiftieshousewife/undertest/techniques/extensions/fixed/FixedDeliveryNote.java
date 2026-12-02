@@ -8,6 +8,6 @@ public final class FixedDeliveryNote implements DeliveryNote {
 
     @Override
     public String line(final String item, final long netPence) {
-        return item + "  " + Prices.withVat(netPence, 0);
+        return item + "  " + Prices.pounds(netPence);
     }
 }

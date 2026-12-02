@@ -61,7 +61,7 @@ show GeneratedDispatchTest 13 38 "the Instancio tests" --mark 17-18 --zoom 24-28
 ## Scene 14: today's dispatch
 note "Run every test on today's dispatch:"
 run_live "./gradlew :lessons:generated-test-data:test -Pcode=today"
-callout "The hand-built tests pass. Instancio bills the customer abroad, and an order to Australia pays the overseas rate."
+callout "The hand-built tests pass. Instancio's orders get the rate of where the bills go, not where the parcel goes."
 
 ## Scene 15: the fixed dispatch
 note "The *fixed* dispatch: charge by where the parcel goes."

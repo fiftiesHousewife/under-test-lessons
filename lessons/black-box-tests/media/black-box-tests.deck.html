@@ -291,11 +291,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  16  }</pre></figure></main><aside class="notes">Step two, the lesson's own build file. The PostgreSQL driver and Jackson are part of the service, so they ship with it. The rest are for the tests only, and never reach production: embedded PostgreSQL, the version it brings, and the build of PostgreSQL for Apple silicon Macs. Other machines get theirs by default.</aside><audio class="voice" preload="none" src="black-box-tests.deck-voice/7a5f70808a1b1f3d.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The application as it ships</h1><div class="rule"></div><ul class="scene-points"><li class="point">The order service as it ships</li><li class="point">Its entry point reads a settings file, then starts the service from it</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the entry point</figcaption><pre> 13      /** Started with the path of its settings file. */
  14      public static void main(final String[] args) {
-<mark> 15          start(Settings.load(Path.of(args[0])));</mark>
+<mark> 15          start(Path.of(args[0]));</mark>
  16      }
  17  
- 18      public static ShopApplication start(final Settings settings) {
- 19          return ShopApplication.start(settings, OrderTables::new);
+ 18      public static ShopApplication start(final Path settingsFile) {
+ 19          return ShopApplication.start(Settings.load(settingsFile), OrderTables::new);
  20      }</pre><figcaption>starting the service from its settings</figcaption><pre> 21      public static ShopApplication start(final Settings settings, final Function&lt;OrderDatabase, OrderRecords&gt; records) {
 <mark> 22          final OrderDatabase database = new OrderDatabase(settings.databaseUrl());</mark>
  23          database.createTables();
@@ -414,9 +414,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  36              final WireMockServer warehouse) throws IOException {
 <mark> 37          final Path file = Files.writeString(folder.resolve(&quot;order-service.properties&quot;), &quot;port=0\n&quot;</mark>
 <mark> 38                  + &quot;database.url=&quot; + address(postgres) + &quot;\n&quot; + &quot;warehouse.url=&quot; + warehouse.baseUrl() + &quot;\n&quot;);</mark>
-<mark> 39          final Settings settings = Settings.load(file);</mark>
- 40          return Set.of(&quot;today&quot;, &quot;answer&quot;).contains(System.getProperty(&quot;code&quot;))
- 41                  ? TodaysOrderService.start(settings) : OrderService.start(settings);
+<mark> 39          // The same start the service's own main method makes, from the same kind of settings file.</mark>
+<mark> 40          return Set.of(&quot;today&quot;, &quot;answer&quot;).contains(System.getProperty(&quot;code&quot;))</mark>
+<mark> 41                  ? TodaysOrderService.start(file) : OrderService.start(file);</mark>
  42      }</pre><figcaption>the service reading its settings</figcaption><pre> 15      /** Reads the settings file the service ships with, or the one a test writes. */
  16      public static Settings load(final Path file) {
  17          final Properties properties = new Properties();

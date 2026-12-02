@@ -1,7 +1,7 @@
 $ ./gradlew :lessons:property-based-testing:test -Pcode=today
+SplitterPropertyTest > sharesAddUpToTheTotalAndDifferByAtMostOneCent() FAILED
+    java.lang.AssertionError: Unfair bill found: 3 cents between 4 people gives [3, 0, 0, 0]
 FirstPayerSplitterTest > givesTheFirstPersonEveryCentLeftOver() PASSED
 SplitterExampleTest > givesTheOddCentToSomeone() PASSED
 SplitterExampleTest > splitsEvenly() PASSED
-SplitterPropertyTest > sharesAddUpToTheTotalAndDifferByAtMostOneCent() FAILED
-    java.lang.AssertionError: Unfair bill found: 3 cents between 4 people gives [3, 0, 0, 0]
 4 tests completed, 1 failed

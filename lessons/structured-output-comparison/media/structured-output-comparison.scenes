@@ -19,7 +19,7 @@ show SummaryJson 21 28 "writing the summary" --zoom 23-24
 
 ## Scene 4: the code under test
 note "The code under test: today's total. It adds up the prices, and forgets the quantities."
-show TodaysOrderSummary 18 21 "today's total" --zoom 20
+show TodaysOrderSummary 21 24 "today's total" --zoom 23
 
 ## Scene 5: the loosened test
 note "A *loosened* test: comparing the whole text broke on every run, so it now only checks for words."

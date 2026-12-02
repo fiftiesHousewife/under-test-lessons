@@ -1,4 +1,4 @@
 {"version": 2, "width": 80, "height": 5, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest"}
 [0.0, "o", "$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests DefaultRulesProofTest\r\n"]
-[23.038, "o", "DefaultRulesProofTest > keyProvesEveryContractWithItsDefaultRules() \u001b[32mPASSED\u001b[0m\r\n"]
-[23.149, "o", "\u001b[1m1 test passed.\u001b[0m\r\n"]
+[17.576, "o", "DefaultRulesProofTest > keyProvesEveryContractWithItsDefaultRules() \u001b[32mPASSED\u001b[0m\r\n"]
+[17.784, "o", "\u001b[1m1 test passed.\u001b[0m\r\n"]

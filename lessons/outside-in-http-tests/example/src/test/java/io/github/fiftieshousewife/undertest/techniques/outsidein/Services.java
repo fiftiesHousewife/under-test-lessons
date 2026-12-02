@@ -5,13 +5,14 @@ import io.github.fiftieshousewife.undertest.techniques.outsidein.fixed.BookingHa
 import io.github.fiftieshousewife.undertest.techniques.outsidein.today.TodaysBookingHandler;
 import java.util.Set;
 
-/* The service the tests start: the fixed one, or today's with -Pcode=today (and -Pcode=answer, the exercise's). */
-final class Services {
+/** The service the tests start: the fixed one, or today's with -Pcode=today (and -Pcode=answer, the exercise's). */
+public final class Services {
 
     private Services() {
     }
 
-    static BookingServer start() {
+    /** Starts the chosen service on a free port. */
+    public static BookingServer start() {
         final HttpHandler handler = Set.of("today", "answer").contains(System.getProperty("code"))
                 ? new TodaysBookingHandler() : new BookingHandler();
         return new BookingServer(handler);

@@ -20,7 +20,7 @@ public final class FixedDispatch implements Dispatch {
     public List<String> labelFor(final Order order) {
         final Address to = order.getDeliveryAddress();
         final List<String> label = new ArrayList<>(List.of(order.getCustomer().getName(), to.getLine1()));
-        if (!to.getLine2().isBlank()) {
+        if (to.getLine2() != null && !to.getLine2().isBlank()) {
             label.add(to.getLine2());
         }
         label.add(to.townLine());

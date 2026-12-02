@@ -31,15 +31,15 @@ show lessons/recorded-http-responses/example/src/test/resources/supplier/mapping
 
 ## Scene 7: WireMock replays the recordings
 note "The tests with WireMock: it replays every recording on a local port."
-show RecordedSupplierTest 18 45 "tests with recorded answers" --zoom 18-19
+show RecordedSupplierTest 19 46 "tests with recorded answers" --zoom 19-20
 
 ## Scene 8: a known and an unknown postcode
 note "A known postcode gives its town. An unknown one gives *no* town."
-show RecordedSupplierTest 18 45 "tests with recorded answers" --zoom 31-39
+show RecordedSupplierTest 19 46 "tests with recorded answers" --zoom 32-40
 
 ## Scene 9: an outage
 note "An outage must say the supplier is unavailable, in a clear error."
-show RecordedSupplierTest 18 45 "tests with recorded answers" --zoom 41-45
+show RecordedSupplierTest 19 46 "tests with recorded answers" --zoom 42-46
 
 ## Scene 10: the stand-in supplier
 note "The second problem is in the test tools. To record, a second WireMock plays the supplier on this machine."
@@ -71,11 +71,11 @@ show RecordingTest 68 75 "the masking test" --zoom 73-74
 
 ## Scene 17: a recording with every credential
 note "A second check starts from a recording holding every kind of password or key."
-show CredentialsTest 20 34 "the credentials test" --zoom 22-27
+show CredentialsTest 21 35 "the credentials test" --zoom 23-28
 
 ## Scene 18: none left once masked
 note "Once masked, the recording must keep none of them."
-show CredentialsTest 20 34 "the credentials test" --zoom 32-33
+show CredentialsTest 21 35 "the credentials test" --zoom 33-34
 
 ## Scene 19: two separate faults
 note "Run the tests against today's code:"

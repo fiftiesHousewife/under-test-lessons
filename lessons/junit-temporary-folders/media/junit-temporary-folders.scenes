@@ -31,15 +31,15 @@ show TodaysOrdersExport 11 25 "today's export" --mark 18-20 --zoom 23
 
 ## Scene 7: tests with a fixed folder
 note "Tests with a *fixed folder*: one folder under the build, shared by both tests, never cleaned up."
-show FixedFolderTest 14 36 "tests with a fixed folder" --zoom 18
+show SharedFolderTest 14 36 "tests with a fixed folder" --zoom 18
 
 ## Scene 8: the first test writes the file
 note "The first test exports 2 orders there, and checks the file."
-show FixedFolderTest 14 36 "tests with a fixed folder" --mark 18 --zoom 21-25
+show SharedFolderTest 14 36 "tests with a fixed folder" --mark 18 --zoom 21-25
 
 ## Scene 9: the second reads what is there
 note "The second adds a cancelled order, then reads whatever file the folder holds."
-show FixedFolderTest 14 36 "tests with a fixed folder" --mark 18 --zoom 29-34
+show SharedFolderTest 14 36 "tests with a fixed folder" --mark 18 --zoom 29-34
 
 ## Scene 10: tests with a temporary folder
 note "The same tests with *@TempDir*: each asks JUnit for a folder of its own."

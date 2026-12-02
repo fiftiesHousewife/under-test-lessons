@@ -22,13 +22,7 @@ class StatementCharacterisationTest {
 
     @Test
     void printsTheSameStatementAsToday() {
-        Approvals.verify(statement().print("J. Smith, current account", MONTH),
+        Approvals.verify(Statements.underTest().print("J. Smith, current account", MONTH),
                 new Options().withReporter(new QuietReporter()).withScrubber(text -> text.replace("\r\n", "\n")));
-    }
-
-    /* The legacy printer, or today's rewrite with -Pcode=today. */
-    private static Statement statement() {
-        return "refactored".equals(System.getProperty("statement.version"))
-                ? new RefactoredStatement() : new LegacyStatement();
     }
 }

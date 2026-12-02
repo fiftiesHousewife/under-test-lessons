@@ -36,9 +36,9 @@ public final class ShopUnderTest {
             final WireMockServer warehouse) throws IOException {
         final Path file = Files.writeString(folder.resolve("order-service.properties"), "port=0\n"
                 + "database.url=" + address(postgres) + "\n" + "warehouse.url=" + warehouse.baseUrl() + "\n");
-        final Settings settings = Settings.load(file);
+        // The same start the service's own main method makes, from the same kind of settings file.
         return Set.of("today", "answer").contains(System.getProperty("code"))
-                ? TodaysOrderService.start(settings) : OrderService.start(settings);
+                ? TodaysOrderService.start(file) : OrderService.start(file);
     }
 
     /** Every order and its line, read straight from the service's database, one line each. */

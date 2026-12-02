@@ -25,14 +25,15 @@ public final class PaymentImport {
     /** Imports the payments, then ends once: with 0 if all were accepted, or 1 at the first one over the limit. */
     public void run() {
         final long limit = Long.parseLong(System.getenv("PAYMENT_LIMIT_PAISE"));
-        final List<Payment> payments = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))
-            .lines().map(Payment::parse).toList();
-        exit.accept(importPayments(payments, limit));
+        final List<String> lines = new BufferedReader(new InputStreamReader(System.in, StandardCharsets.UTF_8))
+            .lines().toList();
+        exit.accept(importPayments(lines, limit));
     }
 
-    private int importPayments(final List<Payment> payments, final long limit) {
+    private int importPayments(final List<String> lines, final long limit) {
         long total = 0;
-        for (final Payment payment : payments) {
+        for (final String line : lines) {
+            final Payment payment = Payment.parse(line);
             if (payment.isOver(limit)) {
                 print.accept("over the limit: " + payment.account());
                 return 1;
@@ -40,7 +41,7 @@ public final class PaymentImport {
             print.accept("accepted " + payment.account() + " " + payment.paise());
             total += payment.paise();
         }
-        print.accept(payments.size() + " payments, " + total + " paise");
+        print.accept(lines.size() + " payments, " + total + " paise");
         return 0;
     }
 }

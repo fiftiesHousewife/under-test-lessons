@@ -2,11 +2,11 @@ package io.github.fiftieshousewife.undertest.techniques.jakartaee.today;
 
 import io.github.fiftieshousewife.undertest.techniques.jakartaee.Checkout;
 import io.github.fiftieshousewife.undertest.techniques.jakartaee.TaxRate;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 
 /** TODAY: asks the container for "a tax rate". Since the reduced rate arrived, the container picks that one. */
-@ApplicationScoped
+@Dependent
 public class TodaysCheckout implements Checkout {
 
     private final TaxRate rate;

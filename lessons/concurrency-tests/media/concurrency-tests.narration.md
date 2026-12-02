@@ -30,8 +30,8 @@ own narration, in [concurrency-tests.slides.md](concurrency-tests.slides.md). Wr
     Lincheck calls the operations from two threads, in many orders.
 14. The test itself is one line. Lincheck throws if any result couldn't come from one-at-a-time calls, and the test
     fails if it throws.
-15. The settings choose model checking, which tries the interleavings step by step, and ten random mixes of calls. Every
-    mix starts with the seat still for sale.
+15. The settings choose model checking, which tries the interleavings step by step, and ten random mixes of calls. No
+    calls are made before the threads start, so every mix begins from the box office the test made.
 16. We run all the tests on today's box office. [pause 1s] The ordinary tests pass, and so does the test with two
     threads, as it does almost every run. [pause 600ms] Lincheck fails. Both customers got the last seat, which no
     one-at-a-time order allows. Then it prints the interleaving. Thread two checks, and finds one seat. Lincheck

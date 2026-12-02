@@ -21,7 +21,7 @@ class PaymentsOnABrokerTest {
         final BusyOnceBook book = new BusyOnceBook("A-1002");
         broker.sendPayments(ExampleMessages.payments());
 
-        Consumers.using(broker.factory(), book).takeWaiting();
+        Consumers.on(broker, book).takeWaiting();
 
         assertThat(book.recorded().stream().map(Payment::order).sorted().toList()).as("payments recorded")
                 .isEqualTo(List.of("A-1001", "A-1002", "A-1004"));
@@ -31,7 +31,7 @@ class PaymentsOnABrokerTest {
     void aMessageNoOneCanReadEndsInTheDeadLetterQueue() throws JMSException {
         broker.sendPayments(ExampleMessages.payments());
 
-        Consumers.using(broker.factory(), new BusyOnceBook()).takeWaiting();
+        Consumers.on(broker, new BusyOnceBook()).takeWaiting();
 
         assertThat(broker.browse(EmbeddedBroker.DEAD_LETTERS)).as("dead-letter queue")
                 .isEqualTo(List.of(ExampleMessages.forOrder("A-1003")));
@@ -43,7 +43,7 @@ class PaymentsOnABrokerTest {
         final String payment = ExampleMessages.forOrder("A-1001");
         broker.sendPayments(List.of(payment, payment));
 
-        Consumers.using(broker.factory(), book).takeWaiting();
+        Consumers.on(broker, book).takeWaiting();
 
         assertThat(book.recorded()).as("the same payment, sent twice").hasSize(1);
     }

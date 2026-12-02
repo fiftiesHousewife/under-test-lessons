@@ -14,9 +14,9 @@ own narration, in [architecture-rules.slides.md](architecture-rules.slides.md). 
    code, shortcuts pile up quietly.
 5. These are ordinary unit tests. The test makes a store, and a service on top of it. Then it places two orders
    through the service.
-6. Then come the checks. Today's page says there are 2 orders, and so does the fixed page. And the service refuses an
-   order worth nothing. Every check asks what the code answers. None asks how the page got its number, so the test
-   passes either way.
+6. Then come the checks. Today's page says there are 2 orders, and so does the fixed page. A second test checks that
+   the service refuses an order worth nothing. Every check asks what the code answers. None asks how the page got its
+   number, so the tests pass either way.
 7. Next, the architecture rule: a test of how the code is put together, rather than what it does. First, ArchUnit
    imports the compiled classes of each layer's package. For the web layer, it takes the version of the page we chose
    to run.

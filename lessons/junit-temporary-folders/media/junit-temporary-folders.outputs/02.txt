@@ -1,7 +1,7 @@
 $ ./gradlew :lessons:junit-temporary-folders:test
 TempDirTest > writesOneLinePerOrder(Path) PASSED
 TempDirTest > leavesOutCancelledOrders(Path) PASSED
-FixedFolderTest > writesOneLinePerOrder() PASSED
-FixedFolderTest > leavesOutCancelledOrders() PASSED
+SharedFolderTest > writesOneLinePerOrder() PASSED
+SharedFolderTest > leavesOutCancelledOrders() PASSED
 AllCancelledAnswerTest > aDayOfCancelledOrdersWritesJustTheHeader(Path) PASSED
 All 5 tests passed.

@@ -12,8 +12,8 @@ public class LegacyStatement implements Statement {
     private static final int INTEREST_THRESHOLD = 1000;
 
     @Override
-    public String print(final String account, final List<Transaction> transactions) {
-        final StringBuilder out = new StringBuilder("Statement for " + account + "\n");
+    public String print(final String holder, final List<Transaction> transactions) {
+        final StringBuilder out = new StringBuilder("Statement for " + holder + "\n");
         int balance = 0;
         for (final Transaction t : transactions) {
             balance += t.amount();
@@ -25,6 +25,7 @@ public class LegacyStatement implements Statement {
             }
         }
         if (balance > INTEREST_THRESHOLD) {
+            // The old code prints the interest but never adds it to the closing balance; it is kept as it is.
             out.append(String.format("Interest earned this month: %d%n", balance / 100));
         }
         return out.append(String.format("Closing balance: %d%n", balance)).toString();

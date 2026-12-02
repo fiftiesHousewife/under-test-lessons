@@ -1,6 +1,6 @@
 $ ./gradlew :lessons:slow-and-failing-dependencies:test -Pcode=today
-StockAnswerTest > supplierWithStockGivesTheUnits() PASSED
-StockAnswerTest > supplierOutageSaysTheSupplierIsUnavailable() PASSED
+ImmediateSupplierTest > supplierWithStockGivesTheUnits() PASSED
+ImmediateSupplierTest > supplierOutageSaysTheSupplierIsUnavailable() PASSED
 SupplierFaultTest > brokenConnectionSaysTheSupplierIsUnavailable(Fault) > [1] fault = CONNECTION_RESET_BY_PEER FAILED
     org.opentest4j.AssertionFailedError: [CONNECTION_RESET_BY_PEER]
     expected: "supplier unavailable: the connection failed"

@@ -37,7 +37,7 @@ else: the service layer, the web layer itself and Java's own classes. It also ca
    which runs against today's admin page with:
 
 ```bash
-./gradlew :lessons:architecture-rules:test -Pcode=answer   # today's admin page: 2 of 3 tests fail; the answer names the 3 uses of storage
+./gradlew :lessons:architecture-rules:test -Pcode=answer   # today's admin page: 2 of 4 tests fail; the answer names each of the page's uses of storage
 ```
 
 ## Present it

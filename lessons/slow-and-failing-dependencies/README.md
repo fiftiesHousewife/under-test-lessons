@@ -24,9 +24,9 @@ unavailable", so it can tell the customer it will confirm by email.
 - [`TodaysStockClient`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/faults/today/TodaysStockClient.java)
   sets no timeout, and throws a failed connection on as an `UncheckedIOException`.
   [`StockClient`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/faults/fixed/StockClient.java)
-  has a connect timeout and a response timeout of 500 milliseconds (Java's `HttpRequest.timeout` bounds the wait for the answer's headers; a body that trickles in slowly needs its own limit, and WireMock's `withChunkedDribbleDelay` tests it), and turns a timeout or any failed connection into
-  "supplier unavailable", with the reason.
-- [`StockAnswerTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/faults/StockAnswerTest.java)
+  has a connect timeout and a response timeout of 500 milliseconds (Java's `HttpRequest.timeout` bounds the wait for the answer's headers; a body that trickles in slowly needs its own limit, and WireMock's `withChunkedDribbleDelay` tests it), and turns a timeout, any failed connection, or an answer it
+  can't read into "supplier unavailable", with the reason.
+- [`ImmediateSupplierTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/faults/ImmediateSupplierTest.java)
   is the "before": a stand-in supplier answers at once, with 12 in stock or with 503. Both versions pass.
 - [`SupplierFaultTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/faults/SupplierFaultTest.java)
   is the "after": the supplier answers 5 seconds late, or resets the connection, sends nothing, or sends an OK status

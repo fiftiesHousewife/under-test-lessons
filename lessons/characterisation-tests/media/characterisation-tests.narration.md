@@ -12,7 +12,8 @@ their own narration, in [characterisation-tests.slides.md](characterisation-test
    the running balance. Then it prints a line: the date, the description, the amount, and the new balance.
 5. The highlighted rule charges the 25 pound fee when a payment takes the balance to zero or below. Zero itself counts.
    The fee goes on a line of its own, and comes off the balance.
-6. After the loop, interest goes on a closing balance over 1000. Last comes the closing balance line.
+6. After the loop, a closing balance over 1000 prints the interest it earned, but the printer never adds it to the
+   balance. Last comes the closing balance line.
 7. Next, a weak test, the kind old code often has. It prints a short statement: a salary in, and the same amount out for
    the rent. That leaves the balance at exactly zero, so the printer charges the fee.
 8. Then it checks only that a statement came back, with a closing balance line. It never checks the fee, or any amount.

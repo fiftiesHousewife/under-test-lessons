@@ -3,11 +3,11 @@ package io.github.fiftieshousewife.undertest.techniques.jakartaee.fixed;
 import io.github.fiftieshousewife.undertest.techniques.jakartaee.Checkout;
 import io.github.fiftieshousewife.undertest.techniques.jakartaee.Standard;
 import io.github.fiftieshousewife.undertest.techniques.jakartaee.TaxRate;
-import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.enterprise.context.Dependent;
 import jakarta.inject.Inject;
 
 /** FIXED: asks the container for the standard rate, by name. */
-@ApplicationScoped
+@Dependent
 public class StandardCheckout implements Checkout {
 
     private final TaxRate rate;

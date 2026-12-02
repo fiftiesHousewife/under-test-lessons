@@ -10,29 +10,26 @@ dependencies {
     testCompileOnly(libs.spotbugs.annotations) // System Stubs' classes carry SpotBugs annotations
 }
 
+// `-Pcode=answer` runs the exercise's answer (answer/*AnswerTest) alone, against today's program: today's System.exit
+// would end the run in the strong tests. -Pcode=today leaves the answer out.
+val code = providers.gradleProperty("code").getOrElse("fixed")
 tasks.test {
-    systemProperty("code", providers.gradleProperty("code").getOrElse("fixed"))
+    systemProperty("code", code)
     outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
     // System Stubs replaces System.getenv with Byte Buddy's agent. Given to the test JVM when it starts, so the JVM
     // never has to attach it to itself, which newer JDKs warn about and sandboxes refuse.
     val byteBuddyAgent = configurations.testRuntimeClasspath.get().filter { it.name.startsWith("byte-buddy-agent") }
     jvmArgumentProviders.add(CommandLineArgumentProvider { listOf("-javaagent:" + byteBuddyAgent.singleFile.absolutePath) })
-}
-
-// Today's program ends the JVM, so no test can finish running it: that is the lesson. Coverage is measured on the rest.
-tasks.jacocoTestCoverageVerification {
-    val fixedCode = sourceSets.main.get().output.classesDirs.asFileTree.matching { exclude("**/today/**") }
-    classDirectories.setFrom(fixedCode)
-}
-
-// `./gradlew :lessons:old-command-line-programs:test -Pcode=answer` runs the exercise's answer (answer/*AnswerTest)
-// alone, against today's program: today's System.exit would end the run in the strong tests. -Pcode=today leaves it out.
-val code = providers.gradleProperty("code").getOrElse("fixed")
-tasks.named<Test>("test") {
     filter {
         when (code) {
             "today" -> excludeTestsMatching("*AnswerTest")
             "answer" -> includeTestsMatching("*AnswerTest")
         }
     }
+}
+
+// Today's program ends the JVM, so no test can finish running it: that is the lesson. Coverage is measured on the rest.
+tasks.jacocoTestCoverageVerification {
+    val fixedCode = sourceSets.main.get().output.classesDirs.asFileTree.matching { exclude("**/today/**") }
+    classDirectories.setFrom(fixedCode)
 }

@@ -10,7 +10,7 @@ spoken.
    sends the requests, and the validator's filter for REST Assured.
 3. This is the published schema, written in YAML. Each status code links to a schema of its own. A 200, which means
    OK, gets a parcel. A 404 gets a problem. The weight must be an integer, a whole number.
-   And a problem must have its error field.
+   And a problem must have its error field. Neither one allows a field the schema doesn't name.
 4. Here is the code under test, today's parcel service. It builds each answer as a map of fields. Look at the
    weight, on the highlighted line. It goes out as text, because the label printer wanted it that way. The schema
    says a whole number.

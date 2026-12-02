@@ -9,15 +9,13 @@ dependencies {
     testImplementation(libs.jetcheck)
 }
 
-tasks.test {
-    systemProperty("code", providers.gradleProperty("code").getOrElse("fixed"))
-    outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching splitters never shows a stale result
-}
-
 // `-Pcode=answer` runs the splitter in use today with the exercise's answer (answer/*AnswerTest), which -Pcode=today
 // leaves out.
-tasks.named<Test>("test") {
-    if (providers.gradleProperty("code").orNull == "today") {
+val code = providers.gradleProperty("code").getOrElse("fixed")
+tasks.test {
+    systemProperty("code", code)
+    if (code == "today") {
         filter { excludeTestsMatching("*AnswerTest") }
     }
+    outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching splitters never shows a stale result
 }

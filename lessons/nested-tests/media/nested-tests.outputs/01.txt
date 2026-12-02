@@ -1,8 +1,4 @@
 $ ./gradlew :lessons:nested-tests:test -Pcode=today
-FlatLoanTest > approvingRequestedLoanApprovesIt() PASSED
-FlatLoanTest > repayingRepaidLoanIsRefused() PASSED
-FlatLoanTest > newLoanIsRequested() PASSED
-FlatLoanTest > repayingApprovedLoanRepaysIt() PASSED
 A loan > when requested > can be approved PASSED
 A loan > when requested > cannot be repaid FAILED
     java.lang.AssertionError: [repaying a loan that was never approved]
@@ -11,4 +7,8 @@ A loan > when repaid > cannot be repaid again PASSED
 A loan > when repaid > cannot be approved PASSED
 A loan > when approved > cannot be approved again PASSED
 A loan > when approved > can be repaid PASSED
+FlatLoanTest > approvingRequestedLoanApprovesIt() PASSED
+FlatLoanTest > repayingRepaidLoanIsRefused() PASSED
+FlatLoanTest > newLoanIsRequested() PASSED
+FlatLoanTest > repayingApprovedLoanRepaysIt() PASSED
 10 tests completed, 1 failed

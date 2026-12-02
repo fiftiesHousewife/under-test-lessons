@@ -3,5 +3,6 @@ LayerRulesTest > onlyTheServiceLayerUsesStorage() FAILED
     java.lang.AssertionError: Constructor <web.today.TodaysSummaryPage.<init>(storage.OrderStore)> has parameter of type <storage.OrderStore>
     Field <web.today.TodaysSummaryPage.store> has type <storage.OrderStore>
     Method <web.today.TodaysSummaryPage.summary()> calls method <storage.OrderStore.count()>
+OrderSummaryPageTest > theServiceRefusesAFreeOrder() PASSED
 OrderSummaryPageTest > bothPagesCountTheOrders() PASSED
-2 tests completed, 1 failed
+3 tests completed, 1 failed

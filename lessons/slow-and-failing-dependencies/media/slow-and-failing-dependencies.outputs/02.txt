@@ -3,7 +3,7 @@ SupplierFaultTest > brokenConnectionSaysTheSupplierIsUnavailable(Fault) > [1] fa
 SupplierFaultTest > brokenConnectionSaysTheSupplierIsUnavailable(Fault) > [2] fault = EMPTY_RESPONSE PASSED
 SupplierFaultTest > brokenConnectionSaysTheSupplierIsUnavailable(Fault) > [3] fault = MALFORMED_RESPONSE_CHUNK PASSED
 SupplierFaultTest > slowSupplierCostsTheShopOneTimeout() PASSED
-StockAnswerTest > supplierWithStockGivesTheUnits() PASSED
-StockAnswerTest > supplierOutageSaysTheSupplierIsUnavailable() PASSED
+ImmediateSupplierTest > supplierWithStockGivesTheUnits() PASSED
+ImmediateSupplierTest > supplierOutageSaysTheSupplierIsUnavailable() PASSED
 RandomDataAnswerTest > randomDataSaysTheSupplierIsUnavailable() PASSED
 All 7 tests passed.

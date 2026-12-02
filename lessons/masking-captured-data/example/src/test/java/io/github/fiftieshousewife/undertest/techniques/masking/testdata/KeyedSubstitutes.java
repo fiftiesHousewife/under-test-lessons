@@ -15,7 +15,7 @@ import javax.crypto.spec.SecretKeySpec;
 public final class KeyedSubstitutes {
 
     private static final String ALGORITHM = "HmacSHA256";
-    private static final int LETTERS_FROM = 8;
+    private static final int BYTES_USED = 8;
 
     private final Mac mac;
 
@@ -33,7 +33,7 @@ public final class KeyedSubstitutes {
     public String of(final String value) {
         final byte[] keyed = mac.doFinal(value.getBytes(StandardCharsets.UTF_8));
         final StringBuilder letters = new StringBuilder();
-        for (int i = 0; i < LETTERS_FROM; i++) {
+        for (int i = 0; i < BYTES_USED; i++) {
             letters.append((char) ('A' + ((keyed[i] >> 4) & 0xF))).append((char) ('A' + (keyed[i] & 0xF)));
         }
         return letters.toString();

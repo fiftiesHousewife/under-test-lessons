@@ -21,9 +21,11 @@ import org.zalando.logbook.Logbook;
 public final class OldService implements AutoCloseable {
 
     public static final String CALLER_TOKEN =
-            // The token a caller sends the old service, and the key the old service sends the loyalty provider.
+            // The token a caller sends the old service.
             "Bearer caller-7f3a9c";
-    static final String LOYALTY_KEY = "loyalty-51d2";
+    static final String LOYALTY_KEY =
+            // The key the old service sends the loyalty provider.
+            "loyalty-51d2";
     static final String EMAIL = "jo.bloggs@example.com";
 
     private final CaptureLog captureLog = new CaptureLog();

@@ -1,3 +1,5 @@
+import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+
 plugins {
     alias(libs.plugins.java.conventions)
 }
@@ -30,22 +32,30 @@ val slowTest = tasks.register<Test>("slowTest") {
     }
     shouldRunAfter(tasks.test)
     outputs.upToDateWhen { false }
-    testLogging {
-        quiet {
-            events("passed", "failed")
-            exceptionFormat = org.gradle.api.tasks.testing.logging.TestExceptionFormat.FULL
-            showStackTraces = false
-        }
-    }
-    // A one-line summary, as the quick task prints.
-    afterSuite(KotlinClosure2<TestDescriptor, TestResult, Unit>({ suite, result ->
-        if (suite.parent == null) {
-            logger.quiet("${result.testCount} tests tagged slow ran, ${result.failedTestCount} failed.")
-        }
-    }))
 }
 tasks.check {
     dependsOn(slowTest)
+}
+
+// The slow task prints each test, and a one-line summary, as the quick task does.
+slowTest.configure {
+    testLogging {
+        quiet {
+            events("passed", "failed")
+            exceptionFormat = TestExceptionFormat.FULL
+            showStackTraces = false
+        }
+    }
+    addTestListener(object : TestListener {
+        override fun beforeSuite(suite: TestDescriptor) {}
+        override fun beforeTest(testDescriptor: TestDescriptor) {}
+        override fun afterTest(testDescriptor: TestDescriptor, result: TestResult) {}
+        override fun afterSuite(suite: TestDescriptor, result: TestResult) {
+            if (suite.parent == null) {
+                logger.quiet("${result.testCount} tests tagged slow ran, ${result.failedTestCount} failed.")
+            }
+        }
+    })
 }
 
 // The exercise's answer (the answer package): `./gradlew :lessons:junit-tags:test -Pcode=answer` keeps the tagged

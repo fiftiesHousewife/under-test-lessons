@@ -23,11 +23,11 @@ show TodaysSummaryPage 6 19 "web layer: the admin page today" --zoom 17
 
 ## Scene 5: the unit test places two orders
 note "An ordinary *unit test*: it places two orders through the service."
-show OrderSummaryPageTest 19 30 "unit tests" --zoom 21-24
+show OrderSummaryPageTest 19 34 "unit tests" --zoom 21-24
 
 ## Scene 6: the unit test checks the answers
 note "Then it checks that each page gives the right answer. Neither check asks how."
-show OrderSummaryPageTest 19 30 "unit tests" --zoom 26-29
+show OrderSummaryPageTest 19 34 "unit tests" --zoom 26-28,31-34
 
 ## Scene 7: the architecture rule reads the classes
 note "The *architecture rule* starts from the compiled classes of each layer."

@@ -17,7 +17,8 @@ their own narration, in [batch-file-in-file-out.slides.md](batch-file-in-file-ou
    knows its own text: PAY, the account, and the amount.
 5. Here is today's writer, where the bug is. It writes the header, then the text of each settlement line, one to a
    line. [pause 600ms] And that's all. Nothing comes after the payment lines, so the bank has no closing line to
-   check.
+   check. There's a second weakness here, for the exercise at the end: watch what happens when a day has more than one
+   chunk of payments.
 6. These are the tests of the pieces, the ones the job has today. The test starts from one line, written in the test
    itself. It reads that line into a payment. It never opens a file.
 7. Then it checks the payment, and the settlement line it becomes, as text. A second payment checks the pounds again.

@@ -44,15 +44,15 @@ show WarehouseStockTest 9 11 "the slow test class" --zoom 10
 
 ## Scene 10: the quick task
 note "The *quick task* leaves out every test tagged 'slow'."
-show lessons/junit-tags/example/build.gradle.kts 10 20 "lesson build file" --zoom 14-18
+show lessons/junit-tags/example/build.gradle.kts 12 22 "lesson build file" --zoom 16-20
 
 ## Scene 11: the slow task
 note "The *slow task* runs the same test classes, but only the tests tagged 'slow'."
-show lessons/junit-tags/example/build.gradle.kts 22 49 "lesson build file" --zoom 23,28-30
+show lessons/junit-tags/example/build.gradle.kts 24 38 "lesson build file" --zoom 25,30-32
 
 ## Scene 12: check depends on it
 note "The check task depends on the slow task, so every slow test still runs."
-show lessons/junit-tags/example/build.gradle.kts 22 49 "lesson build file" --mark 28-30 --zoom 47-49
+show lessons/junit-tags/example/build.gradle.kts 24 38 "lesson build file" --mark 30-32 --zoom 36-38
 
 ## Scene 13: the quick task with tags
 note "Run the quick task again:"

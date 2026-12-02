@@ -1,8 +1,6 @@
 package io.github.fiftieshousewife.undertest.techniques.characterisation.answer;
 
-import io.github.fiftieshousewife.undertest.techniques.characterisation.LegacyStatement;
-import io.github.fiftieshousewife.undertest.techniques.characterisation.RefactoredStatement;
-import io.github.fiftieshousewife.undertest.techniques.characterisation.Statement;
+import io.github.fiftieshousewife.undertest.techniques.characterisation.Statements;
 import io.github.fiftieshousewife.undertest.techniques.characterisation.Transaction;
 import java.util.List;
 import org.approvaltests.Approvals;
@@ -23,9 +21,7 @@ class ZeroBalanceStatementAnswerTest {
 
     @Test
     void chargesTheFeeWhenTheBalanceReachesExactlyZero() {
-        final Statement statement = "refactored".equals(System.getProperty("statement.version"))
-                ? new RefactoredStatement() : new LegacyStatement();
-        Approvals.verify(statement.print("J. Smith", TO_ZERO),
+        Approvals.verify(Statements.underTest().print("J. Smith", TO_ZERO),
                 new Options().withReporter(new QuietReporter()).withScrubber(text -> text.replace("\r\n", "\n")));
     }
 }

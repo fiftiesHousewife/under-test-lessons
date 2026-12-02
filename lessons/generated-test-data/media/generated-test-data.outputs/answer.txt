@@ -2,12 +2,12 @@ $ ./gradlew :lessons:generated-test-data:test -Pcode=answer
 LabelAnswerTest > theLabelShowsEveryLineOfTheDeliveryAddress() FAILED
     java.lang.AssertionError: [label]
     Expecting ListN:
-      ["TNSLVQR", "UNNZLOIKD", "FMOQRVEZ AFVJZZWA GVUYU", "QUFIDIJE"]
+      ["FOVXDVRA", "FLVMNV", "WHA WPQEJYLOX MENJNMHRWR", "QTSTUCWO"]
     to contain:
-      ["UNNZLOIKD", "OJNCKUYYG", "FMOQRVEZ AFVJZZWA GVUYU", "QUFIDIJE"]
+      ["FLVMNV", "UEPHOF", "WHA WPQEJYLOX MENJNMHRWR", "QTSTUCWO"]
     but could not find the following element(s):
-      ["OJNCKUYYG"]
+      ["UEPHOF"]
 Gradle Test Executor 1 STANDARD_OUT
     1 test failed. A failure can be reproduced by annotating the test method with @Seed:
-      @Seed(284367353309756139L) LabelAnswerTest.theLabelShowsEveryLineOfTheDeliveryAddress (seed source: random seed)
+      @Seed(1617875272845034288L) LabelAnswerTest.theLabelShowsEveryLineOfTheDeliveryAddress (seed source: random seed)
 1 test completed, 1 failed

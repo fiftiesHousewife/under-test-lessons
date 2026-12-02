@@ -21,8 +21,8 @@ public class BulkDiscount {
     }
 
     /** The line's total in pence: the unit price times the quantity, less the bulk discount. */
-    public int lineTotal(final int unitPrice, final int quantity) {
-        final int fullPrice = unitPrice * quantity;
+    public long lineTotal(final long unitPrice, final int quantity) {
+        final long fullPrice = unitPrice * quantity;
         return fullPrice - fullPrice * percentOff(quantity) / 100;
     }
 }

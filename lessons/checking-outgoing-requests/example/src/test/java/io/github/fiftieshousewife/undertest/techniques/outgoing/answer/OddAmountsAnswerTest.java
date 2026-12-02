@@ -13,6 +13,8 @@ import io.github.fiftieshousewife.undertest.techniques.outgoing.Clients;
 import io.github.fiftieshousewife.undertest.techniques.outgoing.Refund;
 import io.github.fiftieshousewife.undertest.techniques.outgoing.Refunds;
 import java.util.List;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.json.JsonMapper;
@@ -26,24 +28,29 @@ class OddAmountsAnswerTest {
 
     private static final JsonMapper JSON = JsonMapper.builder().build();
 
+    private final WireMockServer provider = new WireMockServer(options().dynamicPort());
+
+    @BeforeEach
+    void start() {
+        provider.start();
+    }
+
+    @AfterEach
+    void stop() {
+        provider.stop();
+    }
+
     @Test
     void oddAmountsAreSentInWholePence() {
-        final WireMockServer provider = new WireMockServer(options().dynamicPort());
-        provider.start();
-        try {
-            provider.stubFor(post(urlEqualTo("/refunds")).willReturn(okJson("{\"refundId\": \"R-7732\"}")
-                    .withStatus(201)));
-            final Refunds refunds = Clients.at(provider.baseUrl());
-            refunds.send(new Refund("RF-5503", "A-1002", 1));
-            refunds.send(new Refund("RF-5504", "A-1003", 1999));
+        provider.stubFor(post(urlEqualTo("/refunds")).willReturn(okJson("{\"refundId\": \"R-7732\"}").withStatus(201)));
+        final Refunds refunds = Clients.at(provider.baseUrl());
+        refunds.send(new Refund("RF-5503", "A-1002", 1));
+        refunds.send(new Refund("RF-5504", "A-1003", 1999));
 
-            assertThat(provider.findAll(postRequestedFor(urlEqualTo("/refunds"))).stream()
-                    .map(OddAmountsAnswerTest::amount).toList())
-                    .as("the amount in each refund sent")
-                    .isEqualTo(List.of("1", "1999"));
-        } finally {
-            provider.stop();
-        }
+        assertThat(provider.findAll(postRequestedFor(urlEqualTo("/refunds"))).stream()
+                .map(OddAmountsAnswerTest::amount).toList())
+                .as("the amount in each refund sent")
+                .isEqualTo(List.of("1", "1999"));
     }
 
     private static String amount(final LoggedRequest request) {

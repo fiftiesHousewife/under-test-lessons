@@ -31,6 +31,7 @@ components:
     Parcel:
       type: object
       required: [id, status, weightGrams]
+      additionalProperties: false
       properties:
         id:
           type: string
@@ -42,6 +43,7 @@ components:
     Problem:
       type: object
       required: [error]
+      additionalProperties: false
       properties:
         error:
           type: string

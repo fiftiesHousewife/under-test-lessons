@@ -17,8 +17,8 @@ class LowerCaseAnswerTest {
 
     @TestFactory
     Stream<DynamicTest> lowerCaseRecordsFormatAsExpected() {
-        return DynamicTest.stream(Formatters.examples("/answer").stream(),
-                example -> String.valueOf(example.getFileName()), LowerCaseAnswerTest::formatsAsExpected);
+        return Formatters.examples("/answer").stream().map(example -> DynamicTest.dynamicTest(
+                String.valueOf(example.getFileName()), () -> formatsAsExpected(example)));
     }
 
     private static void formatsAsExpected(final Path example) {

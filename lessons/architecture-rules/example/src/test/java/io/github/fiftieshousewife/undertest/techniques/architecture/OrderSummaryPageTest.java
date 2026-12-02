@@ -25,7 +25,11 @@ class OrderSummaryPageTest {
 
         assertAll(
                 () -> assertThat(new TodaysSummaryPage(store).summary()).isEqualTo("Orders: 2"),
-                () -> assertThat(new SummaryPage(service).summary()).isEqualTo("Orders: 2"),
-                () -> assertThatIllegalArgumentException().isThrownBy(() -> service.placeOrder("A-3", 0)));
+                () -> assertThat(new SummaryPage(service).summary()).isEqualTo("Orders: 2"));
+    }
+
+    @Test
+    void theServiceRefusesAFreeOrder() {
+        assertThatIllegalArgumentException().isThrownBy(() -> new OrderService(new OrderStore()).placeOrder("A-3", 0));
     }
 }

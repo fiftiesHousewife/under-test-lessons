@@ -8,10 +8,10 @@ Caught - a test failed, as it should:
   line 17  if (quantity >= SMALL_BULK) {            boundary moved by one  failed: exactTotalsEachSideOfEachBoundary
   line 17  if (quantity >= SMALL_BULK) {            condition reversed     failed: bulkLineIsCheaper and 1 more
   line 18  return 5;                                result replaced with 0 failed: bulkLineIsCheaper and 1 more
-  line 25  final int fullPrice = unitPrice * quanti * became /             failed: exactTotalsEachSideOfEachBoundary
-  line 26  return fullPrice - fullPrice * percentOf * became /             failed: smallLinePaysSomething and 1 more
-  line 26  return fullPrice - fullPrice * percentOf / became *             failed: exactTotalsEachSideOfEachBoundary
-  line 26  return fullPrice - fullPrice * percentOf - became +             failed: bulkLineIsCheaper and 2 more
-  line 26  return fullPrice - fullPrice * percentOf result replaced with 0 failed: smallLinePaysSomething and 1 more
+  line 25  final long fullPrice = unitPrice * quant Replaced long multiplication with division failed: exactTotalsEachSideOfEachBoundary
+  line 26  return fullPrice - fullPrice * percentOf Replaced long multiplication with division failed: smallLinePaysSomething and 1 more
+  line 26  return fullPrice - fullPrice * percentOf Replaced long division with multiplication failed: exactTotalsEachSideOfEachBoundary
+  line 26  return fullPrice - fullPrice * percentOf Replaced long subtraction with addition failed: bulkLineIsCheaper and 2 more
+  line 26  return fullPrice - fullPrice * percentOf replaced long return with 0 for io/github/fiftieshousewife/undertest/techniques/changedcode/BulkDiscount::lineTotal failed: smallLinePaysSomething and 1 more
 Result: the tests caught 11 of 11 planted bugs (100%).
 Gate passed: every planted bug in the changed classes was caught.

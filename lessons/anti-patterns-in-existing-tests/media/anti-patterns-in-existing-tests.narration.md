@@ -33,7 +33,8 @@ closing slides have their own narration, in
     list above takes out the calls that only check an answer exists. They pass whatever the code does, so a test that
     makes only those has no real assertion.
 11. At the bottom, the mock rule counts the fields marked with Mockito's mock annotation. The checkout's old test class
-    has five of them, so each of its tests counts as mocking everything.
+    has five of them, so each of its tests counts as mocking everything. A class that makes its mocks by calling
+    Mockito's mock method gets past this rule. The exercise at the end closes that gap.
 12. Next, two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks
     out every test among them. No test runs. Then the rules turn those tests into findings. And the test reads in the register the
     build names.

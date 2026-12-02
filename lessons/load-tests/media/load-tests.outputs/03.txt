@@ -4,21 +4,21 @@ Parsing log file(s) done in 0s.
 Generating reports...
 ========================================================================================================================
 ---- Global Information -------------------------------------------------------------|---Total---|-----OK----|----KO----
-> request count                                                                      |     3,718 |     3,718 |         -
+> request count                                                                      |     3,689 |     3,689 |         -
 > min response time (ms)                                                             |         0 |         0 |         -
-> max response time (ms)                                                             |        43 |        43 |         -
+> max response time (ms)                                                             |        54 |        54 |         -
 > mean response time (ms)                                                            |         0 |         0 |         -
 > response time std deviation (ms)                                                   |         1 |         1 |         -
 > response time 50th percentile (ms)                                                 |         0 |         0 |         -
 > response time 75th percentile (ms)                                                 |         1 |         1 |         -
 > response time 95th percentile (ms)                                                 |         1 |         1 |         -
 > response time 99th percentile (ms)                                                 |         2 |         2 |         -
-> mean throughput (rps)                                                              |    232.38 |    232.38 |         -
+> mean throughput (rps)                                                              |    230.56 |    230.56 |         -
 ---- Response Time Distribution ----------------------------------------------------------------------------------------
-> OK: t < 800 ms                                                                                          3,718   (100%)
+> OK: t < 800 ms                                                                                          3,689   (100%)
 > OK: 800 ms <= t < 1200 ms                                                                                   0     (0%)
 > OK: t >= 1200 ms                                                                                            0     (0%)
 > KO                                                                                                          0     (0%)
 ========================================================================================================================
-Reports generated, please open the following file: file://lessons/load-tests/example/build/reports/gatling/pricesimulation-20261130132755609/index.html
+Reports generated, please open the following file: file://lessons/load-tests/example/build/reports/gatling/pricesimulation-20261201235456049/index.html
 Global: 95th percentile of response time is less than 200.0 : true (actual : 1.0)

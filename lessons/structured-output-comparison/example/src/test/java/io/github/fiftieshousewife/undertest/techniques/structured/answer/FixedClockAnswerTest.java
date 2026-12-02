@@ -2,15 +2,10 @@ package io.github.fiftieshousewife.undertest.techniques.structured.answer;
 
 import static net.javacrumbs.jsonunit.assertj.JsonAssertions.assertThatJson;
 
-import io.github.fiftieshousewife.undertest.techniques.structured.Line;
-import io.github.fiftieshousewife.undertest.techniques.structured.OrderSummary;
-import io.github.fiftieshousewife.undertest.techniques.structured.fixed.FixedOrderSummary;
-import io.github.fiftieshousewife.undertest.techniques.structured.today.TodaysOrderSummary;
+import io.github.fiftieshousewife.undertest.techniques.structured.Summaries;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.ZoneOffset;
-import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -25,9 +20,7 @@ class FixedClockAnswerTest {
 
     @Test
     void summaryHasTheTimeFromItsClock() {
-        final OrderSummary summary = Set.of("today", "answer").contains(System.getProperty("code"))
-                ? new TodaysOrderSummary(STOPPED) : new FixedOrderSummary(STOPPED);
-        assertThatJson(summary.json(List.of(new Line("Tea", 250, 4), new Line("Biscuits", 120, 1))))
+        assertThatJson(Summaries.summary(STOPPED).json(Summaries.ORDER))
                 .isEqualTo("""
                         {
                           "lines": [

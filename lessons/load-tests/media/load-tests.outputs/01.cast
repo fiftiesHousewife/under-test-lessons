@@ -1,6 +1,6 @@
 {"version": 2, "width": 80, "height": 7, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:load-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:load-tests:test -Pcode=today\r\n"]
-[5.157, "o", "PriceServiceTest > fivePricesInARowComeBackWithinOneSecond() \u001b[32mPASSED\u001b[0m\r\n"]
-[5.168, "o", "PriceServiceTest > anUnknownProductIsNotFound() \u001b[32mPASSED\u001b[0m\r\n"]
-[5.178, "o", "PriceServiceTest > aTentCosts249DollarsAnd99Cents() \u001b[32mPASSED\u001b[0m\r\n"]
-[5.287, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]
+[8.422, "o", "PriceServiceTest > fivePricesInARowComeBackWithinOneSecond() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.532, "o", "PriceServiceTest > anUnknownProductIsNotFound() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.643, "o", "PriceServiceTest > aTentCosts249DollarsAnd99Cents() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.755, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]

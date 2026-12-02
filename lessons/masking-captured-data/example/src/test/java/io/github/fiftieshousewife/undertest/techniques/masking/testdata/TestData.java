@@ -8,6 +8,7 @@ import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.List;
+import java.util.Set;
 
 /**
  * The tests' data: a captured day of the shop's real data (made up for the lesson, as if captured), masked before the
@@ -33,7 +34,7 @@ public final class TestData {
     }
 
     private static Masking masking() {
-        if ("today".equals(System.getProperty("code"))) {
+        if (Set.of("today", "answer").contains(System.getProperty("code"))) {
             return new TodaysMasking();
         }
         try {

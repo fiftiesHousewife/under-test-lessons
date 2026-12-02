@@ -44,7 +44,7 @@ show TestDataHasNothingPersonalTest 15 21 "the guard" --zoom 19-20
 
 ## Scene 10: the shapes of personal numbers
 note "What it looks for: the shapes of personal numbers."
-show PersonalDataDetector 36 50 "the shapes of personal numbers" --zoom 38-48
+show PersonalDataDetector 33 47 "the shapes of personal numbers" --zoom 35-45
 
 ## Scene 11: the tests fail on today's test data
 note "Run the tests on today's test data:"
@@ -53,7 +53,7 @@ callout "Fixed text merges every customer and account, so both reports' tests fa
 
 ## Scene 12: the key
 note "The fix starts with a *key*: fixed for the lesson, kept apart from the data in real use."
-show TestData 18 20 "the test data's key" --mark 18-20
+show TestData 19 21 "the test data's key" --mark 19-21
 
 ## Scene 13: keyed substitutes, the key
 note "Keyed substitutes come from Java's HMAC, set up with the key."

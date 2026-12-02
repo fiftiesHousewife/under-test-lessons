@@ -2,6 +2,7 @@ package io.github.fiftieshousewife.undertest.techniques.liquibase;
 
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Objects;
 import liquibase.command.CommandScope;
 import liquibase.command.core.UpdateCommandStep;
 import liquibase.command.core.helpers.DbUrlConnectionArgumentsCommandStep;
@@ -38,6 +39,6 @@ public final class DatabaseChanges {
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }
-        return cause.getMessage().lines().findFirst().orElse("");
+        return Objects.requireNonNullElse(cause.getMessage(), cause.toString()).lines().findFirst().orElse("");
     }
 }

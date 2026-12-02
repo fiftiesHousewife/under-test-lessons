@@ -13,8 +13,8 @@ public class RefactoredStatement implements Statement {
     private static final int INTEREST_THRESHOLD = 1000;
 
     @Override
-    public String print(final String account, final List<Transaction> transactions) {
-        final StringBuilder out = new StringBuilder("Statement for " + account + "\n");
+    public String print(final String holder, final List<Transaction> transactions) {
+        final StringBuilder out = new StringBuilder("Statement for " + holder + "\n");
         int balance = 0;
         for (final Transaction transaction : transactions) {
             balance += transaction.amount();

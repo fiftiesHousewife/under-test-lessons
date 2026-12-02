@@ -44,7 +44,7 @@ exactly one share, and leave every other share as it was.
    which runs against the splitter in use today with:
 
 ```bash
-./gradlew :lessons:property-based-testing:test -Pcode=answer   # the splitter in use today: 2 of 5 tests fail; one more cent on 10 cents between 11 people moves every share
+./gradlew :lessons:property-based-testing:test -Pcode=answer   # the splitter in use today: 2 of 5 tests fail; one more cent on 27 cents between 4 people moves every share
 ```
 
 ## Present it

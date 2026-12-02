@@ -64,6 +64,8 @@ public final class CustomerRepository {
     }
 
     private PreparedStatement select(final Connection connection) throws SQLException {
+        // each call names its own constant query, so SpotBugs can see neither is built from input; one call given
+        // the chosen query would be a statement made from a string it can't check
         return fixed ? connection.prepareStatement(FIXED_QUERY) : connection.prepareStatement(TODAYS_QUERY);
     }
 }

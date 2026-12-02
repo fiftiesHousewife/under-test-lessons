@@ -1,6 +1,6 @@
 {"version": 2, "width": 80, "height": 7, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:formal-verification:test -Pcode=today --tests JavaRulesProofTest"}
 [0.0, "o", "$ ./gradlew :lessons:formal-verification:test -Pcode=today --tests JavaRulesProofTest\r\n"]
-[27.198, "o", "JavaRulesProofTest > keyProvesEveryContractWithJavasIntegerRules() \u001b[31mFAILED\u001b[0m\r\n"]
-[27.208, "o", "    java.lang.AssertionError: [proofs KeY couldn't close]\r\n"]
-[27.218, "o", "    Expecting empty but was: [\"TodaysBinarySearch.midpoint\"]\r\n"]
-[27.33, "o", "\u001b[1m1 test completed, 1 failed\u001b[0m\r\n"]
+[15.398, "o", "JavaRulesProofTest > keyProvesEveryContractWithJavasIntegerRules() \u001b[31mFAILED\u001b[0m\r\n"]
+[15.408, "o", "    java.lang.AssertionError: [proofs KeY couldn't close]\r\n"]
+[15.418, "o", "    Expecting empty but was: [\"TodaysBinarySearch.midpoint\"]\r\n"]
+[15.429, "o", "\u001b[1m1 test completed, 1 failed\u001b[0m\r\n"]

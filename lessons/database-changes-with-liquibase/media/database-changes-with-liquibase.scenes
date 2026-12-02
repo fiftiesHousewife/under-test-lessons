@@ -31,11 +31,11 @@ show InMemoryChangesTest 13 21 "the test on H2" --zoom 18-19
 
 ## Scene 7: which database it is
 note "The code that applies the changes first asks Liquibase which kind of database it is talking to."
-show DatabaseChanges 23 30 "the code that applies the changes" --zoom 25-26
+show DatabaseChanges 24 31 "the code that applies the changes" --zoom 26-27
 
 ## Scene 8: Liquibase's update command
 note "Then it runs Liquibase's *update* command, as the application does when it starts."
-show DatabaseChanges 23 30 "the code that applies the changes" --zoom 27-30
+show DatabaseChanges 24 31 "the code that applies the changes" --zoom 28-31
 
 ## Scene 9: the test starts real PostgreSQL
 note "The second test starts *real PostgreSQL* itself, from jars."

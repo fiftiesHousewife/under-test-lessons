@@ -15,7 +15,7 @@ show lessons/old-command-line-programs/example/build.gradle.kts "/^dependencies/
 
 ## Scene 3: step 3, the agent for environment variables
 note "Step 3: give the test process the *agent* System Stubs uses for environment variables, when it starts."
-show lessons/old-command-line-programs/example/build.gradle.kts "/^tasks.test/" "lesson build file" --zoom 18-19
+show lessons/old-command-line-programs/example/build.gradle.kts "/^tasks.test/" "lesson build file" --zoom 21-22
 
 ## Scene 4: the code under test, its input
 note "The code under test: today's program. Its limit and its payments come straight from the system."
@@ -64,7 +64,7 @@ show PaymentImport 17 31 "the program, given its exit" --zoom 27-30
 
 ## Scene 15: over the limit, it returns
 note "Over the limit, the loop returns 1. It never calls System.exit itself."
-show PaymentImport 33 45 "importing the payments" --zoom 36-38
+show PaymentImport 33 46 "importing the payments" --zoom 37-39
 
 ## Scene 16: every test passes
 run_live "./gradlew :lessons:old-command-line-programs:test"

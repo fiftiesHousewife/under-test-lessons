@@ -12,10 +12,10 @@ public final class TodaysOrderService {
 
     /** Started with the path of its settings file. */
     public static void main(final String[] args) {
-        start(Settings.load(Path.of(args[0])));
+        start(Path.of(args[0]));
     }
 
-    public static ShopApplication start(final Settings settings) {
-        return ShopApplication.start(settings, TodaysOrderTables::new);
+    public static ShopApplication start(final Path settingsFile) {
+        return ShopApplication.start(Settings.load(settingsFile), TodaysOrderTables::new);
     }
 }

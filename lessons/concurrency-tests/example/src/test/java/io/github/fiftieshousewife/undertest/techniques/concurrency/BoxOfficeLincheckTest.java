@@ -36,7 +36,7 @@ public class BoxOfficeLincheckTest {
         assertDoesNotThrow(() -> Lincheck.runConcurrentTest(settings(), getClass()));
     }
 
-    /** Model checking, and ten random mixes of calls, each starting with the seat still for sale. */
+    /** Model checking, and ten random mixes of calls, with no calls made before the threads start. */
     public static LincheckSettings settings() {
         return new LincheckSettings()
                 .strategy(new ModelChecking())

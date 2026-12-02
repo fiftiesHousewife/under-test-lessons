@@ -22,17 +22,16 @@ class OneMoreCentAnswerTest {
     record Before(int totalCents, int people) {
     }
 
-    private static final long REPEATABLE_SEED = 20_240_602L;
+    private static final long SEED = 20_240_601L;
 
     private final BillSplitter splitter = Splitters.current();
 
     @SuppressWarnings("deprecation") // a fixed seed, so every run tries the same bills, as in SplitterPropertyTest
     @Test
     void oneMoreCentChangesOneShareByOneCent() {
-        final Generator<Before> bills = Generator.zipWith(Generator.integers(1, 12), Generator.integers(0, 1_000),
-                (people, total) -> new Before(total, people));
         try {
-            PropertyChecker.customized().withSeed(REPEATABLE_SEED).forAll(bills, this::onlyOneShareGrows);
+            PropertyChecker.customized().withSeed(SEED).forAll(Generator.zipWith(Generator.integers(0, 1_000),
+                    Generator.integers(1, 12), Before::new), this::onlyOneShareGrows);
         } catch (PropertyFalsified falsified) {
             final Before bill = (Before) falsified.getBreakingValue();
             fail("One more cent moved other shares: " + bill.totalCents() + " cents between " + bill.people()

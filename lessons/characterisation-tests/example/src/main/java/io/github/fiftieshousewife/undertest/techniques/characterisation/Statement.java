@@ -5,5 +5,5 @@ import java.util.List;
 /** Prints a bank statement for an account. */
 public interface Statement {
 
-    String print(String account, List<Transaction> transactions);
+    String print(String holder, List<Transaction> transactions);
 }

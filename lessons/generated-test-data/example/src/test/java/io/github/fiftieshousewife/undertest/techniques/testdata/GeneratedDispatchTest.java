@@ -41,6 +41,7 @@ class GeneratedDispatchTest {
     void anOrderAbroadPaysTheOverseasRate() {
         final Order order = Instancio.of(Order.class)
                 .set(DELIVERY_COUNTRY, "New Zealand")
+                .set(field(Address::getCountry).within(scope(Customer::getBillingAddress)), "Australia")
                 .create();
         assertThat(dispatch.chargeFor(order)).as("delivery charge for %s", order).isEqualTo(2_995);
     }

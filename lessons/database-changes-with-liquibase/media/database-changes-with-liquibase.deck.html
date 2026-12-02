@@ -300,22 +300,22 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 19              assertThat(connection.getMetaData().getColumns(null, null, &quot;CUSTOMERS&quot;, &quot;LOYALTY_LEVEL&quot;).next()).isTrue();</mark>
  20          }
  21      }</pre></figure></main><aside class="notes">Then it applies every change to H2, and checks the new column is there. It never tries the database production uses.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/0fac23030a025aeb.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Which database it is</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code that applies the changes first asks Liquibase which kind of database it is talking to</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 23      public static void apply(final Connection connection, final String changelog) throws SQLException {
- 24          try {
-<mark> 25              final Database database = DatabaseFactory.getInstance()</mark>
-<mark> 26                      .findCorrectDatabaseImplementation(new JdbcConnection(connection));</mark>
- 27              new CommandScope(UpdateCommandStep.COMMAND_NAME)
- 28                      .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, database)
- 29                      .addArgumentValue(UpdateCommandStep.CHANGELOG_FILE_ARG, changelog)
- 30                      .execute();</pre></figure></main><aside class="notes">Here is the method that applies the changes, as the application does when it starts. First, Liquibase works out which kind of database the connection leads to, so it knows which SQL to write.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/06f9534d8aca1f83.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Liquibase's update command</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it runs Liquibase's update command, as the application does when it starts</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 23      public static void apply(final Connection connection, final String changelog) throws SQLException {
- 24          try {
- 25              final Database database = DatabaseFactory.getInstance()
- 26                      .findCorrectDatabaseImplementation(new JdbcConnection(connection));
-<mark> 27              new CommandScope(UpdateCommandStep.COMMAND_NAME)</mark>
-<mark> 28                      .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, database)</mark>
-<mark> 29                      .addArgumentValue(UpdateCommandStep.CHANGELOG_FILE_ARG, changelog)</mark>
-<mark> 30                      .execute();</mark></pre></figure></main><aside class="notes">Then it runs Liquibase's update command, which applies only the changes a database hasn't had yet, and records them in a table of its own. So one changelog builds every database: the developers', the test ones, and production.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/b7fb20c2379d8b91.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Which database it is</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code that applies the changes first asks Liquibase which kind of database it is talking to</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 24      public static void apply(final Connection connection, final String changelog) throws SQLException {
+ 25          try {
+<mark> 26              final Database database = DatabaseFactory.getInstance()</mark>
+<mark> 27                      .findCorrectDatabaseImplementation(new JdbcConnection(connection));</mark>
+ 28              new CommandScope(UpdateCommandStep.COMMAND_NAME)
+ 29                      .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, database)
+ 30                      .addArgumentValue(UpdateCommandStep.CHANGELOG_FILE_ARG, changelog)
+ 31                      .execute();</pre></figure></main><aside class="notes">Here is the method that applies the changes, as the application does when it starts. First, Liquibase works out which kind of database the connection leads to, so it knows which SQL to write.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/06f9534d8aca1f83.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Liquibase's update command</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it runs Liquibase's update command, as the application does when it starts</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the code that applies the changes</figcaption><pre> 24      public static void apply(final Connection connection, final String changelog) throws SQLException {
+ 25          try {
+ 26              final Database database = DatabaseFactory.getInstance()
+ 27                      .findCorrectDatabaseImplementation(new JdbcConnection(connection));
+<mark> 28              new CommandScope(UpdateCommandStep.COMMAND_NAME)</mark>
+<mark> 29                      .addArgumentValue(DbUrlConnectionArgumentsCommandStep.DATABASE_ARG, database)</mark>
+<mark> 30                      .addArgumentValue(UpdateCommandStep.CHANGELOG_FILE_ARG, changelog)</mark>
+<mark> 31                      .execute();</mark></pre></figure></main><aside class="notes">Then it runs Liquibase's update command, which applies only the changes a database hasn't had yet, and records them in a table of its own. So one changelog builds every database: the developers', the test ones, and production.</aside><audio class="voice" preload="none" src="database-changes-with-liquibase.deck-voice/b7fb20c2379d8b91.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The test starts real PostgreSQL</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second test starts real PostgreSQL itself, from jars</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the test on PostgreSQL</figcaption><pre> 17      @Test
  18      void everyChangeApplies() throws IOException, SQLException {
 <mark> 19          try (EmbeddedPostgres postgres = EmbeddedPostgres.start();</mark>

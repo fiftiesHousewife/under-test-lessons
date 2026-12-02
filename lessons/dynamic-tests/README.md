@@ -20,7 +20,7 @@ The example turns customer records such as `O'BRIEN,PATRICK,MR` into names for l
 [example file](example/src/test/resources/examples) holds a record and the expected name.
 
 - [`TodaysNameFormatter`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/dynamic/today/TodaysNameFormatter.java)
-  capitalises only the first letter of each word.
+  keeps the first letter of each word as it is, and makes the rest lower case.
 - [`AllExamplesInOneTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/dynamic/AllExamplesInOneTest.java)
   is the "before": a loop that stops at the first failure.
 - [`EachExampleTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/dynamic/EachExampleTest.java)

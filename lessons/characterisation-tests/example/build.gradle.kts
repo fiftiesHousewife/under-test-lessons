@@ -13,7 +13,6 @@ dependencies {
 // `./gradlew :lessons:characterisation-tests:test -Pcode=answer` runs the rewrite too, with the exercise's answer
 // (answer/*AnswerTest, a smaller approval), which -Pcode=today leaves out.
 val code = providers.gradleProperty("code").getOrElse("fixed")
-val statement = if (code == "today" || code == "answer") "refactored" else "legacy"
 val testSources = layout.projectDirectory.dir("src/test/java").asFile
 
 val approvalSummary = tasks.register("approvalSummary") {
@@ -54,7 +53,7 @@ val approvalSummary = tasks.register("approvalSummary") {
 }
 
 tasks.test {
-    systemProperty("statement.version", statement)
+    systemProperty("code", if (code == "answer") "today" else code)
     outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching printers never shows a stale result
     finalizedBy(approvalSummary)
     if (code == "today") {

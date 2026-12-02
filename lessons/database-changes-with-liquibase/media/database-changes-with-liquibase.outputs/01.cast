@@ -1,7 +1,7 @@
 {"version": 2, "width": 91, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:database-changes-with-liquibase:test -Pcode=today\r\n"]
-[15.347, "o", "RealPostgresChangesTest > everyChangeApplies() \u001b[31mFAILED\u001b[0m\r\n"]
-[15.357, "o", "    java.sql.SQLException: a database change failed: ERROR: type \"tinyint\" does not exist\r\n"]
-[15.668, "o", "FailedChangeTest > aRefusedChangeSaysWhy() \u001b[32mPASSED\u001b[0m\r\n"]
-[15.678, "o", "InMemoryChangesTest > everyChangeApplies() \u001b[32mPASSED\u001b[0m\r\n"]
-[15.789, "o", "\u001b[1m3 tests completed, 1 failed\u001b[0m\r\n"]
+[15.827, "o", "FailedChangeTest > aRefusedChangeSaysWhy() \u001b[32mPASSED\u001b[0m\r\n"]
+[15.935, "o", "InMemoryChangesTest > everyChangeApplies() \u001b[32mPASSED\u001b[0m\r\n"]
+[17.944, "o", "RealPostgresChangesTest > everyChangeApplies() \u001b[31mFAILED\u001b[0m\r\n"]
+[17.954, "o", "    java.sql.SQLException: a database change failed: ERROR: type \"tinyint\" does not exist\r\n"]
+[17.964, "o", "\u001b[1m3 tests completed, 1 failed\u001b[0m\r\n"]

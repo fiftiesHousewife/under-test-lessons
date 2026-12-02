@@ -33,7 +33,7 @@ public final class AntiPatternRules {
             "sleeps", test -> sleeps(test) || setUpMethods(test.getOwner()).anyMatch(AntiPatternRules::sleeps));
 
     private static final Set<String> NOT_REAL =
-            // Assertions that check only that something exists: they pass whatever the code does.
+            // Checks only that something exists, and AssertJ's assertThat, which checks nothing on its own.
             Set.of("assertNotNull", "assertThat", "isNotNull");
 
     private AntiPatternRules() {

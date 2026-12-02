@@ -94,7 +94,9 @@ class RecordingTest {
     private void ask(final String path) throws IOException, InterruptedException {
         final HttpRequest question = HttpRequest.newBuilder(URI.create(recorder.baseUrl() + path))
                 .header("Authorization", TOKEN).build();
-        HttpClient.newHttpClient().send(question, HttpResponse.BodyHandlers.discarding());
+        try (HttpClient client = HttpClient.newHttpClient()) {
+            client.send(question, HttpResponse.BodyHandlers.discarding());
+        }
     }
 
     /* Which of the person's name, email address and token appear anywhere in the saved files. */

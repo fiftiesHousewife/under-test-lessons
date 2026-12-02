@@ -5,5 +5,5 @@ SplitterExampleTest > splitsEvenly() PASSED
 SplitterPropertyTest > sharesAddUpToTheTotalAndDifferByAtMostOneCent() FAILED
     java.lang.AssertionError: Unfair bill found: 3 cents between 4 people gives [3, 0, 0, 0]
 OneMoreCentAnswerTest > oneMoreCentChangesOneShareByOneCent() FAILED
-    java.lang.AssertionError: One more cent moved other shares: 10 cents between 11 people gives [10, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], and one more gives [1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]
+    java.lang.AssertionError: One more cent moved other shares: 27 cents between 4 people gives [9, 6, 6, 6], and one more gives [7, 7, 7, 7]
 5 tests completed, 2 failed

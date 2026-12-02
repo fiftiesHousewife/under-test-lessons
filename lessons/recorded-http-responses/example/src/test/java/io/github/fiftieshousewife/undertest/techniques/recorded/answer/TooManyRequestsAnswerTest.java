@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.techniques.recorded.answer;
 
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static io.github.fiftieshousewife.undertest.techniques.recorded.Clients.describe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -22,7 +23,7 @@ class TooManyRequestsAnswerTest {
         supplier.start();
         try {
             final Throwable error = catchThrowable(() -> Clients.at(supplier.baseUrl()).town("B1 1BB"));
-            assertThat(error == null ? "no error" : error.getMessage()).isEqualTo("the postcode supplier answered 429");
+            assertThat(describe(error)).isEqualTo("SupplierUnavailableException: the postcode supplier answered 429");
         } finally {
             supplier.stop();
         }

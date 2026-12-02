@@ -5,7 +5,7 @@ import java.util.Arrays;
 import java.util.Locale;
 import java.util.stream.Collectors;
 
-/** TODAY: capitalises the first letter of each word, so O'BRIEN becomes O'brien. */
+/** TODAY: keeps the first letter of each word as it is and lower-cases the rest, so O'BRIEN becomes O'brien. */
 public final class TodaysNameFormatter implements NameFormatter {
 
     @Override

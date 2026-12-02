@@ -49,7 +49,7 @@ show OrderDatabase 21 31 "the service creating its tables" --mark 24,26
 
 ## Scene 11: starting the service from its settings
 note "The test writes a *settings file*, as the service expects one, and starts the service from it."
-show ShopUnderTest 34 42 "writing the settings and starting the service" --mark 37-39
+show ShopUnderTest 34 42 "writing the settings and starting the service" --mark 37-41
 show Settings 15 26 "the service reading its settings" --mark 23-25
 
 ## Scene 12: the warehouse's answer

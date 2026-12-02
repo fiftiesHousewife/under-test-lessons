@@ -33,7 +33,8 @@ balance after it moved. A smaller approval, one per behaviour, says the same thi
 
 1. Add a test class beside [`StatementCharacterisationTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/characterisation/StatementCharacterisationTest.java)
    that approves the statement for just two transactions, a salary of 1200 and a rent of -1200, so the balance reaches
-   exactly zero. Choose the printer the same way that test does.
+   exactly zero. Choose the printer the same way that test does, with
+   [`Statements.underTest()`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/characterisation/Statements.java).
 2. Run `./gradlew :lessons:characterisation-tests:test`, read the received file, and approve it by renaming it to
    `.approved.txt`. Then run it again with `-Pcode=today`: your approval fails too, and its difference is 3 lines.
 3. Compare with the answer, [`ZeroBalanceStatementAnswerTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/characterisation/answer/ZeroBalanceStatementAnswerTest.java),

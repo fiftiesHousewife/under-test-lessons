@@ -29,13 +29,10 @@ public final class PersonalDataDetector {
         this.knownNames = knownNames.stream().distinct().map(PersonalDataDetector::anyCase).toList();
     }
 
-    /*
-     * Each kind of personal number and its shape. Digits next to letters count, as an IBAN's follow its bank code, but
-     * a number marked {@code TEST}, as made-up account numbers are, is allowed, as the test email domain is.
-     */
+    /* Each kind of personal number and its shape. Digits next to letters count, as an IBAN's follow its bank code. */
     private static Map<String, Pattern> personalNumbers() {
         final Map<String, Pattern> shapes = new LinkedHashMap<>();
-        shapes.put("a card or account number", Pattern.compile("(?<!\\d)(?<!TEST)\\d{8,19}(?!\\d)"));
+        shapes.put("a card or account number", Pattern.compile("(?<!\\d)\\d{8,19}(?!\\d)"));
         shapes.put("an IBAN", Pattern.compile("\\b[A-Z]{2}\\d{2}[A-Z0-9]{11,30}\\b"));
         shapes.put("a sort code", Pattern.compile("(?<!\\d)\\d{2}-\\d{2}-\\d{2}(?![\\d-])"));
         shapes.put("a phone number",

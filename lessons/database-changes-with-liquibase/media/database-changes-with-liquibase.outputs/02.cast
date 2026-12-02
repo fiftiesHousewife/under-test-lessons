@@ -1,7 +1,7 @@
 {"version": 2, "width": 80, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:database-changes-with-liquibase:test"}
 [0.0, "o", "$ ./gradlew :lessons:database-changes-with-liquibase:test\r\n"]
-[14.107, "o", "RealPostgresChangesTest > everyChangeApplies() \u001b[32mPASSED\u001b[0m\r\n"]
-[14.419, "o", "FailedChangeTest > aRefusedChangeSaysWhy() \u001b[32mPASSED\u001b[0m\r\n"]
-[14.526, "o", "InMemoryChangesTest > everyChangeApplies() \u001b[32mPASSED\u001b[0m\r\n"]
-[14.638, "o", "PostgresSqlAnswerTest > theLoyaltyLevelGetsATypePostgresHas(Path) \u001b[32mPASSED\u001b[0m\r\n"]
-[14.745, "o", "\u001b[1mAll 4 tests passed.\u001b[0m\r\n"]
+[16.037, "o", "RealPostgresChangesTest > everyChangeApplies() \u001b[32mPASSED\u001b[0m\r\n"]
+[16.348, "o", "FailedChangeTest > aRefusedChangeSaysWhy() \u001b[32mPASSED\u001b[0m\r\n"]
+[16.457, "o", "InMemoryChangesTest > everyChangeApplies() \u001b[32mPASSED\u001b[0m\r\n"]
+[16.567, "o", "PostgresSqlAnswerTest > theLoyaltyLevelGetsATypePostgresHas(Path) \u001b[32mPASSED\u001b[0m\r\n"]
+[16.775, "o", "\u001b[1mAll 4 tests passed.\u001b[0m\r\n"]

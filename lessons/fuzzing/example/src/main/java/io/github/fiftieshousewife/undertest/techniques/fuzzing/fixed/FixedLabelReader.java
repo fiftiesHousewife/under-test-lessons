@@ -22,7 +22,7 @@ public final class FixedLabelReader implements LabelReader {
         }
         final String postcode = fields.get(1);
         final int space = postcode.indexOf(' ');
-        if (space <= 0) {
+        if (space < 0) {
             throw new IllegalArgumentException("a postcode has a space between its halves: " + postcode);
         }
         return new Label(fields.get(0), postcode.substring(0, space), grams(fields.get(2)));

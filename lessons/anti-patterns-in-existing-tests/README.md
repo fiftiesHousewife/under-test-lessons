@@ -29,7 +29,8 @@ repository's own quality checks, since it is the lesson's subject, not this repo
   holds one rule for each kind, over ArchUnit's view of each test:
   - **disabled:** the test or its class has `@Disabled`. A disabled test counts under this kind only.
   - **no-real-assertion:** the test calls no assertion from AssertJ or JUnit, and no Mockito `verify`, other than
-    one that checks only that something exists (`isNotNull`, `assertNotNull`, `assertNull`).
+    one that checks only that something exists (`isNotNull`, `assertNotNull`), or AssertJ's `assertThat`, which
+    checks nothing on its own.
   - **sleeps:** the test, or a `@BeforeEach` method of its class, calls `Thread.sleep` or `TimeUnit.<unit>.sleep`.
   - **order-dependent:** its class has `@TestMethodOrder`.
   - **mocks-everything:** its class has five or more `@Mock` fields.

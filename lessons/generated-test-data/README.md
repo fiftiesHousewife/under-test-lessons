@@ -15,7 +15,7 @@ can be made again.
 ## Run the example
 
 ```bash
-./gradlew :lessons:generated-test-data:test -Pcode=today   # today's dispatch: the hand-built tests pass; 2 Instancio tests fail on orders billed abroad, each with its seed
+./gradlew :lessons:generated-test-data:test -Pcode=today   # today's dispatch: the hand-built tests pass; the 3 Instancio tests fail, each with its seed
 ./gradlew :lessons:generated-test-data:test                # the fixed dispatch: all 8 tests pass, the hand-built ones and Instancio's
 ```
 
@@ -36,19 +36,20 @@ each. The model classes use Lombok's `@Value` and `@Builder`, as many teams do f
 - [`GeneratedDispatchTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/testdata/GeneratedDispatchTest.java)
   is the "after": the same three charges, with Instancio. Each test sets only what its check depends on: the delivery
   country, and the goods' value where the rate depends on it. A selector, `field(Address::getCountry)` within the scope
-  of `Order::getDeliveryAddress`, sets the delivery address's country and leaves the billing address random. Each
-  failure message shows the whole order Instancio made.
+  of `Order::getDeliveryAddress`, sets the delivery address's country and leaves the billing address random. The test
+  of an order abroad also bills the customer in Australia, so the two countries differ. Each failure message shows the
+  whole order Instancio made.
 - [`FixedDispatch`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/testdata/fixed/FixedDispatch.java)
   is the fix: it charges by the delivery address, and prints the second address line when there is one.
 
-On today's code, the four hand-built tests pass. Two of the three Instancio tests fail: an order delivered to Australia
-is charged A$29.95, because its billing address, filled in by Instancio, is in another country. The third, an order
-delivered to New Zealand, passes, as the overseas rate is right either way. They fail on every run, with different
-values each time: Instancio's random text is never "Australia". After the tests, Instancio lists each failure as the
-annotation that repeats it, with a new seed on every run, for example:
+On today's code, the four hand-built tests pass, and all three Instancio tests fail. An order delivered to Australia
+is charged A$29.95, because its billing address, filled in by Instancio, is in another country. An order delivered to
+New Zealand, billed in Australia, is charged the domestic rate. They fail on every run, with different values each
+time: Instancio's random text is never "Australia". After the tests, Instancio lists each failure as the annotation
+that repeats it, with a new seed on every run, for example:
 
 ```text
-2 tests failed. A failure can be reproduced by annotating the test method with @Seed:
+3 tests failed. A failure can be reproduced by annotating the test method with @Seed:
   @Seed(4129834269566656377L) GeneratedDispatchTest.aSmallOrderInAustraliaPaysTheDomesticRate (seed source: random seed)
 ```
 

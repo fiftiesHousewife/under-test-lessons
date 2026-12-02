@@ -31,7 +31,7 @@ their own narration, in [spring-tests-in-slices.slides.md](spring-tests-in-slice
     deliveries: three of Ann's, one already delivered, and one of Bob's.
 12. The query it runs must return Ann's two still to come, earliest first, by reference.
 13. And the JSON slice starts only Jackson, the library that writes the JSON, set up as the application sets it up.
-    The test builds the answer for one delivery, Ann's oven gloves.
+    It brings in the application's own choice of answer, and makes the answer for one delivery, Ann's oven gloves.
 14. It checks the JSON Jackson writes, field by field, exactly as the description gives it. The reference, the
     tracking, and the due date, written year first.
 15. We run every test against today's service. Every whole-application test passes. Only the JSON slice fails, and it

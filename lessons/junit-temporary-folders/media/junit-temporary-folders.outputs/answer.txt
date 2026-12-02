@@ -1,6 +1,6 @@
 $ ./gradlew :lessons:junit-temporary-folders:test -Pcode=answer
-FixedFolderTest > writesOneLinePerOrder() PASSED
-FixedFolderTest > leavesOutCancelledOrders() PASSED
+SharedFolderTest > writesOneLinePerOrder() PASSED
+SharedFolderTest > leavesOutCancelledOrders() PASSED
 TempDirTest > writesOneLinePerOrder(Path) PASSED
 TempDirTest > leavesOutCancelledOrders(Path) FAILED
     java.lang.AssertionError: No orders.csv was written

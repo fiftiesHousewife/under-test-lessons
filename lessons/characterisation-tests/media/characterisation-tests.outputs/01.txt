@@ -1,8 +1,8 @@
 $ ./gradlew :lessons:characterisation-tests:test
+StatementCharacterisationTest > printsTheSameStatementAsToday() PASSED
+ZeroBalanceStatementAnswerTest > chargesTheFeeWhenTheBalanceReachesExactlyZero() PASSED
 RefactoredStatementTest > chargesNoFeeAtExactlyZeroUnlikeTheLegacyPrinter() PASSED
 RefactoredStatementTest > stillChargesTheFeeBelowZeroAndPaysInterestOnHighBalances() PASSED
-StatementCharacterisationTest > printsTheSameStatementAsToday() PASSED
 StatementWeakTest > printsSomething() PASSED
-ZeroBalanceStatementAnswerTest > chargesTheFeeWhenTheBalanceReachesExactlyZero() PASSED
 All 5 tests passed.
 Approvals: every output matches its approved file.

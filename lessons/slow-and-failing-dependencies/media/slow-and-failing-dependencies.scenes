@@ -15,23 +15,23 @@ show lessons/slow-and-failing-dependencies/example/build.gradle.kts "/^dependenc
 
 ## Scene 3: the code under test sends the request
 note "The code under test: today's stock client. It sends the request with *no timeout*."
-show TodaysStockClient 26 37 "today's stock client" --zoom 29-30
+show TodaysStockClient 29 40 "today's stock client" --zoom 32-33
 
 ## Scene 4: a failed connection is thrown on
 note "When the connection fails, it throws the error on, to the customer's page."
-show TodaysStockClient 26 37 "today's stock client" --zoom 31-32
+show TodaysStockClient 29 40 "today's stock client" --zoom 34-35
 
 ## Scene 5: WireMock as the supplier
 note "Each test starts WireMock as the supplier, on a free port, and stops it after."
-show StockAnswerTest 19 31 "the stand-in supplier" --zoom 21,25,30
+show ImmediateSupplierTest 19 31 "the stand-in supplier" --zoom 21,25,30
 
 ## Scene 6: the weak test with stock
 note "The *weak* tests: the stand-in supplier answers at once, here with 12 in stock."
-show StockAnswerTest 33 44 "the weak tests" --zoom 34-36
+show ImmediateSupplierTest 33 44 "the weak tests" --zoom 34-36
 
 ## Scene 7: the weak test with an outage
 note "The second answers at once too, with 503. Nothing is slow, and no connection breaks."
-show StockAnswerTest 33 44 "the weak tests" --zoom 40-43
+show ImmediateSupplierTest 33 44 "the weak tests" --zoom 40-43
 
 ## Scene 8: a slow supplier
 note "The first *strong* test: WireMock answers 5 seconds late."
@@ -56,14 +56,14 @@ callout "A slow supplier kept the shop waiting, and a broken connection became a
 
 ## Scene 13: the fix's connect timeout
 note "The fixed client: its HTTP client gets a *connect* timeout."
-show StockClient 24 43 "the fixed client" --zoom 25
+show StockClient 26 46 "the fixed client" --zoom 27
 
-## Scene 14: the fix's read timeout
-note "Each request gets a *read* timeout too."
-show StockClient 24 43 "the fixed client" --zoom 33
+## Scene 14: the fix's response timeout
+note "Each request gets a *response* timeout too."
+show StockClient 26 46 "the fixed client" --zoom 36
 
 ## Scene 15: a clear fallback
 note "A timeout, or any failed connection, becomes a clear answer: supplier unavailable."
-show StockClient 24 43 "the fixed client" --zoom 35-38
+show StockClient 26 46 "the fixed client" --zoom 38-41
 run_live "./gradlew :lessons:slow-and-failing-dependencies:test"
 callout "Too slow, reset, empty or broken: the shop answers supplier unavailable within a second."

@@ -6,13 +6,13 @@ plugins {
 // JUnit's extension model comes with the build conventions' JUnit, so there is nothing to add.
 //   ./gradlew :lessons:junit-extensions:test -Pcode=today   today's trade invoice leaves a shop setting changed
 //   ./gradlew :lessons:junit-extensions:test                the fixed trade invoice leaves the settings alone
-// `-Pcode=answer` runs today's trade invoice with the exercise's answer (the answer package), which -Pcode=today
+// `-Pcode=answer` runs today's trade invoice with the exercise's answer (its *AnswerTest), which -Pcode=today
 // leaves out.
 val code = providers.gradleProperty("code").getOrElse("fixed")
 tasks.test {
     systemProperty("code", code)
     if (code == "today") {
-        filter { excludeTestsMatching("*.answer.*") }
+        filter { excludeTestsMatching("*AnswerTest") }
     }
     outputs.upToDateWhen { false } // a lesson always reruns its tests, so switching versions never shows a stale result
 }

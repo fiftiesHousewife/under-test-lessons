@@ -4,24 +4,24 @@ Parsing log file(s) done in 0s.
 Generating reports...
 ========================================================================================================================
 ---- Global Information -------------------------------------------------------------|---Total---|-----OK----|----KO----
-> request count                                                                      |       637 |       637 |         -
-> min response time (ms)                                                             |        25 |        25 |         -
-> max response time (ms)                                                             |       645 |       645 |         -
-> mean response time (ms)                                                            |       507 |       507 |         -
-> response time std deviation (ms)                                                   |       184 |       184 |         -
-> response time 50th percentile (ms)                                                 |       607 |       607 |         -
-> response time 75th percentile (ms)                                                 |       616 |       616 |         -
-> response time 95th percentile (ms)                                                 |       629 |       629 |         -
-> response time 99th percentile (ms)                                                 |       640 |       640 |         -
-> mean throughput (rps)                                                              |     39.81 |     39.81 |         -
+> request count                                                                      |       578 |       578 |         -
+> min response time (ms)                                                             |        27 |        27 |         -
+> max response time (ms)                                                             |       733 |       733 |         -
+> mean response time (ms)                                                            |       571 |       571 |         -
+> response time std deviation (ms)                                                   |       210 |       210 |         -
+> response time 50th percentile (ms)                                                 |       683 |       683 |         -
+> response time 75th percentile (ms)                                                 |       698 |       698 |         -
+> response time 95th percentile (ms)                                                 |       713 |       713 |         -
+> response time 99th percentile (ms)                                                 |       725 |       725 |         -
+> mean throughput (rps)                                                              |     36.12 |     36.12 |         -
 ---- Response Time Distribution ----------------------------------------------------------------------------------------
-> OK: t < 800 ms                                                                                            637   (100%)
+> OK: t < 800 ms                                                                                            578   (100%)
 > OK: 800 ms <= t < 1200 ms                                                                                   0     (0%)
 > OK: t >= 1200 ms                                                                                            0     (0%)
 > KO                                                                                                          0     (0%)
 ========================================================================================================================
-Reports generated, please open the following file: file://lessons/load-tests/example/build/reports/gatling/pricesimulation-20261130132734651/index.html
-Global: 95th percentile of response time is less than 200.0 : false (actual : 629.0)
+Reports generated, please open the following file: file://lessons/load-tests/example/build/reports/gatling/pricesimulation-20261201235432297/index.html
+Global: 95th percentile of response time is less than 200.0 : false (actual : 713.0)
 * What went wrong:
 Execution failed for task ':lessons:load-tests:loadTest' (registered in build file 'lessons/load-tests/example/build.gradle.kts').
 > The load test broke an agreed limit.

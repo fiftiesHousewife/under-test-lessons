@@ -30,10 +30,11 @@ their own narration, in [generated-test-data.slides.md](generated-test-data.slid
 13. Each test sets the delivery country, and the value of the goods where the rate depends on it. Nothing else.
     [pause 600ms] Instancio fills in every other field, the billing address too, with new values on every run. Then
     each test checks the charge, as before.
-14. We run every test on today's dispatch. [pause 1s] The four hand-built tests pass. Two Instancio tests fail. An
-    order going to Australia was charged 29 dollars 95, the overseas rate. [pause 600ms] The message shows the order
+14. We run every test on today's dispatch. [pause 1s] The four hand-built tests pass. All three Instancio tests fail.
+    An order going to Australia was charged 29 dollars 95, the overseas rate. [pause 600ms] The message shows the order
     Instancio made. Every text field holds random letters, except the delivery country, Australia, and the value of the
-    goods. The billing country is random, so today's code charged it as overseas. [pause 600ms] At the end, Instancio
+    goods. The billing country is random, so today's code charged it as overseas. And the order going to New Zealand,
+    billed in Australia, got the home rate. [pause 600ms] At the end, Instancio
     lists each failed test with its seed, written as an annotation. Put that annotation on the test, and it gets
     exactly the same order on every run.
 15. Here is the fixed dispatch. It takes the country from the address the parcel goes to. We run the same tests again.

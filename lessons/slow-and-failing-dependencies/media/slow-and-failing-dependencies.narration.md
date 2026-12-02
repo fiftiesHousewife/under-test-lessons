@@ -34,7 +34,7 @@ closing slides have their own narration, in
     the shop, one slow supplier would hold up every page that calls it.
 13. Now the fixed client. Its HTTP client gets a connect timeout, a limit on how long to wait for the supplier to pick
     up. Here, the tests give it half a second.
-14. Each request gets a read timeout as well, a limit on how long to wait for the answer. That's half a second too.
-15. Last, the fallbacks. A timeout becomes supplier unavailable, saying how long the shop waited. Any other failed
-    connection becomes supplier unavailable too, with the reason. We run the same tests. [pause 1s] Every test passes,
-    and none of them waits more than a second.
+14. Each request gets a response timeout as well, a limit on how long to wait for the answer. That's half a second too.
+15. Last, the fallbacks. A timeout becomes supplier unavailable, saying which limit ran out, and how long the shop
+    waited. Any other failed connection, or an answer it can't read, becomes supplier unavailable too, with the
+    reason. We run the same tests. [pause 1s] Every test passes, and none of them waits more than a second.

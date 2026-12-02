@@ -1,11 +1,14 @@
 $ ./gradlew :lessons:generated-test-data:test -Pcode=today
-GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() PASSED
+GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() FAILED
+    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=GWPPCDF, customer=Customer(name=MQIGVCAA, email=DJW, phone=YTXW, billingAddress=Address(line1=MWGJUSPIH, line2=UQYM, suburb=UPS, state=VJSX, postcode=TIGZZRZBJ, country=Australia)), deliveryAddress=Address(line1=OEQAZY, line2=IJEBJL, suburb=NGY, state=FPHYKE, postcode=DQTCTJYA, country=New Zealand), subtotal=7673, placedOn=1979-05-05, deliveryNote=LNKWNH)]
+    expected: 2995L
+     but was: 995L
 GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() FAILED
-    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=HCJUW, customer=Customer(name=VDW, email=YLIW, phone=AFQETR, billingAddress=Address(line1=HDXAZJL, line2=IEW, suburb=MNVHD, state=KVRNAUWL, postcode=VRUBX, country=RKJCIUAI)), deliveryAddress=Address(line1=VKHF, line2=NPBUKTGEPM, suburb=HZKPX, state=CHCELYVB, postcode=QCCNEBVXJG, country=Australia), subtotal=4500, placedOn=2064-12-31, deliveryNote=DFYJTWCR)]
+    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=OIMZRIMWCK, customer=Customer(name=UMWW, email=XWTRDF, phone=DADD, billingAddress=Address(line1=YYQUOYX, line2=RTVZNIHW, suburb=CWKDOGCEL, state=RUAQP, postcode=UGZDOMWAE, country=ZTQDWN)), deliveryAddress=Address(line1=CLRXJA, line2=NYZRC, suburb=KLJAEX, state=AVDNCYRV, postcode=SFSAJJPB, country=Australia), subtotal=4500, placedOn=2024-03-31, deliveryNote=KTCJGXWA)]
     expected: 995L
      but was: 2995L
 GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() FAILED
-    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=RQKYPHDQNS, customer=Customer(name=FIKQ, email=VEVXVTFTCW, phone=BYD, billingAddress=Address(line1=RAYSH, line2=KLQAXVVE, suburb=MFMWGVC, state=TTIZN, postcode=WGXI, country=CHUHBEIO)), deliveryAddress=Address(line1=KXNMNBZM, line2=VGTNOKCM, suburb=SPUWVT, state=DJVTF, postcode=QYD, country=Australia), subtotal=10000, placedOn=2045-09-29, deliveryNote=OSCOFSPRZ)]
+    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=TODBOH, customer=Customer(name=XOQSOAN, email=XMHZYSKSDQ, phone=JRKTNP, billingAddress=Address(line1=PEWRP, line2=UTYYLNMNC, suburb=UADJ, state=OSSXES, postcode=CID, country=BTCZV)), deliveryAddress=Address(line1=WJJA, line2=ZPCAZDXVZJ, suburb=GXC, state=FUTYPQKH, postcode=OAHAYJEKLY, country=Australia), subtotal=10000, placedOn=1970-06-27, deliveryNote=SBDEIO)]
     expected: 0L
      but was: 2995L
 HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() PASSED
@@ -13,7 +16,8 @@ HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() PASSED
 HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() PASSED
 HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() PASSED
 Gradle Test Executor 1 STANDARD_OUT
-    2 tests failed. A failure can be reproduced by annotating the test method with @Seed:
-      @Seed(2614726869461344581L) GeneratedDispatchTest.aSmallOrderInAustraliaPaysTheDomesticRate (seed source: random seed)
-      @Seed(2930003249230257863L) GeneratedDispatchTest.anOrderOf100DollarsOrMoreShipsFreeInAustralia (seed source: random seed)
-7 tests completed, 2 failed
+    3 tests failed. A failure can be reproduced by annotating the test method with @Seed:
+      @Seed(928341893681254607L) GeneratedDispatchTest.anOrderAbroadPaysTheOverseasRate (seed source: random seed)
+      @Seed(3371321701176221891L) GeneratedDispatchTest.aSmallOrderInAustraliaPaysTheDomesticRate (seed source: random seed)
+      @Seed(2344687357144756648L) GeneratedDispatchTest.anOrderOf100DollarsOrMoreShipsFreeInAustralia (seed source: random seed)
+7 tests completed, 3 failed

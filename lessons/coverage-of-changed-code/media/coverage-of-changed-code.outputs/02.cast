@@ -1,7 +1,7 @@
 {"version": 2, "width": 80, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification"}
 [0.0, "o", "$ ./gradlew :lessons:coverage-of-changed-code:jacocoTestCoverageVerification\r\n"]
-[7.364, "o", "BulkDiscountStrongTest > exactLineTotals() \u001b[32mPASSED\u001b[0m\r\n"]
-[7.374, "o", "BulkDiscountStrongTest > percentOffEachSideOfEachBoundary() \u001b[32mPASSED\u001b[0m\r\n"]
-[7.384, "o", "BulkDiscountAnswerTest > exactTotalsEachSideOfEachBoundary() \u001b[32mPASSED\u001b[0m\r\n"]
-[7.602, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]
-[7.904, "o", "Coverage gate passed: every line of the changed classes ran.\r\n"]
+[4.965, "o", "BulkDiscountStrongTest > exactLineTotals() \u001b[32mPASSED\u001b[0m\r\n"]
+[4.975, "o", "BulkDiscountStrongTest > percentOffEachSideOfEachBoundary() \u001b[32mPASSED\u001b[0m\r\n"]
+[4.985, "o", "BulkDiscountAnswerTest > exactTotalsEachSideOfEachBoundary() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.088, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]
+[5.297, "o", "Coverage gate passed: every line of the changed classes ran.\r\n"]

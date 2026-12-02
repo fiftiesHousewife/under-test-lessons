@@ -15,7 +15,7 @@ show lessons/property-based-testing/example/build.gradle.kts "/libs.jetcheck/" "
 
 ## Scene 3: step 3, the switch
 note "Step 3: a switch in the test task chooses which splitter the tests run against."
-show lessons/property-based-testing/example/build.gradle.kts "/^tasks.test/" "lesson build file: tests" --mark 13
+show lessons/property-based-testing/example/build.gradle.kts 14 21 "lesson build file: tests" --mark 16
 
 ## Scene 4: the code under test, the equal shares
 note "The code under test: first, everyone gets the same share, in whole cents."

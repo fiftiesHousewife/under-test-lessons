@@ -25,7 +25,7 @@ The example numbers a shop's invoices: each new invoice gets the highest number 
   which holds 2 invoices loaded long ago and every row earlier runs left behind. The table is never empty, so the
   test can only check that numbers are more than 0 and follow on, and it passes.
 - [`FreshDatabaseTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/FreshDatabaseTest.java) is the "after": [each test gets a fresh H2 database](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/inmemory/FreshDatabase.java),
-  named for that test, with [the schema file](example/src/main/resources/db/schema.sql) production uses applied by
+  with a name of its own from a counter, with [the schema file](example/src/main/resources/db/schema.sql) production uses applied by
   [`Schema`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/inmemory/Schema.java), and gone when the test closes its connection. It checks exact numbers: the first
   invoice is 1, then 2 and 3.
 - [`FixedInvoiceBook`](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/inmemory/fixed/FixedInvoiceBook.java) asks for `COALESCE(MAX(invoice_number), 0) + 1`: plain SQL,

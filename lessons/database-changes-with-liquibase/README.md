@@ -41,7 +41,7 @@ names the database.
 
 1. Add a test class beside [`InMemoryChangesTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/liquibase/InMemoryChangesTest.java)
    that opens Liquibase's `OfflineConnection` with the address `offline:postgresql`, and writes the update's SQL to a
-   `StringWriter` for the changelog [`Changelogs`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/liquibase/Changelogs.java) picks.
+   `ByteArrayOutputStream` for the changelog [`Changelogs`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/liquibase/Changelogs.java) picks.
 2. Find the line that adds `loyalty_level`, and expect a type PostgreSQL has, `SMALLINT`.
 3. Compare with the answer, [`PostgresSqlAnswerTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/liquibase/answer/PostgresSqlAnswerTest.java),
    which runs against today's changelog with:

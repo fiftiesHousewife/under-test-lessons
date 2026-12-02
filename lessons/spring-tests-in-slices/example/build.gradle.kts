@@ -30,7 +30,7 @@ configurations.configureEach {
 // `-Pcode=answer` runs today's service with the exercise's answer (answer/*AnswerTest), which -Pcode=today leaves out.
 val code = providers.gradleProperty("code").getOrElse("fixed")
 tasks.test {
-    systemProperty("code", if (code == "answer") "today" else code) // the application knows only today and fixed
+    systemProperty("code", code)
     if (code == "today") {
         filter { excludeTestsMatching("*AnswerTest") }
     }

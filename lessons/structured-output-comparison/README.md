@@ -49,9 +49,9 @@ would then pass whoever the customer was.
 `CompareJsonTest` lets `generatedAt` be any text at all, even "yesterday". But the time comes from a clock, so a test
 can stop the clock and check the time exactly. Only the id, new on every run, needs a placeholder.
 
-1. Add a test class beside [`CompareJsonTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/structured/CompareJsonTest.java) that makes the summary with
-   `Clock.fixed(...)`, choosing today's or the fixed summary the way
-   [`Summaries`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/structured/Summaries.java) does.
+1. Add a test class beside [`CompareJsonTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/structured/CompareJsonTest.java) that gives
+   [`Summaries.summary`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/structured/Summaries.java),
+   which picks today's or the fixed summary, a `Clock.fixed(...)`, and summarises `Summaries.ORDER`.
 2. Expect the exact time in `generatedAt`, and keep `${json-unit.any-string}` for the id alone.
 3. Compare with the answer, [`FixedClockAnswerTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/structured/answer/FixedClockAnswerTest.java), which runs against
    today's summary with:

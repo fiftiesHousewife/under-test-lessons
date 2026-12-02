@@ -3,11 +3,9 @@ package io.github.fiftieshousewife.undertest.techniques.differential.answer;
 import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.fiftieshousewife.undertest.techniques.differential.Postage;
+import io.github.fiftieshousewife.undertest.techniques.differential.Rewrites;
 import io.github.fiftieshousewife.undertest.techniques.differential.legacy.LegacyPostage;
-import io.github.fiftieshousewife.undertest.techniques.differential.rewrite.PriceList;
-import io.github.fiftieshousewife.undertest.techniques.differential.rewrite.RewrittenPostage;
 import java.util.List;
-import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -21,8 +19,7 @@ class RefusalsAgreeAnswerTest {
 
     @Test
     void rewriteRefusesTheSameWeightsAsTheOldCalculator() {
-        final Postage rewrite = new RewrittenPostage(Set.of("today", "answer").contains(System.getProperty("code"))
-                ? PriceList.AS_TYPED_TODAY : PriceList.CORRECTED);
+        final Postage rewrite = Rewrites.current();
         final Postage legacy = new LegacyPostage();
 
         assertThat(OUTSIDE_THE_RANGE.stream().map(grams -> outcome(rewrite, grams)).toList())

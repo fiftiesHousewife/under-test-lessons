@@ -13,7 +13,7 @@ import org.junit.jupiter.api.TestMethodOrder;
 
 /* BEFORE: every test writes to the same fixed folder, and nothing ever cleans it up. */
 @TestMethodOrder(MethodOrderer.OrderAnnotation.class)
-class FixedFolderTest {
+class SharedFolderTest {
 
     private static final Path OUT = Path.of("build", "out");
 

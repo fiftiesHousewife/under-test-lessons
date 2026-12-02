@@ -23,6 +23,6 @@ RecordingTest > theSavedRecordingsHoldNoPersonalData() FAILED
      but was: ["Ada Lovelace", "Ada Lovelace"]
 TooManyRequestsAnswerTest > tooManyRequestsSaysTheSupplierIsUnavailable() FAILED
     org.opentest4j.AssertionFailedError:
-    expected: "the postcode supplier answered 429"
+    expected: "SupplierUnavailableException: the postcode supplier answered 429"
      but was: "no error"
 10 tests completed, 5 failed, 1 skipped

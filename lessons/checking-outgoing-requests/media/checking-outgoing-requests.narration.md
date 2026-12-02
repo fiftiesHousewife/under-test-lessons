@@ -24,8 +24,8 @@ Written to be spoken.
    header.
 9. Its body must equal this JSON, compared field by field, so spacing and the order of the fields don't matter. The
    amount must be 1250, in pence, as the provider expects.
-10. A second strong test checks the keys. Here, WireMock's JUnit extension starts and stops the server. The client sends
-    two refunds on the same order, then the second one again, as a retry would.
+10. A second strong test checks the keys. It starts and stops WireMock the same way. The client sends two refunds on
+    the same order, then the second one again, as a retry would.
 11. The test reads the Idempotency-Key of every request WireMock received. Each refund needs a key of its own. And the
     retry must repeat its key, so the provider pays it only once.
 12. We run the tests against today's code. The weak test passes. The strong test fails, and WireMock shows the request

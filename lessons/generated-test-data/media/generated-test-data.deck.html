@@ -465,42 +465,46 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  36                  .create();
  37          assertThat(dispatch.chargeFor(order)).as(&quot;delivery charge for %s&quot;, order).isZero();
  38      }</pre></figure></main><aside class="notes">Each test sets the delivery country, and the value of the goods where the rate depends on it. Nothing else. Instancio fills in every other field, the billing address too, with new values on every run. Then each test checks the charge, as before.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/6e9b743522265cf0.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's dispatch</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run every test on today's dispatch</li></ul><p class="callout">The hand-built tests pass. Instancio bills the customer abroad, and an order to Australia pays the overseas rate.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 160, "height": 21, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:generated-test-data:test -Pcode=today"}
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's dispatch</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run every test on today's dispatch</li></ul><p class="callout">The hand-built tests pass. Instancio's orders get the rate of where the bills go, not where the parcel goes.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 160, "height": 25, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:generated-test-data:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:generated-test-data:test -Pcode=today\r\n"]
-[9.4, "o", "GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.51, "o", "GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[31mFAILED\u001b[0m\r\n"]
-[9.52, "o", "    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=HCJUW, customer=Customer(name=VDW, email=YLIW, phone=AFQETR, billingAddress=Address(line1=HDXAZJL, line2=IEW, suburb=MNVHD, state=KVRNAUWL, postcode=VRUBX, country=RKJCIUAI)), deliveryAddress=Address(line1=VKHF, line2=NPBUKTGEPM, suburb=HZKPX, state=CHCELYVB, postcode=QCCNEBVXJG, country=Australia), subtotal=4500, placedOn=2064-12-31, deliveryNote=DFYJTWCR)]\r\n"]
-[9.53, "o", "    expected: 995L\r\n"]
-[9.54, "o", "     but was: 2995L\r\n"]
-[9.551, "o", "GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[31mFAILED\u001b[0m\r\n"]
-[9.561, "o", "    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=RQKYPHDQNS, customer=Customer(name=FIKQ, email=VEVXVTFTCW, phone=BYD, billingAddress=Address(line1=RAYSH, line2=KLQAXVVE, suburb=MFMWGVC, state=TTIZN, postcode=WGXI, country=CHUHBEIO)), deliveryAddress=Address(line1=KXNMNBZM, line2=VGTNOKCM, suburb=SPUWVT, state=DJVTF, postcode=QYD, country=Australia), subtotal=10000, placedOn=2045-09-29, deliveryNote=OSCOFSPRZ)]\r\n"]
-[9.571, "o", "    expected: 0L\r\n"]
-[9.581, "o", "     but was: 2995L\r\n"]
-[9.592, "o", "HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.602, "o", "HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.612, "o", "HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.622, "o", "HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.632, "o", "Gradle Test Executor 1 STANDARD_OUT\r\n"]
-[9.642, "o", "    2 tests failed. A failure can be reproduced by annotating the test method with @Seed:\r\n"]
-[9.652, "o", "      @Seed(2614726869461344581L) GeneratedDispatchTest.aSmallOrderInAustraliaPaysTheDomesticRate (seed source: random seed)\r\n"]
-[9.662, "o", "      @Seed(2930003249230257863L) GeneratedDispatchTest.anOrderOf100DollarsOrMoreShipsFreeInAustralia (seed source: random seed)\r\n"]
-[9.764, "o", "\u001b[1m7 tests completed, 2 failed\u001b[0m\r\n"]
-</script></div></figure></main><aside class="notes">We run every test on today's dispatch. The four hand-built tests pass. Two Instancio tests fail. An order going to Australia was charged 29 dollars 95, the overseas rate. The message shows the order Instancio made. Every text field holds random letters, except the delivery country, Australia, and the value of the goods. The billing country is random, so today's code charged it as overseas. At the end, Instancio lists each failed test with its seed, written as an annotation. Put that annotation on the test, and it gets exactly the same order on every run.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/3bda6eee3239323e.m4a"></audio></section>
+[5.467, "o", "GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[31mFAILED\u001b[0m\r\n"]
+[5.477, "o", "    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=GWPPCDF, customer=Customer(name=MQIGVCAA, email=DJW, phone=YTXW, billingAddress=Address(line1=MWGJUSPIH, line2=UQYM, suburb=UPS, state=VJSX, postcode=TIGZZRZBJ, country=Australia)), deliveryAddress=Address(line1=OEQAZY, line2=IJEBJL, suburb=NGY, state=FPHYKE, postcode=DQTCTJYA, country=New Zealand), subtotal=7673, placedOn=1979-05-05, deliveryNote=LNKWNH)]\r\n"]
+[5.487, "o", "    expected: 2995L\r\n"]
+[5.497, "o", "     but was: 995L\r\n"]
+[5.508, "o", "GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[31mFAILED\u001b[0m\r\n"]
+[5.518, "o", "    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=OIMZRIMWCK, customer=Customer(name=UMWW, email=XWTRDF, phone=DADD, billingAddress=Address(line1=YYQUOYX, line2=RTVZNIHW, suburb=CWKDOGCEL, state=RUAQP, postcode=UGZDOMWAE, country=ZTQDWN)), deliveryAddress=Address(line1=CLRXJA, line2=NYZRC, suburb=KLJAEX, state=AVDNCYRV, postcode=SFSAJJPB, country=Australia), subtotal=4500, placedOn=2024-03-31, deliveryNote=KTCJGXWA)]\r\n"]
+[5.528, "o", "    expected: 995L\r\n"]
+[5.538, "o", "     but was: 2995L\r\n"]
+[5.548, "o", "GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[31mFAILED\u001b[0m\r\n"]
+[5.558, "o", "    org.opentest4j.AssertionFailedError: [delivery charge for Order(orderNumber=TODBOH, customer=Customer(name=XOQSOAN, email=XMHZYSKSDQ, phone=JRKTNP, billingAddress=Address(line1=PEWRP, line2=UTYYLNMNC, suburb=UADJ, state=OSSXES, postcode=CID, country=BTCZV)), deliveryAddress=Address(line1=WJJA, line2=ZPCAZDXVZJ, suburb=GXC, state=FUTYPQKH, postcode=OAHAYJEKLY, country=Australia), subtotal=10000, placedOn=1970-06-27, deliveryNote=SBDEIO)]\r\n"]
+[5.568, "o", "    expected: 0L\r\n"]
+[5.578, "o", "     but was: 2995L\r\n"]
+[5.588, "o", "HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.598, "o", "HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.608, "o", "HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.618, "o", "HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.718, "o", "Gradle Test Executor 1 STANDARD_OUT\r\n"]
+[5.728, "o", "    3 tests failed. A failure can be reproduced by annotating the test method with @Seed:\r\n"]
+[5.738, "o", "      @Seed(928341893681254607L) GeneratedDispatchTest.anOrderAbroadPaysTheOverseasRate (seed source: random seed)\r\n"]
+[5.748, "o", "      @Seed(3371321701176221891L) GeneratedDispatchTest.aSmallOrderInAustraliaPaysTheDomesticRate (seed source: random seed)\r\n"]
+[5.758, "o", "      @Seed(2344687357144756648L) GeneratedDispatchTest.anOrderOf100DollarsOrMoreShipsFreeInAustralia (seed source: random seed)\r\n"]
+[5.768, "o", "\u001b[1m7 tests completed, 3 failed\u001b[0m\r\n"]
+</script></div></figure></main><aside class="notes">We run every test on today's dispatch. The four hand-built tests pass. All three Instancio tests fail. An order going to Australia was charged 29 dollars 95, the overseas rate. The message shows the order Instancio made. Every text field holds random letters, except the delivery country, Australia, and the value of the goods. The billing country is random, so today's code charged it as overseas. And the order going to New Zealand, billed in Australia, got the home rate. At the end, Instancio lists each failed test with its seed, written as an annotation. Put that annotation on the test, and it gets exactly the same order on every run.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/c942c88ae473c37a.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The fixed dispatch</h1><div class="rule"></div><ul class="scene-points"><li class="point">Charge by where the parcel goes</li></ul><p class="callout">The same tests, unchanged, now pass, with new values on every run.</p></section><figure class="code" style="--code-size: 20px"><figcaption>the fixed dispatch</figcaption><pre> 13      @Override
  14      public long chargeFor(final Order order) {
 <mark> 15          final Address deliveredTo = order.getDeliveryAddress();</mark>
  16          return DeliveryRates.charge(deliveredTo.getCountry(), order.getSubtotal());
  17      }</pre><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 12, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:generated-test-data:test"}
 [0.0, "o", "$ ./gradlew :lessons:generated-test-data:test\r\n"]
-[9.729, "o", "GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.739, "o", "GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.749, "o", "GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.759, "o", "HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.769, "o", "HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.881, "o", "HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.891, "o", "HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
-[9.901, "o", "LabelAnswerTest > theLabelShowsEveryLineOfTheDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
-[10.012, "o", "\u001b[1mAll 8 tests passed.\u001b[0m\r\n"]
+[5.152, "o", "GeneratedDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.162, "o", "GeneratedDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.173, "o", "GeneratedDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.287, "o", "HandBuiltDispatchTest > theLabelShowsTheNameAndDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.297, "o", "HandBuiltDispatchTest > anOrderAbroadPaysTheOverseasRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.307, "o", "HandBuiltDispatchTest > aSmallOrderInAustraliaPaysTheDomesticRate() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.317, "o", "HandBuiltDispatchTest > anOrderOf100DollarsOrMoreShipsFreeInAustralia() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.327, "o", "LabelAnswerTest > theLabelShowsEveryLineOfTheDeliveryAddress() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.337, "o", "\u001b[1mAll 8 tests passed.\u001b[0m\r\n"]
 </script></div></figure></main><aside class="notes">Here is the fixed dispatch. It takes the country from the address the parcel goes to. We run the same tests again. All eight pass, the hand-built ones and Instancio's, each with new values on this run.</aside><audio class="voice" preload="none" src="generated-test-data.deck-voice/e65fb9cd825b07ab.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Adding a field</h1><div class="rule"></div><ul class="scene-points"><li class="point">A new field</li><li class="point">A note for the courier</li><li class="point">No test changes</li></ul><p class="callout">Every Instancio test fills the new field with a new value each run. Every hand-built test leaves it empty.</p></section><figure class="code" style="--code-size: 17px"><figcaption>an order</figcaption><pre> 10  public class Order {
  11  

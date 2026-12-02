@@ -26,6 +26,12 @@ public final class Clients {
         return today() ? new TodaysRecordingCleaner() : new KeyedRecordingCleaner(TEST_KEY);
     }
 
+    /** An error's type and the first line of its message, so a failure reads in one line; "no error" for none. */
+    public static String describe(final Throwable error) {
+        return error == null ? "no error"
+                : error.getClass().getSimpleName() + ": " + error.getMessage().lines().findFirst().orElse("");
+    }
+
     private static boolean today() {
         return Set.of("today", "answer").contains(System.getProperty("code"));
     }

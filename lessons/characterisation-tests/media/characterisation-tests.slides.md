@@ -17,11 +17,12 @@ Say: The next stop on the journey is characterisation tests: tests that record w
 ## intro: Our example: a bank statement printer
 - Prints a month of transactions with a running balance
 - Charges a £25 overdraft fee when the balance goes too low, even at exactly zero
-- Adds interest when the closing balance is over £1,000
+- Prints the interest earned when the closing balance is over £1,000
 Picture: statement
 Say: Our example is a bank's statement printer. It prints a month of transactions with a running balance. It charges a
   25 pound overdraft fee when the balance goes too low, and it turns out that includes a balance of exactly zero. And it
-  adds interest when the balance ends the month over 1000 pounds. Its rules are written down only in its code.
+  prints the interest earned when the balance ends the month over 1000 pounds. Its rules are written down only in its
+  code.
 
 ## intro: Why the old test misses the change
 - Its one test checks only that a statement came back

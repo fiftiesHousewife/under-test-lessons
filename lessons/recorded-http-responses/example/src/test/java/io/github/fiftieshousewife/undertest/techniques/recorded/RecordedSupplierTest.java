@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.techniques.recorded;
 
 import static com.github.tomakehurst.wiremock.core.WireMockConfiguration.options;
+import static io.github.fiftieshousewife.undertest.techniques.recorded.Clients.describe;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.catchThrowable;
 
@@ -50,11 +51,5 @@ class RecordedSupplierTest {
         supplier.stop();
         final Throwable error = catchThrowable(() -> Clients.at(address).town("LS1 4AP"));
         assertThat(describe(error)).isEqualTo("SupplierUnavailableException: the postcode supplier can't be reached");
-    }
-
-    /* The error's type and the first line of its message, so a failure reads in one line. */
-    private static String describe(final Throwable error) {
-        return error == null ? "no error"
-                : error.getClass().getSimpleName() + ": " + error.getMessage().lines().findFirst().orElse("");
     }
 }

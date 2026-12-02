@@ -45,7 +45,7 @@ reads an empty town from it and says nothing is wrong.
 1. Add a recording by hand beside [the others](example/src/test/resources/supplier/mappings): `GET /postcodes/B1%201BB`
    answered with status `429` and the body `{"error": "too many requests"}`.
 2. Add a test class beside [`RecordedSupplierTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/recorded/RecordedSupplierTest.java)
-   that looks up `B1 1BB` and expects the error `the postcode supplier answered 429`.
+   that looks up `B1 1BB` and expects a `SupplierUnavailableException` saying `the postcode supplier answered 429`.
 3. Compare with the answer, [`TooManyRequestsAnswerTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/recorded/answer/TooManyRequestsAnswerTest.java)
    and [its recording](example/src/test/resources/supplier/mappings/too-many-requests.json), which runs against
    today's client with:
