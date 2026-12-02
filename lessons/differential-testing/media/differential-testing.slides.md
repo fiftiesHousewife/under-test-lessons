@@ -57,16 +57,38 @@ Say: Now the differential test. Both calculators are inside its frame. It asks e
   every stretch of weights where their prices differ. Any difference fails the test, so the gap in the price list
   can't hide.
 
+## intro: Replaying saved requests
+- A whole service: ask both builds the same requests
+- Requests saved from the old service's traffic
+- Replayed inside the test, against two running builds
+- No real request is sent twice
+Picture: files
+Say: Next up, a whole service. Rather than ask about every weight, we save requests from the old service's traffic,
+  and replay them inside the test. The old build and the rewrite each start up there, and answer the same saved
+  requests. Nothing goes to the real service, so no real request is sent twice. [pause 600ms] That matters most for a
+  request that changes data.
+
+## intro: Noise: a second run of the old build
+- Some fields change every time, like a quote's id
+- So every answer differs, even when nothing is wrong
+- Run the old build twice: what changes is noise
+- Leave the noise out, then compare old with new
+Picture: twins
+Say: There's a catch. Some fields change on every answer, such as a new id for each quote. So a plain comparison
+  reports every request as different, even when nothing is wrong. [pause 600ms] So we run the old build twice.
+  Whatever differs between its two runs is noise. We leave the noise out, and compare the old answers with the new.
+  Whatever differs then is a real difference.
+
 Include: how-we-build
 
 ## closing: When to use differential testing
 - Whenever you rewrite old code, move it to a new platform, or upgrade it
 - Keep the old version running in tests until the new one agrees everywhere
-- For services, replay recorded traffic against both versions
+- For services, replay saved requests against both builds
 Picture: map
 Say: When should you use differential testing? [pause 1600ms] Whenever you rewrite old code, move it to a new platform,
   or upgrade it. Keep the old version running in the tests until the new one agrees everywhere. And for whole services,
-  replay recorded traffic against both versions.
+  replay saved requests against both builds, with a second run of the old one to find the noise.
 
 ## closing: Where the idea came from
 - William McKeeman named it in 1998, comparing C compilers

@@ -664,7 +664,8 @@ items:
     done_when:
       - "The lesson, or a lesson after it, replays saved requests against the old and the new build"
       - "A second run of the old build separates noise from real differences"
-    notes: "As the toolkit's decision guide on differential tests replaying saved requests offline asks."
+    notes: "As the toolkit's decision guide on differential tests replaying saved requests offline asks. Done in the differential-testing lesson: SavedRequestsAgreeTest replays saved requests against the old and the rewritten postage service, each started inside the test, after replaying them against the old one twice to find the noise (a new quote id in every answer); today it finds the 480 g request, and nothing with the fix. The deck has two intro slides and seven code scenes for it."
+    status: "done"
   - key: "structured-output-lesson-shows-keyed-substitutes-need-no-ignore-rule"
     type: "deliverable"
     title: "Comparing structured output shows keyed substitutes need no ignore rule"

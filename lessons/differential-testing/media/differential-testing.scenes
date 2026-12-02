@@ -49,13 +49,41 @@ show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 4
 note "Each stretch where they differ is listed once, with both prices."
 show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 43-45
 
-## Scene 12: the comparison finds a gap
+## Scene 12: requests saved from traffic
+note "For a whole service: requests *saved* from the old service's traffic, with nothing about a customer in them."
+show lessons/differential-testing/example/src/test/resources/saved-requests.http 1 6 "the saved requests" --zoom 2-6
+
+## Scene 13: each build as a running service
+note "Each build runs as a small web service. Every quote it gives gets a *new id*."
+show PostageServer 44 53 "one running build" --zoom 45,48-51
+
+## Scene 14: replaying against one build
+note "The replay starts one build on a free port, and sends it every saved request."
+show Replay 36 46 "the replay" --zoom 39-43
+
+## Scene 15: the old build twice, then the rewrite
+note "The test replays the requests against the *old* build twice, then against the rewrite."
+show SavedRequestsAgreeTest 24 37 "the replay test" --zoom 26-29
+
+## Scene 16: noise between two old runs
+note "Whatever differs between the two old runs is *noise*: here, only the quote id."
+show SavedRequestsAgreeTest 24 37 "the replay test" --zoom 31-34
+
+## Scene 17: no real difference
+note "Once the noise is left out, no saved request may get a different answer from the rewrite."
+show SavedRequestsAgreeTest 24 37 "the replay test" --mark 31 --zoom 35-36
+
+## Scene 18: what counts as real
+note "For each request: the fields that differ, less the noise. Whatever is left is real."
+show SavedRequestsAgreeTest 47 63 "real differences" --zoom 59-62
+
+## Scene 19: the comparison finds a gap
 note "Run the tests against the rewrite as it is today:"
 run_live "./gradlew :lessons:differential-testing:test -Pcode=today"
-callout "Every example passes. The comparison finds 50 weights, 451 g to 500 g, where the rewrite charges more."
+callout "Every example passes. The comparison finds 50 weights, 451 g to 500 g, where the rewrite charges more. The replay finds the saved request for 480 g."
 
-## Scene 13: the corrected price list
+## Scene 20: the corrected price list
 note "The price list, checked against the printed one:"
 show PriceList 8 12 "the price list" --zoom 9-12
 run_live "./gradlew :lessons:differential-testing:test"
-callout "The rewrite agrees with the old calculator on all 5,000 weights. Now the old one can go."
+callout "The rewrite agrees with the old calculator on all 5,000 weights, and on every saved request. Now the old one can go."

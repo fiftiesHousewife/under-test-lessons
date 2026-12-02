@@ -25,7 +25,25 @@ their own narration, in [differential-testing.slides.md](differential-testing.sl
     calculator is the reference.
 11. The test keeps only the first weight of each stretch where the prices differ. It reports the stretch as one line,
     with the old price and the new. So 50 wrong weights read as one cause.
-12. We run the tests against the rewrite as it is today. Every example passes. The comparison fails for one band, up to
+12. A differential test works for a whole service too. Rather than every weight, we replay requests saved from the
+    old service's traffic. Here are five of them, in a file beside the tests. They hold weights only, nothing about a
+    customer. One is for 480 grams. And one is for 6 kilograms, which the service refuses.
+13. Each build runs as a small web server, the one built into Java. It prices the parcel with its own calculator, and
+    answers with a quote. [pause 600ms] Every quote gets a new random id. So two runs of the same build never give
+    quite the same answer. [pause 600ms] A weight it refuses gets a 400, which means a bad request, with the reason.
+14. The replay starts one build on a free port, inside the test. It sends that build every saved request, keeps each
+    answer, and stops the build. Nothing goes to the real service.
+15. The test replays the saved requests three times. Twice against the old build, and once against the rewrite.
+16. Every answer has a new quote id. So comparing the answers as they are would report every request as different.
+    [pause 600ms] That's why the old build runs twice. Any field that differs between its two runs is noise. Here,
+    that's only the quote id, and the test checks it.
+17. Then the test checks that no saved request gets a different answer from the rewrite, once the noise is left out.
+18. For each request, the test lists the fields where the old and new answers differ. It takes the noise out of that
+    list. Whatever is left is a real difference, reported with the request and both values.
+19. We run the tests against the rewrite as it is today. Every example passes. The comparison fails for one band, up to
     500 grams: 50 weights, from 451 grams to 500, where the rewrite charges 3 pounds 15, not 1 pound 95.
-13. Here is why: in today's price list, the row for up to 500 grams says 450. We check the price list against the
-    printed one, and run the same tests. [pause 1s] The rewrite agrees on every weight.
+    [pause 600ms] The replay fails too, for one saved request: 480 grams, with the same wrong price. The quote ids
+    differ on every request, and the test leaves them out.
+20. Here is why: in today's price list, the row for up to 500 grams says 450. We check the price list against the
+    printed one, and run the same tests. [pause 1s] The rewrite agrees on every weight, and on every saved
+    request.

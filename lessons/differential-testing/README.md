@@ -9,8 +9,8 @@ recorded from production or generated, and lists where they disagree. There are 
 ## Run the example
 
 ```bash
-./gradlew :lessons:differential-testing:test -Pcode=today   # the rewrite as typed today: the comparison finds a gap
-./gradlew :lessons:differential-testing:test                # the corrected rewrite: it agrees on every weight
+./gradlew :lessons:differential-testing:test -Pcode=today   # the rewrite as typed today: 2 of 18 tests fail, the band up to 500 g and the saved request for 480 g
+./gradlew :lessons:differential-testing:test                # the corrected rewrite: all 19 pass, it agrees on every weight and every saved request
 ```
 
 The example prices parcels by weight.
@@ -24,6 +24,13 @@ with one row mistyped.
 - [`OldAndNewAgreeTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/differential/OldAndNewAgreeTest.java)
   is the "after": a parameterised test with one row per band of the post office's price list, comparing old and new
   on every weight in the band, with differences grouped into runs. A failure names its band.
+- [`SavedRequestsAgreeTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/differential/SavedRequestsAgreeTest.java)
+  does the same for a whole service, offline: it replays [requests saved from the old service's traffic](example/src/test/resources/saved-requests.http)
+  against two running builds of [the postage service](example/src/main/java/io/github/fiftieshousewife/undertest/techniques/differential/PostageServer.java),
+  the old and the rewrite, each started inside the test on a free port. Every quote gets a new id, so no two answers
+  are quite the same: the test replays against the old build twice first, and whatever differs between those two
+  runs is noise, left out when the old answers are compared with the new. What is left is a real difference: today,
+  the 480 g request priced at 315p, not 195p.
 
 ## Exercise
 
@@ -37,7 +44,7 @@ differential test compares failures as well as answers.
    the rewrite as typed today with:
 
 ```bash
-./gradlew :lessons:differential-testing:test -Pcode=answer   # the rewrite as typed today: 1 of 18 tests fails, the band up to 500 g; the refusals agree
+./gradlew :lessons:differential-testing:test -Pcode=answer   # the rewrite as typed today: 2 of 19 tests fail, the band up to 500 g and the saved request for 480 g; the refusals agree
 ```
 
 ## Present it
@@ -49,9 +56,11 @@ differential test compares failures as well as answers.
 
 - **Whenever old code is rewritten,** moved to a new platform, or upgraded.
 - **Keep the old version in the tests** until the new one agrees everywhere; then remove both together.
-- **For whole services,** replay recorded traffic against both versions, as the toolkit's technique describes (Keploy,
-  or WireMock recordings compared with ApprovalTests). Not Diffy: it is archived, and its only fork has a
-  non-commercial licence.
+- **For whole services,** replay saved requests against both builds offline, as `SavedRequestsAgreeTest` does and
+  the toolkit's decision guide on [replaying saved requests offline](https://github.com/fiftiesHousewife/under-test/blob/main/decision-guides/0066-differential-tests-replay-saved-requests-offline-and-live-comparison-runs-only-on-read-only-traffic.md)
+  asks, with a second run of the old build to find the noise. Mask personal data before saving a request. Where the
+  service calls others, WireMock recordings stand in for them during the replay, or Keploy records and replays both.
+  Not Diffy: it is archived, and its only fork has a non-commercial licence.
 
 ## On older Java
 

@@ -1,0 +1,6 @@
+# Requests saved from the old postage service's traffic: weights only, nothing about a customer.
+GET /postage?grams=50
+GET /postage?grams=480
+GET /postage?grams=750
+GET /postage?grams=2300
+GET /postage?grams=6000
