@@ -15,9 +15,9 @@ import java.util.stream.Stream;
 
 /*
  * Writes the published site into a folder, adding to what is there: each deck as <id>.html with its voice clips
- * (<id>.deck-voice/) and, when it plays live runs, the asciinema player (vendor/); series.js; the index page; and
- * lessons.html. Where a branding folder is set, the recordings of the company's own slides are published once
- * (branding-voice/), and the decks play them from there.
+ * (<id>.deck-voice/) and, when it plays live runs, the asciinema player (vendor/); series.js; the index page;
+ * lessons.html; and the home page's search: its index, synonyms and matcher. Where a branding folder is set, the
+ * recordings of the company's own slides are published once (branding-voice/), and the decks play them from there.
  */
 final class Site {
 
@@ -45,8 +45,9 @@ final class Site {
             deck(order.get(i).id(), new DeckPage.Place(previous, next, label));
         }
         save("index.html", IndexPage.page(groups));
-        save("lessons.html", LessonsTable.page(CatalogueRows.of(catalogue, repo::hasDeck),
-                lesson -> About.of(repo, lesson), repo.setting("lessonsRepoUrl")));
+        final List<CatalogueRow> rows = CatalogueRows.of(catalogue, repo::hasDeck);
+        save("lessons.html", LessonsTable.page(rows, lesson -> About.of(repo, lesson), repo.setting("lessonsRepoUrl")));
+        SearchIndex.files(repo, rows).forEach(this::save);
         return order.size();
     }
 

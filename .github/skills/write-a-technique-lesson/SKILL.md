@@ -73,6 +73,16 @@ from Maven Central, and where the `javax` names apply; [decision](../../../docs/
 and `./gradlew check` requires the section); **Find out more** (primary sources, and the toolkit's technique rule). Add the lesson to `lessons/README.md`, the
 catalogue (both tables, status "built") and the README's group table.
 
+The lesson's `lesson.yaml` ([its schema](../../../schema/lesson.schema.json)) gives its id, title, the toolkit
+techniques it teaches, its level, the lessons it builds on, and `problems:`, the problems it solves as a reader would
+type or say them, one to a line: three to six short sentences in the reader's words, not the technique's ("a test
+passes on its own and fails when the whole suite runs", "our build takes forty minutes so nobody runs the tests"),
+with no full stop, and none another lesson already gives. The home page's search matches readers' words against them
+([decision](../../../docs/decisions/0045-a-search-matches-a-problem-in-plain-words-to-lessons-offline.md)). Add two
+questions a reader might type, each with the lesson's id, to `lessons/_shared/search-examples.txt`; `./gradlew check`
+fails if the search doesn't find the lesson first. Where a reader's everyday word for something is missing, add it to
+a group in `lessons/_shared/search-synonyms.txt`.
+
 ## 3a. The exercise
 
 Every lesson has one exercise whose answer the build checks

@@ -3,3 +3,9 @@ id: junit-tags
 title: "Tags: fast tests first, slow tests apart"
 techniques: [junit-tags]
 level: beginner
+problems:
+  - our build takes forty minutes so nobody runs the tests
+  - the quick unit tests wait behind slow tests that start a database or server
+  - I want to run only the fast tests on every change
+  - every test run is as slow as the slowest test
+  - the slow tests should run in continuous integration, not on every change

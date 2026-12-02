@@ -12,7 +12,7 @@
     color: var(--ink); display: flex; flex-direction: column; padding: 2.2vh 3vw; gap: 1.6vh; }
   a { color: var(--ink); }
   header { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .5rem 2rem;
-    border-bottom: 2px solid var(--ink); padding-bottom: 1vh; }
+    border-bottom: 2px solid var(--ink); padding-bottom: 1vh; position: relative; }
   h1 { font-size: clamp(1.4rem, 2.6vw, 2.2rem); margin: 0; letter-spacing: -.01em; }
   header p { margin: .2rem 0 0; color: var(--soft); }
   nav { display: flex; gap: 1.4rem; font-weight: 600; }
@@ -39,6 +39,22 @@
   dialog .kit a { color: var(--soft); }
   dialog .close { position: absolute; top: .8rem; right: 1rem; font: 700 1.6rem/1 inherit; background: none;
     border: 0; cursor: pointer; color: var(--ink); }
+  .search { flex: 1 1 18rem; max-width: 30rem; margin: 0; }
+  .search input { width: 100%; font: inherit; color: var(--ink); background: #fbf9f3; border: 1px solid var(--ink);
+    border-radius: 4px; padding: .35rem .6rem; }
+  .search input:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px; }
+  .found { position: absolute; z-index: 5; top: 100%; right: 0; width: min(40rem, 94vw); max-height: 72vh;
+    overflow: auto; margin-top: .5rem; background: #fbf9f3; border: 1px solid var(--rule);
+    border-top: 6px solid var(--ink); border-radius: 4px; padding: .9rem 1.2rem;
+    box-shadow: 0 10px 30px rgba(17, 17, 17, .25); }
+  .found ol { list-style: none; margin: 0; padding: 0; }
+  .found li { padding: .6rem 0; border-top: 1px solid var(--rule); }
+  .found li:first-child { border-top: 0; padding-top: 0; }
+  .found li a { font-weight: 700; font-size: 1.1rem; }
+  .found .why { margin: .2rem 0; }
+  .found .meta { margin: 0; font-size: .85rem; color: var(--soft); text-transform: uppercase; letter-spacing: .04em; }
+  .found mark { background: none; color: inherit; font-weight: 700; border-bottom: 2px solid var(--ink); }
+  .found .none { margin: 0; }
   @media (max-width: 900px) {
     body { height: auto; }
     ol.stages { grid-template-columns: repeat(2, 1fr); grid-auto-rows: auto; }
@@ -52,11 +68,54 @@
     <h1>Testing old Java code</h1>
     <p>A journey in __STAGE_COUNT__ stages, from code a team is afraid to change to code it can change safely. Pick a stage to see its lessons.</p>
   </div>
+  <form class="search" role="search" id="search">
+    <input type="search" id="problem" autocomplete="off" aria-label="Describe your problem"
+      aria-controls="found" placeholder="Describe your problem: tests pass alone and fail together">
+  </form>
   <nav>__START__<a href="lessons.html">Every lesson in one table</a></nav>
+  <div class="found" id="found" role="region" aria-live="polite" aria-label="Lessons that fit" hidden></div>
 </header>
 <ol class="stages">__CARDS__</ol>
 __DIALOGS__
+<script src="search.js"></script>
 <script>
+  (function () {
+    var form = document.getElementById('search'), box = document.getElementById('problem');
+    var found = document.getElementById('found'), ready = null, timer = null;
+    function load() {
+      ready = ready || Promise.all([fetch('search.json').then(function (r) { return r.json(); }),
+        fetch('search-synonyms.txt').then(function (r) { return r.text(); })])
+        .then(function (files) { return LessonSearch.prepare(files[0], files[1]); });
+      return ready;
+    }
+    function result(lesson) {
+      var stage = lesson.stageNumber ? lesson.stageNumber + '. ' + lesson.stage : lesson.stage;
+      return '<li><a href="' + LessonSearch.escape(lesson.deck) + '">' + LessonSearch.escape(lesson.title) + '</a>'
+        + '<p class="why">' + lesson.marked + '</p><p class="meta">' + LessonSearch.escape(stage)
+        + (lesson.level ? ' · ' + LessonSearch.escape(lesson.level) : '') + '</p></li>';
+    }
+    function show() {
+      var question = box.value.trim();
+      if (!question) { found.hidden = true; return; }
+      load().then(function (prepared) {
+        var lessons = LessonSearch.find(prepared, question, 5);
+        found.innerHTML = lessons.length ? '<ol>' + lessons.map(result).join('') + '</ol>'
+          : '<p class="none">No lesson matches those words yet. Try other words, or pick one of the __STAGE_COUNT__ stages below.</p>';
+        found.hidden = false;
+      }, function () {
+        found.innerHTML = '<p class="none">The search could not load its list of lessons. It works when the pages come'
+          + ' from a web server, not opened as files. The __STAGE_COUNT__ stages below still lead to every lesson.</p>';
+        found.hidden = false;
+      });
+    }
+    box.addEventListener('focus', function () { load().catch(function () { return null; }); });
+    box.addEventListener('input', function () { clearTimeout(timer); timer = setTimeout(show, 150); });
+    form.addEventListener('submit', function (event) { event.preventDefault(); show(); });
+    document.addEventListener('keydown', function (event) { if (event.key === 'Escape') { found.hidden = true; } });
+    document.addEventListener('click', function (event) {
+      if (!form.contains(event.target) && !found.contains(event.target)) { found.hidden = true; }
+    });
+  }());
   document.querySelectorAll('[data-open]').forEach(function (card) {
     card.addEventListener('click', function () { document.getElementById(card.dataset.open).showModal(); });
   });

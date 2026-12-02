@@ -36,7 +36,8 @@ final class SiteFixture {
 
     /* Writes the repository under the folder and gives its root. */
     static Path write(final Path root) throws IOException {
-        Files.createDirectories(root.resolve("lessons"));
+        Files.createDirectories(root.resolve("lessons/_shared"));
+        Files.writeString(root.resolve("lessons/_shared/search-synonyms.txt"), "slow long\n");
         Files.write(root.resolve("lessons/CATALOGUE.md"), CATALOGUE);
         Files.writeString(root.resolve("gradle.properties"), "other=1\nlessonsRepoUrl= https://example.com/lessons\n");
         for (final String lesson : BUILT) {

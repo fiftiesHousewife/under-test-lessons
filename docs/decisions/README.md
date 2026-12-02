@@ -62,6 +62,12 @@ below in step when adding a record.
 | [What runs inside a company is kept apart from what voices the decks](0026-what-runs-inside-a-company-is-kept-apart-from-what-makes-videos.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 | [Inside a company, a person records the voice](0027-inside-a-company-a-person-records-the-voice.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 
+## Finding lessons
+
+| Decision | Status |
+|---|---|
+| [A search matches a problem, in plain words, to the lessons that help, on the published site and offline](0045-a-search-matches-a-problem-in-plain-words-to-lessons-offline.md) | accepted |
+
 ## Tools
 
 | Decision | Status |

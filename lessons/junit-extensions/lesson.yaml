@@ -3,3 +3,9 @@ id: junit-extensions
 title: JUnit extensions
 techniques: [repeatable-tests]
 level: intermediate
+problems:
+  - a test passes on its own and fails when the whole suite runs
+  - the tests pass or fail depending on the order they run in
+  - one test changes a shared setting and breaks a later test
+  - a test fails but the real bug is in a different test
+  - every test class repeats the same set-up and clean-up code

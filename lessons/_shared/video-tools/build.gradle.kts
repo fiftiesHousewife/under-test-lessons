@@ -154,6 +154,11 @@ underTest {
 }
 
 // The deck's own script and styles are tested here (DeckListenTest drives deck.js), so a change to them reruns the tests.
+// So is the home page's search, over every lesson's lesson.yaml and the catalogue (SearchExamplesTest), with its
+// synonyms and example questions.
 tasks.test {
     inputs.dir(rootDir.resolve("lessons/_shared/slides")).withPropertyName("sharedSlides")
+    inputs.files(fileTree(rootDir.resolve("lessons")) {
+        include("*/lesson.yaml", "CATALOGUE.md", "_shared/search-*.txt")
+    }).withPropertyName("searchSources")
 }

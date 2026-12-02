@@ -1,0 +1,21 @@
+# The home page's search treats the words on one line as the same word (docs/decisions/0045): everyday words a
+# reader uses for one thing. One group to a line, two words or more, in lower case, one space apart; a word belongs
+# to one group only. The search also matches a word's plain form, so "fails" and "failing" need no line of their own.
+slow long lengthy sluggish ages forever minutes hours
+fast quick speedy
+flaky intermittent intermittently random randomly sometimes unreliable nondeterministic flickering
+fail failure broken break red
+pass green
+legacy old untested inherited
+mock fake stub double mockito
+order sequence
+timeout hang stuck freeze
+supplier service api endpoint dependency
+down unavailable outage offline
+build pipeline ci jenkins
+database db sql
+change refactor refactoring rewrite tidy cleanup
+static singleton
+clock time date
+alone isolation
+suite together others

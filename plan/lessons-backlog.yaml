@@ -152,6 +152,8 @@ items:
     done_when:
       - "Slides such as What is it?, Our example and idea slides like boundaries show a large object in the same hand-drawn style"
       - "The other slides keep their figures"
+    notes: "Dropped: like the objects in the speech bubble, it needs drawn objects from a source the repo's rules rule out."
+    status: "dropped"
   - key: "different-people-in-different-lessons"
     type: "deliverable"
     title: "Different people on the slides in different lessons"
@@ -731,7 +733,8 @@ items:
     done_when:
       - "A person describes their problem in their own words and is shown the techniques and lessons that fit, with why"
       - "It works on the published decks' site, inside a company, without sending anything to an outside service"
-    notes: "Asked for by the lessons owner. To decide: how smart it needs to be (a word index over the techniques and lessons, or matching meaning) and where it runs."
+    notes: "Asked for by the lessons owner. Decided: a word index with each lesson's problems written down, as its decision record says. First step done for six lessons (JUnit extensions, Finding flaky tests, Tags, Replacing hard-wired dependencies, Characterisation tests, Slow and failing dependencies): their problems lists, the lesson checks of them, search.json and the matcher on the home page, synonyms, and example questions the build checks. Next: problems lists for the other lessons (then make the list required), the toolkit technique's needed-when lines in the index, and the search box on the lessons table."
+    decision_record: "docs/decisions/0045-a-search-matches-a-problem-in-plain-words-to-lessons-offline.md"
   - key: "pages-index-to-work-through-every-lesson-with-voice"
     type: "deliverable"
     title: "A Pages index to work through every lesson in order, with voice"

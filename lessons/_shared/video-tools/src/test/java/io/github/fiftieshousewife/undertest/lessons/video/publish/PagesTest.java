@@ -44,7 +44,9 @@ class PagesTest {
                 () -> assertThat(page).contains("<h2>1. Plug the leaks</h2><p class=\"question\">What could leak?</p>"
                         + "<p>Find it.</p><ul>"),
                 () -> assertThat(page).contains("<p class=\"kit\"><b>Techniques:</b> masking."),
-                () -> assertThat(page).contains("<h2>2. Take stock</h2>").doesNotContain("__"));
+                () -> assertThat(page).contains("<h2>2. Take stock</h2>").doesNotContain("__"),
+                () -> assertThat(page).contains("<input type=\"search\" id=\"problem\"", "<script src=\"search.js\">",
+                        "pick one of the 2 stages below"));
     }
 
     @Test

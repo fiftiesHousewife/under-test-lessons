@@ -3,3 +3,9 @@ id: characterisation-tests
 title: Characterisation tests
 techniques: [characterisation-tests]
 level: beginner
+problems:
+  - I need to change old code that has no tests
+  - nobody knows exactly what this code does any more
+  - I'm afraid a tidy-up will quietly change what the code does
+  - the existing tests only check that something was printed
+  - I want to clean up legacy code without breaking it

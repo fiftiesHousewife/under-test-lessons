@@ -48,6 +48,18 @@
         "pattern": "^[a-z0-9-]+$"
       },
       "description": "Lessons worth doing first: their folder names, under lessons/."
+    },
+    "problems": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 6,
+      "uniqueItems": true,
+      "items": {
+        "type": "string",
+        "minLength": 10,
+        "maxLength": 100
+      },
+      "description": "The problems the lesson solves, as a reader would type or say them, in their words, not the technique's: three to six short sentences, one to a line, such as \"a test passes on its own and fails with the others\". The published site's search matches a reader's words against them (docs/decisions/0045). Optional while lessons gain their lists; required once every lesson has one. The lesson checks also fail on a sentence that is more than one sentence, ends with a full stop, or another lesson already gives."
     }
   }
 }

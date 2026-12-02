@@ -3,3 +3,9 @@ id: replacing-hard-wired-dependencies
 title: Replacing hard-wired dependencies
 techniques: [refactoring-for-testability]
 level: beginner
+problems:
+  - I can't test this class because it creates its own database connection
+  - the code calls a singleton or a static method I can't swap out
+  - the code reads the system clock, so the result changes from day to day
+  - my test calls the real payment service or a live web service
+  - the class creates what it needs with new inside its methods

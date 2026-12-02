@@ -4,3 +4,9 @@ title: Slow and failing dependencies
 techniques: [recorded-http-responses]
 level: intermediate
 buildsOn: [outside-in-http-tests]
+problems:
+  - a slow supplier service holds up every page that calls it
+  - the service we call stops answering and our code hangs for ever
+  - we never test what happens when another service is down
+  - a dropped connection shows the customer an error page
+  - our HTTP client has no timeout

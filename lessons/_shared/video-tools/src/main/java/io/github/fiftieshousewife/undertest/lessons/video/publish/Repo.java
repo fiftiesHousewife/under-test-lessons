@@ -52,6 +52,11 @@ final class Repo {
         return root.resolve("lessons/_shared/slides/figures");
     }
 
+    /* The search's synonym groups, published beside its index. */
+    Path searchSynonyms() {
+        return root.resolve("lessons/_shared/search-synonyms.txt");
+    }
+
     boolean hasDeck(final String lesson) {
         return Files.isRegularFile(deck(lesson));
     }

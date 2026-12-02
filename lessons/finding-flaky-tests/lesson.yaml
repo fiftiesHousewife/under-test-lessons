@@ -3,3 +3,9 @@ id: finding-flaky-tests
 title: Finding flaky tests
 techniques: [repeatable-tests]
 level: beginner
+problems:
+  - a test fails now and then and passes when we run it again
+  - the tests pass on my laptop and fail on the build server
+  - the team reruns the build until it goes green
+  - a test sleeps for a second and hopes the background work is done
+  - tests that check emails or background jobs fail at random

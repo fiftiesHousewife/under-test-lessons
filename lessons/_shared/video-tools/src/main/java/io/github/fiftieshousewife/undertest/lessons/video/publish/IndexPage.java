@@ -8,7 +8,9 @@ import java.util.stream.IntStream;
 /*
  * The index page: the journey's stages on one screen, a card each with its number, name, question and how many lessons
  * it has. A card opens a lightbox with what the catalogue says of the stage and its lessons, each a link to its deck.
- * A group that asks no question ("Start here") becomes a link in the header.
+ * A group that asks no question ("Start here") becomes a link in the header. The header also holds the search
+ * (SearchIndex): a reader describes a problem, and the lessons that fit open in a panel over the stages, or, where
+ * none does, a line pointing at the stages.
  */
 final class IndexPage {
 

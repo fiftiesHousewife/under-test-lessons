@@ -1,0 +1,18 @@
+# Questions a reader might type into the home page's search, each with the lesson it must find first, or "none" where
+# it must find nothing and point at the stages (docs/decisions/0045). The build runs every one against the published
+# search index: a change to a lesson's problems, title or the synonyms that breaks one fails the build.
+# question | lesson
+tests depend on the order they run in | junit-extensions
+my test only fails when I run it with the rest of the suite | junit-extensions
+one test leaves a setting changed and breaks the next one | junit-extensions
+intermittent test failures in CI | finding-flaky-tests
+a test that randomly fails and passes on a rerun | finding-flaky-tests
+the build is too slow | junit-tags
+how do I run just the quick tests on every change | junit-tags
+how can I mock a static method or a singleton | replacing-hard-wired-dependencies
+this class can't be tested because it makes its own database connection | replacing-hard-wired-dependencies
+changing legacy code that has no tests | characterisation-tests
+what does this old code actually do | characterisation-tests
+what happens when the supplier is down | slow-and-failing-dependencies
+my HTTP call hangs because there is no timeout | slow-and-failing-dependencies
+how do I bake sourdough bread | none

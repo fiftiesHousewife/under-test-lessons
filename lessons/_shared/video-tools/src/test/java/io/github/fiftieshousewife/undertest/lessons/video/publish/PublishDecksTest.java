@@ -47,7 +47,10 @@ class PublishDecksTest {
                 () -> assertThat(out.resolve("characterisation-tests.deck-voice")).doesNotExist(),
                 () -> assertThat(Files.readString(out.resolve("series.js"))).contains("Next lesson ›"),
                 () -> assertThat(out.resolve("index.html")).isRegularFile(),
-                () -> assertThat(out.resolve("lessons.html")).isRegularFile());
+                () -> assertThat(out.resolve("lessons.html")).isRegularFile(),
+                () -> assertThat(Files.readString(out.resolve("search.json"))).contains("\"id\": \"masking\""),
+                () -> assertThat(out.resolve("search-synonyms.txt")).hasContent("slow long"),
+                () -> assertThat(Files.readString(out.resolve("search.js"))).contains("LessonSearch"));
     }
 
     @AfterEach
