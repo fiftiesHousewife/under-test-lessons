@@ -1,6 +1,6 @@
 {"version": 2, "width": 102, "height": 7, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:real-databases-in-tests:test"}
 [0.0, "o", "$ ./gradlew :lessons:real-databases-in-tests:test\r\n"]
-[11.207, "o", "RealPostgresTest > customersWhoNeverOrderedComeFirst() \u001b[32mPASSED\u001b[0m\r\n"]
-[11.515, "o", "InMemoryDatabaseTest > customersWhoNeverOrderedComeFirst() \u001b[32mPASSED\u001b[0m\r\n"]
-[11.525, "o", "PostgresNullOrderingAnswerTest > customersWhoNeverOrderedComeFirstWhenNullsSortAsOnPostgres() \u001b[32mPASSED\u001b[0m\r\n"]
-[11.737, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]
+[6.843, "o", "RealPostgresTest > customersWhoNeverOrderedComeFirst() \u001b[32mPASSED\u001b[0m\r\n"]
+[7.052, "o", "InMemoryDatabaseTest > customersWhoNeverOrderedComeFirst() \u001b[32mPASSED\u001b[0m\r\n"]
+[7.062, "o", "PostgresNullOrderingAnswerTest > customersWhoNeverOrderedComeFirstWhenNullsSortAsOnPostgres() \u001b[32mPASSED\u001b[0m\r\n"]
+[7.173, "o", "\u001b[1mAll 3 tests passed.\u001b[0m\r\n"]
