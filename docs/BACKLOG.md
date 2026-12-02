@@ -9,7 +9,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #2 | [Review every lesson's deck, with its voice and clips](https://github.com/fiftiesHousewife/under-test-lessons/issues/2) | deliverable | Lessons Owner | person | – |
-| #99 | [Slides about a thing show it drawn in the speech bubble](https://github.com/fiftiesHousewife/under-test-lessons/issues/99) | deliverable | Lessons Owner | ai | – |
 | #9 | [Large hand-drawn objects on the slides about the subject](https://github.com/fiftiesHousewife/under-test-lessons/issues/9) | deliverable | Lessons Owner | ai | – |
 | #10 | [Different people on the slides in different lessons](https://github.com/fiftiesHousewife/under-test-lessons/issues/10) | deliverable | Lessons Owner | ai | – |
 
@@ -18,7 +17,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #115 | [Lesson: checks after release](https://github.com/fiftiesHousewife/under-test-lessons/issues/115) | deliverable | Lessons Owner | ai | – |
-| #58 | [Lesson: recording current behaviour from real traffic, with Keploy](https://github.com/fiftiesHousewife/under-test-lessons/issues/58) | deliverable | Lessons Owner | ai | – |
 | #33 | [Lesson: stand-in commands for shell scripts](https://github.com/fiftiesHousewife/under-test-lessons/issues/33) | deliverable | Lessons Owner | ai | – |
 | #34 | [Lesson: checking what batch scripts write](https://github.com/fiftiesHousewife/under-test-lessons/issues/34) | deliverable | Lessons Owner | ai | – |
 | #35 | [Lesson: running script tests in CI](https://github.com/fiftiesHousewife/under-test-lessons/issues/35) | deliverable | Lessons Owner | ai | – |
@@ -30,7 +28,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 |---|---|---|---|---|---|
 | #63 | [Differential testing also replays saved requests offline against two running builds](https://github.com/fiftiesHousewife/under-test-lessons/issues/63) | deliverable | Lessons Owner | ai | – |
 | #102 | [The masking lesson says what the EDPS v SRB ruling does and doesn't change](https://github.com/fiftiesHousewife/under-test-lessons/issues/102) | deliverable | Lessons Owner | person | – |
-| #93 | [Notes the review asked for in lessons](https://github.com/fiftiesHousewife/under-test-lessons/issues/93) | deliverable | Lessons Owner | ai | – |
 | #42 | [Lessons for the tools the toolkit names that none uses yet](https://github.com/fiftiesHousewife/under-test-lessons/issues/42) | deliverable | Lessons Owner | ai | – |
 | #43 | [Lesson examples get the toolkit's assessment files and connection lists](https://github.com/fiftiesHousewife/under-test-lessons/issues/43) | deliverable | Lessons Owner | ai | – |
 
@@ -39,13 +36,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #45 | [A search that helps people find the right technique](https://github.com/fiftiesHousewife/under-test-lessons/issues/45) | deliverable | Lessons Owner | ai | – |
-| #47 | [Learning paths by role](https://github.com/fiftiesHousewife/under-test-lessons/issues/47) | deliverable | Lessons Owner | ai | – |
-
-## [Companies make the lessons their own without recording anything](https://github.com/fiftiesHousewife/under-test-lessons/issues/49)
-
-| | Item | Type | Owner | Done by | Waiting on |
-|---|---|---|---|---|---|
-| #70 | [CI proves the inside copy builds with only a company's Maven repository](https://github.com/fiftiesHousewife/under-test-lessons/issues/70) | deliverable | Lessons Owner | ai | – |
 
 ## [This repo keeps itself in order: its checks, sync, CI and tools](https://github.com/fiftiesHousewife/under-test-lessons/issues/51)
 
@@ -59,7 +49,11 @@ Work decided against, kept in the backlog file as a record.
 
 - [Deck clips record only the scenes that changed, in one session per lesson](https://github.com/fiftiesHousewife/under-test-lessons/issues/113): Dropped: decks play live runs from casts, kept by the capture step, not recorded clips (decision 0035).
 - [Lesson: AI-drafted tests, judged by mutation testing](https://github.com/fiftiesHousewife/under-test-lessons/issues/108): Dropped: judging tests from any source, AI included, is what the mutation testing lesson already teaches, and AI-drafted tests aren't a testing technique of their own.
+- [Lesson: recording current behaviour from real traffic, with Keploy](https://github.com/fiftiesHousewife/under-test-lessons/issues/58): Dropped: Keploy is a native install, not on Maven Central, and partly closed source, against the rule that tools come from Maven Central. Before: hand-written approval tests miss calls the service makes. After: keploy record -c "java -jar app.jar", run once, gives test cases and stand-ins; keploy test replays them against today's code and a changed one. Keploy runs natively on Windows and Apple-silicon macOS as an ordinary user, with no admin rights, WSL or Docker; there it fully understands HTTP and HTTPS, MySQL and MongoDB, while PostgreSQL, Redis and Kafka are captured only as raw bytes. Its core is Apache-2.0, but some protocol components aren't open source. Inside a company its binary comes through the company's own copy (see Every lesson works inside a company). Removing personal data follows the toolkit's research report on capturing and masking black-box data. Waits on the toolkit's keploy-trial-on-a-pilot-application item.
 - [Lesson: AI-written tests that pass the acceptance check](https://github.com/fiftiesHousewife/under-test-lessons/issues/32): Dropped: judging tests from any source, AI included, is what the mutation testing lesson teaches; AI-written tests aren't a technique of their own. Waits for the toolkit's acceptance check.
+- [Learning paths by role](https://github.com/fiftiesHousewife/under-test-lessons/issues/47): Dropped: the lessons owner doesn't want learning paths by role.
+- [CI proves the inside copy builds with only a company's Maven repository](https://github.com/fiftiesHousewife/under-test-lessons/issues/70): Dropped: the lessons owner doesn't want this CI job.
+- [Slides about a thing show it drawn in the speech bubble](https://github.com/fiftiesHousewife/under-test-lessons/issues/99): Dropped: its plan needs a Node script and icons from npm, against the rules that tools are Java and come from Maven Central.
 - [Diagrams are drawn in Excalidraw and exported in the build](https://github.com/fiftiesHousewife/under-test-lessons/issues/100): Dropped: decision 0042 replaced it; test maps are generated from a text file, hand-drawn in look, in every lesson.
 - [Render every lesson's video in the black-and-white look](https://github.com/fiftiesHousewife/under-test-lessons/issues/3): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
 - [Render videos in CI and publish them with each release](https://github.com/fiftiesHousewife/under-test-lessons/issues/12): Overtaken: the voiced decks, with their live runs as clips, replace each lesson's full video.
