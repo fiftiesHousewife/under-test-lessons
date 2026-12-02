@@ -15,4 +15,9 @@ changing legacy code that has no tests | characterisation-tests
 what does this old code actually do | characterisation-tests
 what happens when the supplier is down | slow-and-failing-dependencies
 my HTTP call hangs because there is no timeout | slow-and-failing-dependencies
+junit tags | junit-tags
+temporary folder | junit-temporary-folders
+mutation testing with pit | mutation-testing
+keeping the layers apart with ArchUnit | architecture-rules
+replaying wiremock recordings | recorded-http-responses
 how do I bake sourdough bread | none

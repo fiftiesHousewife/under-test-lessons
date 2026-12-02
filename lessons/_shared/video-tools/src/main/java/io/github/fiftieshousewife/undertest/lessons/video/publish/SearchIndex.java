@@ -8,7 +8,8 @@ import java.util.stream.Collectors;
 
 /*
  * The home page's search (docs/decisions/0045): search.json, each built lesson with what a reader's words are matched
- * against (its title, its stage and the stage's question, its level, its tools, and the problems it solves, from its
+ * against (its title, its stage and the stage's question, its level, its tools, what the catalogue says it shows,
+ * and the problems it solves, from its
  * lesson.yaml, an empty list where it has none yet); the synonym groups, search-synonyms.txt; and the matcher,
  * search.js. The toolkit technique's "needed when" lines are left for a later step.
  */
@@ -38,7 +39,8 @@ final class SearchIndex {
         return "{" + field("id", id) + ", " + field("title", row.lesson().name()) + ", " + field("deck", id + ".html#1")
                 + ", \"stageNumber\": " + row.stage().number() + ", " + field("stage", row.stage().title()) + ", "
                 + field("question", Text.plain(row.stage().question())) + ", " + field("level", about.level()) + ", "
-                + field("tools", Text.plain(row.cells().tools())) + ", \"problems\": ["
+                + field("tools", Text.plain(row.cells().tools())) + ", "
+                + field("about", Text.plain(row.cells().shows())) + ", \"problems\": ["
                 + problems.stream().map(SearchIndex::quoted).collect(Collectors.joining(", ")) + "]}";
     }
 

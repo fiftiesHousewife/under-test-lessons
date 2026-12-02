@@ -47,7 +47,8 @@ class SearchIndexTest {
                         .endsWith("]}\n"),
                 () -> assertThat(json).contains("{\"id\": \"masking\", \"title\": \"Masking\", \"deck\": "
                         + "\"masking.html#1\", \"stageNumber\": 1, \"stage\": \"Plug the leaks\", \"question\": "
-                        + "\"What could leak?\", \"level\": \"intermediate\", \"tools\": \"Logbook\", \"problems\": "
+                        + "\"What could leak?\", \"level\": \"intermediate\", \"tools\": \"Logbook\", \"about\": "
+                        + "\"hides data\", \"problems\": "
                         + "[\"our logs show customers' card numbers\", \"a test: \\\"quoted\\\"\", \"it's private\"]}"),
                 () -> assertThat(json).contains("\"id\": \"mutation\"", "\"problems\": []}"));
     }

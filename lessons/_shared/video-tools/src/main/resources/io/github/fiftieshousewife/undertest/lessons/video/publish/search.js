@@ -12,9 +12,11 @@ var LessonSearch = (function () {
     + 'he she his her what which who how why when where do does did doing done can cant could would should will wont '
     + 'may might must not no dont doesnt didnt isnt arent wasnt has have had having get gets got just very too also '
     + 'any some all each every one about up out over own same such more most way want need help please make makes '
-    + 'made thing things really still yet even lot lots keep keeps').split(' '));
-  const WEIGHTS = { problem: 3, title: 2, question: 2, tools: 1, stage: 1 };
+    + 'made thing things really still yet even lot lots keep keeps use uses used using').split(' '));
+  const WEIGHTS = { problem: 3, title: 2, question: 2, about: 1.5, tools: 1.5, stage: 1 };
   const SYNONYM = 0.75;
+  const START_OF_A_WORD = 0.6;
+  const SHORTEST_START = 4;
   const CLOSE_TO_BEST = 0.4;
 
   // A word's plain form, so "fails", "failed" and "failing" match "fail".
@@ -41,8 +43,10 @@ var LessonSearch = (function () {
     return (text || '').toLowerCase().replace(/['’]/g, '').match(/[a-z0-9]+/g) || [];
   }
 
-  function field(kind, text) {
-    return { kind: kind, text: text || '', weight: WEIGHTS[kind], stems: new Set(words(text).map(stem)) };
+  // A field to match: the text shown, and its words; a title also matches the words of its lesson's id.
+  function field(kind, text, alsoMatching) {
+    const all = words(text).concat(words(alsoMatching));
+    return { kind: kind, text: text || '', weight: WEIGHTS[kind], stems: new Set(all.map(stem)) };
   }
 
   // The index and the synonym groups, ready to search.
@@ -54,8 +58,9 @@ var LessonSearch = (function () {
     });
     const lessons = index.lessons.map(lesson => ({
       lesson: lesson,
-      fields: (lesson.problems || []).map(sentence => field('problem', sentence)).concat([field('title', lesson.title),
-        field('question', lesson.question), field('tools', lesson.tools), field('stage', lesson.stage)])
+      fields: (lesson.problems || []).map(sentence => field('problem', sentence)).concat([field('title', lesson.title, lesson.id.replace(/-/g, ' ')),
+        field('question', lesson.question), field('about', lesson.about), field('tools', lesson.tools),
+        field('stage', lesson.stage)])
     }));
     return { lessons: lessons, groups: groups };
   }
@@ -71,11 +76,19 @@ var LessonSearch = (function () {
     });
   }
 
+  // How well a field holds the word: itself, a synonym, or a longer word it starts ("postgres" in "postgresql").
   function hit(f, term) {
     if (f.stems.has(term.word)) {
       return 1;
     }
-    return term.others.some(other => f.stems.has(other)) ? SYNONYM : 0;
+    if (term.others.some(other => f.stems.has(other))) {
+      return SYNONYM;
+    }
+    return startsAWord(f, term.word) ? START_OF_A_WORD : 0;
+  }
+
+  function startsAWord(f, word) {
+    return word.length >= SHORTEST_START && [...f.stems].some(stem => stem.length > word.length && stem.startsWith(word));
   }
 
   // A lesson's score: each word at its best field, plus the one field that matched most of the question.
@@ -96,6 +109,11 @@ var LessonSearch = (function () {
     const matched = new Set();
     asked.forEach(term => [term.word].concat(term.others).filter(word => f.stems.has(word)).forEach(word => {
       matched.add(word);
+    }));
+    asked.filter(term => term.word.length >= SHORTEST_START).forEach(term => f.stems.forEach(stem => {
+      if (stem.startsWith(term.word)) {
+        matched.add(stem);
+      }
     }));
     return text.split(/([A-Za-z0-9'’]+)/).map((part, i) => {
       const word = stem(part.toLowerCase().replace(/['’]/g, ''));

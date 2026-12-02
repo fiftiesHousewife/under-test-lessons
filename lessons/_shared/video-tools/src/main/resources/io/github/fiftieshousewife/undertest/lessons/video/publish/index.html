@@ -98,7 +98,7 @@ __DIALOGS__
       var question = box.value.trim();
       if (!question) { found.hidden = true; return; }
       load().then(function (prepared) {
-        var lessons = LessonSearch.find(prepared, question, 5);
+        var lessons = LessonSearch.find(prepared, question, 8);
         found.innerHTML = lessons.length ? '<ol>' + lessons.map(result).join('') + '</ol>'
           : '<p class="none">No lesson matches those words yet. Try other words, or pick one of the __STAGE_COUNT__ stages below.</p>';
         found.hidden = false;
