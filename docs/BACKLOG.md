@@ -26,7 +26,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
-| #63 | [Differential testing also replays saved requests offline against two running builds](https://github.com/fiftiesHousewife/under-test-lessons/issues/63) | deliverable | Lessons Owner | ai | – |
 | #102 | [The masking lesson says what the EDPS v SRB ruling does and doesn't change](https://github.com/fiftiesHousewife/under-test-lessons/issues/102) | deliverable | Lessons Owner | person | – |
 | #42 | [Lessons for the tools the toolkit names that none uses yet](https://github.com/fiftiesHousewife/under-test-lessons/issues/42) | deliverable | Lessons Owner | ai | – |
 | #43 | [Lesson examples get the toolkit's assessment files and connection lists](https://github.com/fiftiesHousewife/under-test-lessons/issues/43) | deliverable | Lessons Owner | ai | – |
