@@ -63,25 +63,25 @@ Say: Here's what the weak tests cover. The stock client is inside the frame, wit
 
 ## intro: What the strong tests cover
 - The same stock client and HTTP client as the weak tests
-- WireMock answers late, or breaks the connection
+- WireMock answers late, trickles the answer in, or breaks the connection
 - The test allows the shop 3 seconds
 Picture: plug
 Say: Now the strong tests. They cover the same code as the weak tests: the stock client, and Java's HTTP client. This
-  time, WireMock answers 5 seconds late, or breaks the connection. The test allows the shop 3 seconds, and expects a
-  clear answer: supplier unavailable. A client with no timeout can't give one.
+  time, WireMock answers 5 seconds late, sends the answer a little at a time, or breaks the connection. The test allows
+  the shop 3 seconds, and expects a clear answer: supplier unavailable. A client with no timeout can't give one.
 
 Include: how-we-build
 
 ## closing: When to test failing dependencies
 - For every call your code makes to a service it doesn't own
 - In discovery: find each call with no timeout, and decide what it should do
-- Then a test per fault: too slow, a dropped connection, a broken answer
+- Then a test per fault: too slow, trickling in, a dropped connection, a broken answer
 - Keep the delays short, so the tests stay fast
 Picture: map
 Say: When should you test slow and failing dependencies? [pause 1600ms] For every call your code makes to a service it
   doesn't own. While you are still finding your way round old code, look for each call with no timeout, and agree what
-  it should do when the other side fails. Then write a test for each fault: too slow, a dropped connection, and a broken
-  answer. Keep the delays short, so the tests stay fast.
+  it should do when the other side fails. Then write a test for each fault: too slow, an answer that trickles in, a
+  dropped connection, and a broken answer. Keep the delays short, so the tests stay fast.
 
 ## closing: Where it came from, and what comes next
 - Timeouts and circuit breakers: stability patterns from Michael Nygard's book Release It!

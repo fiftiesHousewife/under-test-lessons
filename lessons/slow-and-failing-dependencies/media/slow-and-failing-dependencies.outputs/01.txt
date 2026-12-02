@@ -15,4 +15,6 @@ SupplierFaultTest > brokenConnectionSaysTheSupplierIsUnavailable(Fault) > [3] fa
      but was: "UncheckedIOException: java.io.IOException: Illegal character in chunk size: 108"
 SupplierFaultTest > slowSupplierCostsTheShopOneTimeout() FAILED
     org.opentest4j.AssertionFailedError: the shop kept the customer waiting for the supplier ==> execution timed out after 3000 ms
-6 tests completed, 4 failed
+SupplierFaultTest > answerThatTricklesInCostsTheShopOneLimit() FAILED
+    org.opentest4j.AssertionFailedError: the shop kept the customer waiting for the supplier ==> execution timed out after 3000 ms
+7 tests completed, 5 failed

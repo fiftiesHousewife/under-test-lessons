@@ -1,12 +1,17 @@
 ---
-status: accepted
+status: deprecated
 decision-makers: Lessons maintainers
 group: Videos and slides
 ---
 
 # Slides about a thing show it drawn in the speech bubble, and more people come from Open Doodles
 
-**Decided by:** Lessons maintainers · **Status:** accepted
+**Decided by:** Lessons maintainers · **Status:** deprecated
+
+> Deprecated: the objects in the speech bubble were dropped. The plan needs a Node script and icons from npm, which
+> the later decision that
+> [tools are Java Gradle tasks](0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md), and the rule
+> that tools come from Maven Central, rule out.
 
 ## Context and Problem Statement
 

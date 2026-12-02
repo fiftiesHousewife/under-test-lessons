@@ -25,16 +25,23 @@ closing slides have their own narration, in
 9. The test allows the shop 3 seconds, and stops it there if it's still waiting. So a shop with no timeout can't hang
    the build. Within that time, the shop must say the supplier is unavailable, because no answer came
    within half a second.
-10. The second strong test runs 3 times, once for each fault: a connection reeset, [pause 400ms] an empty response,
+10. The second strong test sends the whole answer, but slowly. WireMock says OK at once, then sends the rest a few
+    letters at a time, over 5 seconds. Within the same 3 seconds, the shop must say the supplier is unavailable,
+    because the whole answer didn't arrive within a second.
+11. The third strong test runs 3 times, once for each fault: a connection reeset, [pause 400ms] an empty response,
     [pause 400ms] and an OK status followed by garbage.
-11. Each time, WireMock breaks the connection with that fault. And every time, within the same 3 seconds, the shop
+12. Each time, WireMock breaks the connection with that fault. And every time, within the same 3 seconds, the shop
     must say, supplier unavailable, because the connection failed.
-12. We run the tests against today's code. The weak tests pass. The 4 strong tests fail. The slow supplier kept the
-    shop waiting past its 3 seconds. And each broken connection came back as an exception, not as a clear answer. In
-    the shop, one slow supplier would hold up every page that calls it.
-13. Now the fixed client. Its HTTP client gets a connect timeout, a limit on how long to wait for the supplier to pick
+13. We run the tests against today's code. The weak tests pass. The 5 strong tests fail. The slow supplier, and the
+    answer that trickled in, kept the shop waiting past its 3 seconds. And each broken connection came back as an
+    exception, not as a clear answer. In the shop, one slow supplier would hold up every page that calls it.
+14. Now the fixed client. Its HTTP client gets a connect timeout, a limit on how long to wait for the supplier to pick
     up. Here, the tests give it half a second.
-14. Each request gets a response timeout as well, a limit on how long to wait for the answer. That's half a second too.
-15. Last, the fallbacks. A timeout becomes supplier unavailable, saying which limit ran out, and how long the shop
-    waited. Any other failed connection, or an answer it can't read, becomes supplier unavailable too, with the
-    reason. We run the same tests. [pause 1s] Every test passes, and none of them waits more than a second.
+15. Each request gets a response timeout as well, a limit on how long to wait for the answer to start. That's half a
+    second too.
+16. But Java stops counting that limit once the answer starts. An answer that trickles in could still take for ever. So
+    the client sends the request, then waits for the whole answer for both limits together, one second here. If the
+    answer isn't all in by then, the client gives up on it.
+17. Last, the fallbacks. A limit that runs out becomes supplier unavailable, saying which limit it was, and how long.
+    Any other failed connection, or an answer it can't read, becomes supplier unavailable too, with the reason. We run
+    the same tests. [pause 1s] Every test passes, and none of them waits much more than a second.

@@ -18,8 +18,9 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 
 /*
- * AFTER: WireMock makes the supplier fail on demand: an answer five seconds late, a connection reset, an empty answer,
- * a broken one. Each test checks the shop answers within 3 seconds, with a clear "supplier unavailable".
+ * AFTER: WireMock makes the supplier fail on demand: an answer five seconds late, an answer that trickles in over five
+ * seconds, a connection reset, an empty answer, a broken one. Each test checks the shop answers within 3 seconds, with
+ * a clear "supplier unavailable".
  */
 class SupplierFaultTest {
 
@@ -45,6 +46,14 @@ class SupplierFaultTest {
         supplier.stubFor(get(urlEqualTo("/stock/KETTLE-2")).willReturn(okJson("{\"units\": 12}").withFixedDelay(5000)));
         final String outcome = assertTimeoutPreemptively(THREE_SECONDS, this::askForKettles, WAITED_TOO_LONG);
         assertThat(outcome).isEqualTo("supplier unavailable: no answer within 500 ms");
+    }
+
+    @Test
+    void answerThatTricklesInCostsTheShopOneLimit() {
+        supplier.stubFor(get(urlEqualTo("/stock/KETTLE-2"))
+                .willReturn(okJson("{\"sku\": \"KETTLE-2\", \"units\": 12}").withChunkedDribbleDelay(30, 5000)));
+        final String outcome = assertTimeoutPreemptively(THREE_SECONDS, this::askForKettles, WAITED_TOO_LONG);
+        assertThat(outcome).isEqualTo("supplier unavailable: no whole answer within 1000 ms");
     }
 
     @ParameterizedTest

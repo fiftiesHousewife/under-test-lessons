@@ -15,8 +15,10 @@ SupplierFaultTest > brokenConnectionSaysTheSupplierIsUnavailable(Fault) > [3] fa
      but was: "UncheckedIOException: java.io.IOException: Illegal character in chunk size: 108"
 SupplierFaultTest > slowSupplierCostsTheShopOneTimeout() FAILED
     org.opentest4j.AssertionFailedError: the shop kept the customer waiting for the supplier ==> execution timed out after 3000 ms
+SupplierFaultTest > answerThatTricklesInCostsTheShopOneLimit() FAILED
+    org.opentest4j.AssertionFailedError: the shop kept the customer waiting for the supplier ==> execution timed out after 3000 ms
 RandomDataAnswerTest > randomDataSaysTheSupplierIsUnavailable() FAILED
     org.opentest4j.AssertionFailedError:
     expected: "supplier unavailable: the connection failed"
      but was: "UncheckedIOException: java.io.IOException: parsing HTTP/1.1 status line, receiving [lskdu018973t09sylgasjkfg1][]'./.sdlv], parser state [STATUS_LINE]"
-7 tests completed, 5 failed
+8 tests completed, 6 failed
