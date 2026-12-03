@@ -6,7 +6,10 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.regex.Pattern;
 
-/* Text files as the voice review reads and writes them: UTF-8, read and written whole. */
+/*
+ * Text files as the voice review reads and writes them: UTF-8, read and written whole, with \n line endings, whatever
+ * line endings a checkout gave them (as Python reads text).
+ */
 final class ReviewText {
 
     private static final Pattern WHITESPACE = Pattern.compile("\\s+", Pattern.UNICODE_CHARACTER_CLASS);
@@ -16,7 +19,7 @@ final class ReviewText {
 
     static String read(final Path file) {
         try {
-            return Files.readString(file);
+            return Files.readString(file).replace("\r\n", "\n");
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

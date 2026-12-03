@@ -36,9 +36,9 @@ final class KokoroVoice implements Phonemizer, Speaker {
     }
 
     /* The helper as the repository sets it up: the voice's own Python, from build/voice. */
-    static KokoroVoice in(final Path root) {
-        return new KokoroVoice(List.of(root.resolve("build/voice/venv/bin/python").toString(),
-                root.resolve("production/voice-review/voice_helper.py").toString()));
+    static KokoroVoice in(final ReviewFiles files) {
+        return new KokoroVoice(List.of(files.voicePython().toString(),
+                files.root().resolve("production/voice-review/voice_helper.py").toString()));
     }
 
     @Override
@@ -62,7 +62,7 @@ final class KokoroVoice implements Phonemizer, Speaker {
         }
         try {
             requests.write(Json.compact(request));
-            requests.newLine();
+            requests.write('\n');
             requests.flush();
             final String line = replies.readLine();
             if (line != null) {

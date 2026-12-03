@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.lessons.video;
 
 import java.nio.file.Path;
+import java.util.Locale;
 
 /*
  * The files the voice review reads and writes, from the repository's root: the review's own folder in build (the
@@ -34,7 +35,13 @@ record ReviewFiles(Path root) {
 
     /* What reads text files into WAV files, as the decks are voiced: speak-kokoro.py, in the voice's Python. */
     Path voicePython() {
-        return root.resolve("build/voice/venv/bin/python");
+        return venvPython(root.resolve("build/voice/venv"), System.getProperty("os.name"));
+    }
+
+    /* A Python environment's own Python: Scripts\python.exe on Windows, bin/python elsewhere. */
+    static Path venvPython(final Path venv, final String system) {
+        return system.toLowerCase(Locale.ROOT).contains("windows") ? venv.resolve("Scripts").resolve("python.exe")
+                : venv.resolve("bin").resolve("python");
     }
 
     Path speakScript() {

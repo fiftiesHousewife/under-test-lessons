@@ -29,7 +29,7 @@ public final class VoiceReview {
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
-        final KokoroVoice voice = KokoroVoice.in(files.root());
+        final KokoroVoice voice = KokoroVoice.in(files);
         final var routes = new ReviewRoutes(files, new ReviewRoutes.KokoroParts(voice, voice), Clock.systemUTC());
         new VoiceReviewServer(files, routes).start(port);
         log.info("Voice review: http://localhost:{}/", port);

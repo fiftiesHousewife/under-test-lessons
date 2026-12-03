@@ -6,19 +6,17 @@ import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 import java.io.UncheckedIOException;
+import java.net.URISyntaxException;
 import java.nio.file.Path;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
-/* The link to the voice, with a shell script standing in for voice_helper.py. */
+/* The link to the voice, with a Java stand-in for voice_helper.py. */
 class KokoroVoiceTest {
 
     @Test
-    void asksTheHelperAndRemembersWhatItSaid() {
-        final KokoroVoice voice = helper("""
-                read line; echo '{"sounds": "ˈkɛtəl"}'
-                read line; echo '{"wav": "x.wav"}'
-                read line; echo '{"sounds": "other"}'""");
+    void asksTheHelperAndRemembersWhatItSaid() throws URISyntaxException {
+        final KokoroVoice voice = new KokoroVoice(StandInVoiceHelper.command(StandInVoiceHelper.ANSWERS));
 
         assertAll(
                 () -> assertThat(voice.phonemize("kettle")).isEqualTo("ˈkɛtəl"),
@@ -28,24 +26,27 @@ class KokoroVoiceTest {
     }
 
     @Test
-    void theHelpersErrorAndItsStoppingAreErrorsHere() {
-        final KokoroVoice voice = helper("read line; echo '{\"error\": \"no voice\"}'");
+    void theHelpersErrorAndItsStoppingAreErrorsHere() throws URISyntaxException {
+        final KokoroVoice voice = new KokoroVoice(StandInVoiceHelper.command(StandInVoiceHelper.FAILS));
 
         assertAll(
                 () -> assertThatIllegalStateException().isThrownBy(() -> voice.phonemize("a"))
                         .withMessage("no voice"),
                 () -> assertThatIllegalStateException().isThrownBy(() -> voice.phonemize("b"))
                         .withMessageContaining("the voice stopped"),
-                () -> assertThatThrownBy(() -> new KokoroVoice(List.of("/no/such/voice")).phonemize("c"))
+                () -> assertThatThrownBy(() -> new KokoroVoice(List.of("no-such-voice-program")).phonemize("c"))
                         .isInstanceOf(UncheckedIOException.class));
     }
 
     @Test
-    void theRepositorysHelperRunsInTheVoicesPython() {
-        assertThat(KokoroVoice.in(Path.of("repo"))).isNotNull();
-    }
+    void theVoicesPythonIsWhereTheSystemsEnvironmentsPutIt() {
+        final Path venv = Path.of("build", "voice", "venv");
 
-    private static KokoroVoice helper(final String script) {
-        return new KokoroVoice(List.of("sh", "-c", script));
+        assertAll(
+                () -> assertThat(ReviewFiles.venvPython(venv, "Windows Server 2022"))
+                        .isEqualTo(venv.resolve("Scripts").resolve("python.exe")),
+                () -> assertThat(ReviewFiles.venvPython(venv, "Mac OS X"))
+                        .isEqualTo(venv.resolve("bin").resolve("python")),
+                () -> assertThat(KokoroVoice.in(new ReviewFiles(Path.of("repo")))).isNotNull());
     }
 }
