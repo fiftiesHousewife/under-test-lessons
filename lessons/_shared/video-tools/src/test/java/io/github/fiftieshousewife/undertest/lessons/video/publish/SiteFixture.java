@@ -7,7 +7,8 @@ import java.util.List;
 
 /*
  * A small repository to publish: a catalogue with a group with no question, two stages and a group of planned lessons,
- * and three built lessons, one listed twice, one planned lesson with no deck.
+ * and three built lessons, one listed twice, one planned lesson with no deck; the figures of the first two stages'
+ * people, and a shorter question for the second stage's bubble.
  */
 final class SiteFixture {
 
@@ -38,6 +39,11 @@ final class SiteFixture {
     static Path write(final Path root) throws IOException {
         Files.createDirectories(root.resolve("lessons/_shared"));
         Files.writeString(root.resolve("lessons/_shared/search-synonyms.txt"), "slow long\n");
+        Files.writeString(root.resolve("lessons/_shared/stage-bubbles.txt"), "# A note | not words\n"
+                + "Take stock | Trust / the tests?\n");
+        final Path figures = Files.createDirectories(root.resolve("lessons/_shared/slides/figures"));
+        Files.writeString(figures.resolve("explaining-2.svg"), "<svg viewBox=\"0 0 9 9\"><g id=\"explaining\"/></svg>");
+        Files.writeString(figures.resolve("why-3.svg"), "<svg viewBox=\"0 0 9 9\"><g id=\"why\"/></svg>");
         Files.write(root.resolve("lessons/CATALOGUE.md"), CATALOGUE);
         Files.writeString(root.resolve("gradle.properties"), "other=1\nlessonsRepoUrl= https://example.com/lessons\n");
         for (final String lesson : BUILT) {

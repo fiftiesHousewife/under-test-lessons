@@ -52,6 +52,11 @@ final class Repo {
         return root.resolve("lessons/_shared/slides/figures");
     }
 
+    /* The few words the person on each stage's card says, where the stage's question is too long. */
+    Path stageBubbles() {
+        return root.resolve("lessons/_shared/stage-bubbles.txt");
+    }
+
     /* The search's synonym groups, published beside its index. */
     Path searchSynonyms() {
         return root.resolve("lessons/_shared/search-synonyms.txt");

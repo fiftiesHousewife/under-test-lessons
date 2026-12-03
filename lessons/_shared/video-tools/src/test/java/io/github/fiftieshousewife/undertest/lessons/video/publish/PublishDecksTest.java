@@ -46,11 +46,23 @@ class PublishDecksTest {
                 () -> assertThat(out.resolve("vendor/asciinema-player/p.js")).hasContent("player"),
                 () -> assertThat(out.resolve("characterisation-tests.deck-voice")).doesNotExist(),
                 () -> assertThat(Files.readString(out.resolve("series.js"))).contains("Next lesson ›"),
-                () -> assertThat(out.resolve("index.html")).isRegularFile(),
                 () -> assertThat(out.resolve("lessons.html")).isRegularFile(),
                 () -> assertThat(Files.readString(out.resolve("search.json"))).contains("\"id\": \"masking\""),
                 () -> assertThat(out.resolve("search-synonyms.txt")).hasContent("slow long"),
                 () -> assertThat(Files.readString(out.resolve("search.js"))).contains("LessonSearch"));
+    }
+
+    @Test
+    void givesEachStageItsPersonSayingTheStagesQuestion() throws IOException {
+        PublishDecks.main(root.toString(), out.toString());
+
+        assertAll(
+                () -> assertThat(Files.readString(out.resolve("index.html")))
+                        .contains("<img class=\"figure\" src=\"people/stage-1.svg\"", "src=\"people/stage-2.svg\""),
+                () -> assertThat(Files.readString(out.resolve("people/stage-1.svg")))
+                        .contains("<g id=\"explaining\"/>", ">What could</text>", ">leak?</text>"),
+                () -> assertThat(Files.readString(out.resolve("people/stage-2.svg")))
+                        .contains("<g id=\"why\"/>", ">Trust</text>", ">the tests?</text>"));
     }
 
     @AfterEach

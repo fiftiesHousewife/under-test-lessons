@@ -188,7 +188,7 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 | in-memory-databases | [When an in-memory database is enough](in-memory-databases/README.md) | built |
 | openapi-response-checks | [Responses checked against the OpenAPI schema](openapi-response-checks/README.md) | built |
 | database-unit-tests | Stored procedures tested inside the database | later |
-| ai-written-tests | AI-written tests that pass an acceptance check | later |
+| ai-written-tests | None: the mutation testing lesson already teaches judging tests, whoever writes them | dropped |
 | stand-in-commands | Stand-in commands | last |
 | server-rendered-ui-tests | Server-rendered pages | last |
 | traffic-record-and-replay | Recording current behaviour from real traffic (planned) | later: after the toolkit's Keploy trial |

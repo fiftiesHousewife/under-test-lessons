@@ -39,6 +39,16 @@ class PictureTest {
     }
 
     @Test
+    void putsASpeakingFigureBesideItsBubbleInAWidePicture() {
+        final String picture = SpeakingFigure.of(FIGURE, "What does\nit do?");
+        assertAll(
+                () -> assertThat(picture).startsWith("<svg viewBox=\"60 8 338 154\"")
+                        .contains("viewBox=\"1 2 3 4\"", "<g><path d=\"M0 0\"/></g>", ">What does</text>"),
+                () -> assertThat(picture).contains("font-size=\"26\"").doesNotContain("font-size=\"21\""),
+                () -> assertThat(SpeakingFigure.of(FIGURE, "")).isEqualTo(Picture.compose(FIGURE, "")));
+    }
+
+    @Test
     void needsAViewBox() {
         assertAll(
                 () -> assertThatThrownBy(() -> Picture.viewBox("<svg>")).isInstanceOf(IllegalArgumentException.class),

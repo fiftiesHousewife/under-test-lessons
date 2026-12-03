@@ -1,0 +1,14 @@
+# What the person on each stage's card on the published home page says: the stage's question in a few words, for
+# the stages whose question is too long for the bubble. One stage to a line: its title as the catalogue writes it,
+# " | ", then the bubble's lines with " / " between them, at most three lines of about ten characters each.
+# A stage not listed here says its question as written, where it fits.
+Plug the leaks | What data / could leak?
+Take stock | Can we / trust the / tests?
+Pin it down | What does / it do now?
+Dig deeper | What is it / really / for?
+Unplug it | Test it / without real / systems?
+Open it up | Test code / that won't / let us in?
+Change with a safety net | How do we / change it / safely?
+Stop the rot | Keep it / from getting / worse?
+Hone the tests | Write tests / that stay / useful?
+Looking ahead | Prove it / right, for / any input?

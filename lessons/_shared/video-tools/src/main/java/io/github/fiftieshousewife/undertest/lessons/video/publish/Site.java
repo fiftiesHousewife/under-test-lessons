@@ -15,9 +15,10 @@ import java.util.stream.Stream;
 
 /*
  * Writes the published site into a folder, adding to what is there: each deck as <id>.html with its voice clips
- * (<id>.deck-voice/) and, when it plays live runs, the asciinema player (vendor/); series.js; the index page;
- * lessons.html; and the home page's search: its index, synonyms and matcher. Where a branding folder is set, the
- * recordings of the company's own slides are published once (branding-voice/), and the decks play them from there.
+ * (<id>.deck-voice/) and, when it plays live runs, the asciinema player (vendor/); series.js; the index page, with the
+ * picture on each stage's card (people/); lessons.html; and the home page's search: its index, synonyms and matcher.
+ * Where a branding folder is set, the recordings of the company's own slides are published once (branding-voice/),
+ * and the decks play them from there.
  */
 final class Site {
 
@@ -45,17 +46,15 @@ final class Site {
             deck(order.get(i).id(), new DeckPage.Place(previous, next, label));
         }
         save("index.html", IndexPage.page(groups));
+        StagePictures.of(repo, IndexPage.stages(groups)).forEach(this::save);
         final List<CatalogueRow> rows = CatalogueRows.of(catalogue, repo::hasDeck);
         save("lessons.html", LessonsTable.page(rows, lesson -> About.of(repo, lesson), repo.setting("lessonsRepoUrl")));
         SearchIndex.files(repo, rows).forEach(this::save);
         return order.size();
     }
 
-    /* series.js, the people the index page shows, and in a branded site the company's recordings. */
+    /* series.js, and in a branded site the company's recordings. */
     private void shared() {
-        if (Files.isDirectory(repo.figures())) {
-            copy(repo.figures(), out.resolve(IndexPage.PEOPLE));
-        }
         save("series.js", branding.map(brand -> BrandedSite.series(Template.read("series.js")))
                 .orElseGet(() -> Template.read("series.js")));
         branding.map(Branding::voice).filter(Files::isDirectory)
@@ -77,8 +76,9 @@ final class Site {
 
     private void save(final String name, final String text) {
         try {
-            Files.createDirectories(out);
-            Files.writeString(out.resolve(name), text);
+            final Path file = out.resolve(name);
+            Files.createDirectories(Optional.ofNullable(file.getParent()).orElse(out));
+            Files.writeString(file, text);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }
