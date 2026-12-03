@@ -4,3 +4,9 @@ title: Spring tests in slices
 techniques: [spring-tests-in-slices]
 level: intermediate
 buildsOn: [mockito-well-used]
+problems:
+  - every test boots the full Spring Boot context and the suite is slow
+  - I want to test one controller without starting everything else
+  - the JSON our service writes changed its date format and no test noticed
+  - when should I use @WebMvcTest or @DataJpaTest instead of @SpringBootTest
+  - our Spring tests need the database and every outside service to check one field

@@ -4,3 +4,9 @@ title: Masking captured data so tests still work
 techniques: [characterisation-tests]
 level: intermediate
 buildsOn: [capturing-with-logbook]
+problems:
+  - I want to test on a copy of real data without keeping anyone's personal details
+  - after we blanked out the names the reports in our tests give the wrong answers
+  - replacing every customer with REMOVED broke the joins between files
+  - a free-text note still held a customer's email after masking
+  - how do I mask personal data in a production copy so the tests still pass

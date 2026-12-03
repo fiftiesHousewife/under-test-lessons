@@ -4,3 +4,9 @@ title: Coverage of changed code
 techniques: [mutation-testing]
 level: advanced
 buildsOn: [mutation-testing]
+problems:
+  - our coverage is so low the gate can never pass, so it's switched off
+  - I only want to check coverage on the code this branch changed
+  - new code goes in untested because the old code has no tests either
+  - checking the whole old project for weak tests takes hours
+  - a coverage gate for pull requests on a legacy code base

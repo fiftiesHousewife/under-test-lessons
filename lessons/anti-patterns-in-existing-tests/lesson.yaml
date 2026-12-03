@@ -4,3 +4,9 @@ title: Anti-patterns in existing tests
 techniques: [architecture-rules]
 level: intermediate
 buildsOn: [mutation-testing]
+problems:
+  - our old tests look fine but I don't trust half of them
+  - some tests were switched off years ago and nobody knows why
+  - tests with no real assertions still count towards our coverage
+  - I want to stop new bad tests being added to an old project
+  - should we delete the old tests that check nothing

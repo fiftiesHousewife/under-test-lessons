@@ -3,3 +3,9 @@ id: batch-file-in-file-out
 title: Batch file-in, file-out
 techniques: [batch-file-in-file-out]
 level: intermediate
+problems:
+  - our nightly job writes a file the bank rejects
+  - every step of the batch job passes its tests but the output file is wrong
+  - the output file is missing its header or its closing line
+  - how do I test a Spring Batch job from start to finish
+  - comparing two big text files doesn't say which field is wrong

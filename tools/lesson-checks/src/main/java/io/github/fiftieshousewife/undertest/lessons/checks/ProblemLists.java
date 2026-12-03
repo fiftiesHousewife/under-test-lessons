@@ -13,8 +13,8 @@ import tools.jackson.dataformat.yaml.YAMLMapper;
 /*
  * Each lesson's problems list: the problems it solves, as a reader would say them, which the published site's search
  * matches (docs/decisions/0045). The schema holds its size, three to six sentences of up to 100 characters; here each
- * must be one sentence, with no full stop at its end, and no two lessons may give the same one. A lesson without a list
- * passes, until every lesson has one.
+ * must be one sentence, with no full stop at its end, and no two lessons may give the same one. The schema also
+ * requires the list, so a lesson without one fails as it is read.
  */
 final class ProblemLists {
 

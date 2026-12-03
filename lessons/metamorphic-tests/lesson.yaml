@@ -4,3 +4,9 @@ title: Metamorphic tests
 techniques: [property-based-testing]
 level: advanced
 buildsOn: [property-based-testing]
+problems:
+  - nobody knows the expected output of this old calculation for most inputs
+  - I can't write expected values because there is no specification
+  - adding one more item to the basket made the total go down
+  - our example tests only check answers worked out by hand
+  - what is the oracle problem and how do I test around it

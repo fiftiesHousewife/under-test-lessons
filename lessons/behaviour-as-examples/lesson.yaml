@@ -3,3 +3,9 @@ id: behaviour-as-examples
 title: Behaviour written down as examples
 techniques: [business-rule-tests]
 level: intermediate
+problems:
+  - the business people say the code is wrong but all the tests pass
+  - our tests only check what the code already does, mistakes and all
+  - does within 30 days include the 30th day
+  - the rules live in a document that nobody turns into tests
+  - I want the experts to write the expected answers in a spreadsheet

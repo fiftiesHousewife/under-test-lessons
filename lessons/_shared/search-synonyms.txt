@@ -19,3 +19,4 @@ static singleton
 clock time date
 alone isolation
 suite together others
+start begin

@@ -3,3 +3,9 @@ id: openapi-response-checks
 title: Responses checked against the OpenAPI schema
 techniques: [openapi-response-checks]
 level: intermediate
+problems:
+  - the service answers with fields that aren't in our published API description
+  - a number went out as text and the other teams' code broke
+  - our tests pass but the response doesn't match the swagger file
+  - our API's callers are outside the company and won't check anything for us
+  - how do I validate responses against an OpenAPI spec with REST Assured

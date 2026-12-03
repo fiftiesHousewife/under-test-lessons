@@ -19,11 +19,20 @@ class ProblemListsTest {
     Path root;
 
     @Test
-    void passesALessonWithAGoodListAndALessonWithNone() {
+    void passesLessonsWithGoodLists() {
         final TestRepo repo = new TestRepo(root).lesson("extensions", "").lesson("tags", "");
         problems(repo, "extensions", GOOD);
 
         assertThat(messages()).isEmpty();
+    }
+
+    @Test
+    void reportsALessonWithoutAList() {
+        final TestRepo repo = new TestRepo(root).lesson("extensions", "");
+        TestRepo.write(repo.root(), "lessons/extensions/lesson.yaml",
+                "id: extensions\ntitle: A lesson\ntechniques: []\nlevel: beginner\n");
+
+        assertThat(messages()).singleElement().asString().contains("problems");
     }
 
     @Test

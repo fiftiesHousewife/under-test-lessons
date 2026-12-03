@@ -4,3 +4,9 @@ title: Property-based testing
 techniques: [property-based-testing]
 level: intermediate
 buildsOn: [parameterised-tests]
+problems:
+  - our example tests only try the cases I thought of
+  - I want a rule checked for hundreds of generated inputs
+  - the shares of a bill don't add up to the total for some inputs
+  - when a random input fails I want the smallest one that still fails
+  - property tests in Java with jetCheck

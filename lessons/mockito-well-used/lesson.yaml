@@ -3,3 +3,9 @@ id: mockito-well-used
 title: Mockito well used
 techniques: [mockito-well-used]
 level: beginner
+problems:
+  - our unit tests mock every collaborator and still pass with a bug
+  - the test verifies a refund was sent but not how much
+  - I want to check the exact amount my code passed to the payment service
+  - when should I use a mock and when a fake
+  - how do I use an ArgumentCaptor in Mockito

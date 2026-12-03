@@ -56,9 +56,9 @@
 <header>
   <div>
     <h1>Every lesson, in one table</h1>
-    <p>Pick a stage or a level, or find a tool. Click a heading to sort. A level belongs to the technique, whatever the
-      library: beginner is one idea you can use the same day; intermediate needs a judgement about what to check;
-      advanced changes how you think about correctness, or spans teams and systems.</p>
+    <p>Pick a stage or a level, or describe a problem or name a tool. Click a heading to sort. A level belongs to the
+      technique, whatever the library: beginner is one idea you can use the same day; intermediate needs a judgement
+      about what to check; advanced changes how you think about correctness, or spans teams and systems.</p>
   </div>
   <nav><a href="index.html">The stages</a></nav>
 </header>
@@ -66,31 +66,52 @@
   <label>Stage <select id="stage"><option value="">All stages</option>__STAGES__</select></label>
   <label>Level <select id="level"><option value="">All levels</option><option value="0">Beginner</option>
     <option value="1">Intermediate</option><option value="2">Advanced</option></select></label>
-  <label>Find <input id="find" placeholder="A tool, or a word"></label>
+  <label>Find <input id="find" placeholder="A problem, a tool, or a word"></label>
   <span class="count"><span id="shown">__COUNT__</span> of __COUNT__ lessons</span>
 </div>
 <table><thead><tr><th>Lesson</th><th>Stage</th><th>Its question</th><th>What it does</th><th>Tools</th><th>Level</th>
 <th>What the lesson shows</th><th>Do first</th><th></th></tr></thead><tbody id="rows">__ROWS__</tbody></table>
+<script src="search.js"></script>
 <script>
-  const rows = [...document.querySelectorAll("#rows tr")], stage = document.getElementById("stage"),
-    level = document.getElementById("level"), find = document.getElementById("find");
+  // The Find box matches a reader's words as the home page's search does (search.js, over search.json): the matching
+  // lessons' rows, best first, and the rows' order back when it is cleared. Where the search can't load, as when the
+  // pages are opened as files, it finds the words in a row instead.
+  const rows = [...document.querySelectorAll("#rows tr")], body = document.getElementById("rows"),
+    stage = document.getElementById("stage"), level = document.getElementById("level"),
+    find = document.getElementById("find");
+  let order = rows.slice(), prepared = null, ranks = null;
+  function matches(r, q) {
+    if (!q) { return true; }
+    return ranks ? ranks.has(r.dataset.id) : r.textContent.toLowerCase().includes(q.toLowerCase());
+  }
   function filter() {
-    const s = stage.value, l = level.value, q = find.value.toLowerCase(); let n = 0;
+    const s = stage.value, l = level.value, q = find.value.trim(); let n = 0;
     rows.forEach(r => {
-      const show = (!s || r.dataset.stage === s) && (!l || r.dataset.level === l)
-        && (!q || r.textContent.toLowerCase().includes(q));
+      const show = (!s || r.dataset.stage === s) && (!l || r.dataset.level === l) && matches(r, q);
       r.hidden = !show; if (show) { n++; }
     });
     document.getElementById("shown").textContent = n;
   }
-  [stage, level].forEach(e => e.onchange = filter); find.oninput = filter;
+  function rank() {
+    const q = find.value.trim();
+    ranks = q && prepared
+      ? new Map(LessonSearch.find(prepared, q, rows.length).map((lesson, i) => [lesson.id, i])) : null;
+    const at = r => (ranks && ranks.has(r.dataset.id) ? ranks.get(r.dataset.id) : rows.length);
+    (ranks ? order.slice().sort((a, b) => at(a) - at(b)) : order).forEach(r => body.appendChild(r));
+    filter();
+  }
+  if (typeof LessonSearch !== "undefined" && window.fetch) {
+    Promise.all([fetch("search.json").then(r => r.json()), fetch("search-synonyms.txt").then(r => r.text())])
+      .then(files => { prepared = LessonSearch.prepare(files[0], files[1]); rank(); }).catch(() => {});
+  }
+  [stage, level].forEach(e => e.onchange = filter); find.oninput = rank;
   document.querySelectorAll("th").forEach((th, i) => th.onclick = () => {
     const up = th.dataset.dir !== "up";
     document.querySelectorAll("th").forEach(other => delete other.dataset.dir);
     th.dataset.dir = up ? "up" : "down";
     const key = r => { const c = r.children[i]; return c.dataset.sort ?? c.textContent.trim().toLowerCase(); };
-    rows.sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * (up ? 1 : -1))
-      .forEach(r => document.getElementById("rows").appendChild(r));
+    order = rows.slice().sort((a, b) => (key(a) > key(b) ? 1 : key(a) < key(b) ? -1 : 0) * (up ? 1 : -1));
+    order.forEach(r => body.appendChild(r));
   });
 </script>
 </body>

@@ -4,3 +4,9 @@ title: Differential testing
 techniques: [differential-testing]
 level: intermediate
 buildsOn: [characterisation-tests]
+problems:
+  - we rewrote the old code and it must give the same results
+  - I want to compare the new version with the old one on every input
+  - the rewrite passes its own tests but disagrees with the old system
+  - nobody wrote down the expected values, but the old code knows them
+  - run requests saved from production through the old and new builds

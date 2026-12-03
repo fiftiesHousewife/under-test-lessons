@@ -9,9 +9,9 @@ import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /*
- * lessons.html: every built lesson in one table, sortable and filtered by stage, level and words: its stage, the
- * stage's question, what it does, its tools, its level, what the lesson shows, the lessons to do first, and a link to
- * its code.
+ * lessons.html: every built lesson in one table, sortable and filtered by stage, level and a reader's words, which the
+ * home page's search matches (search.js, over search.json; each row carries its lesson's id): its stage, the stage's
+ * question, what it does, its tools, its level, what the lesson shows, the lessons to do first, and a link to its code.
  */
 final class LessonsTable {
 
@@ -40,7 +40,8 @@ final class LessonsTable {
         final About lesson = about.apply(row.lesson().id());
         final int stage = row.stage().number();
         final int level = LEVELS.contains(lesson.level()) ? LEVELS.indexOf(lesson.level()) : NO_LEVEL;
-        return "<tr data-stage=\"" + stage + "\" data-level=\"" + level + "\">"
+        return "<tr data-id=\"" + Html.escape(row.lesson().id()) + "\" data-stage=\"" + stage + "\" data-level=\""
+                + level + "\">"
                 + "<td><a href=\"" + Html.escape(row.lesson().id()) + ".html#1\">" + Html.escape(row.lesson().name())
                 + "</a></td>" + "<td data-sort=\"" + String.format(Locale.ROOT, "%02d", stage) + "\">"
                 + numbered(stage, row.stage().title()) + "</td>"

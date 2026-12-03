@@ -3,3 +3,10 @@ id: dynamic-tests
 title: Dynamic tests
 techniques: [tests-from-cases]
 level: beginner
+problems:
+  - one test loops over all our examples and stops at the first failure
+  - the failure doesn't say which example file broke
+  - we have a folder of sample files and want a test for each one
+  - adding a regression case should mean just adding a file
+  - how do I create JUnit tests at run time with a TestFactory
+  - a JUnit test factory that makes one test for each example

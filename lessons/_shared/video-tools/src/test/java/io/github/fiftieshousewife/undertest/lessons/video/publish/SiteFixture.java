@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Map;
 
 /*
  * A small repository to publish: a catalogue with a group with no question, two stages and a group of planned lessons,
@@ -54,5 +55,12 @@ final class SiteFixture {
                 + "buildsOn: [characterisation-tests, gone]\nnote\n");
         Files.writeString(root.resolve("lessons/masking/README.md"), "# Masking\n\n**Hides what\nmust not leak.**  \n");
         return root;
+    }
+
+    /* Writes the search's files for the rows into the folder, as publishDecks does. */
+    static void writeSearch(final Repo repo, final List<CatalogueRow> rows, final Path site) throws IOException {
+        for (final Map.Entry<String, String> file : SearchIndex.files(repo, rows).entrySet()) {
+            Files.writeString(site.resolve(file.getKey()), file.getValue());
+        }
     }
 }

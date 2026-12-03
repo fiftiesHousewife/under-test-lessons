@@ -3,3 +3,9 @@ id: old-command-line-programs
 title: Old command-line programs
 techniques: [refactoring-for-testability]
 level: intermediate
+problems:
+  - System.exit in the program stops the whole test run
+  - how do I test a main method that reads environment variables and standard input
+  - our nightly import script has no tests of what it prints
+  - the scheduler relies on the exit code and nothing checks it
+  - testing a command-line program with System Stubs

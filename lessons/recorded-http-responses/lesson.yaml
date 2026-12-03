@@ -4,3 +4,9 @@ title: Recorded HTTP responses
 techniques: [recorded-http-responses]
 level: intermediate
 buildsOn: [outside-in-http-tests]
+problems:
+  - tests against the real supplier need accounts and a network on every machine
+  - the real service won't send its rare error answers on demand
+  - a third-party API we don't own, replayed in tests from saved answers
+  - recordings of real responses hold people's names and emails
+  - how do I record and replay HTTP calls with WireMock

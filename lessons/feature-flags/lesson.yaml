@@ -3,3 +3,10 @@ id: feature-flags
 title: Feature flags
 techniques: [feature-flags]
 level: intermediate
+problems:
+  - the new code is switched off so our tests never run it
+  - it broke as soon as we turned the feature on in production
+  - old and new code live side by side until we remove the old one
+  - I want to run the tests with the toggle both on and off
+  - testing code behind OpenFeature flags
+  - how do we test branch by abstraction while both paths exist

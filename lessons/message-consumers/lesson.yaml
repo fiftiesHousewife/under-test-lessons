@@ -4,3 +4,9 @@ title: Message consumers
 techniques: [embedded-jakarta-ee-tests]
 level: advanced
 buildsOn: [fake-behind-an-interface]
+problems:
+  - a message was taken off the queue and the payment was never recorded
+  - our consumer acknowledges messages before the work is done
+  - a message that can't be read never reaches the dead-letter queue
+  - the same message is delivered twice and recorded twice
+  - how do I test a JMS listener against a real broker like Artemis

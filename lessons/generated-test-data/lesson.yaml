@@ -6,3 +6,9 @@ title: Generated test data
 techniques: [property-based-testing]
 level: beginner
 buildsOn: [junit-extensions]
+problems:
+  - every test types out every field of the order by hand
+  - the code that builds the test objects is longer than the check
+  - adding a field to a class means editing dozens of tests
+  - the tests always use the same values so a bug with other values never shows
+  - how do I fill test objects with random values

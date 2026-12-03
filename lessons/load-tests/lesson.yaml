@@ -4,3 +4,9 @@ title: Load tests
 techniques: [differential-testing]
 level: advanced
 buildsOn: [outside-in-http-tests]
+problems:
+  - the service is quick for one user and crawls when many call it at once
+  - response times shoot up under heavy traffic
+  - we don't know how many users the service can take at once
+  - I want the build to stop when response times go past the agreed limit
+  - how do I write a load test with Gatling

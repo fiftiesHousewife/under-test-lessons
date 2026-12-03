@@ -4,3 +4,10 @@ title: Architecture rules
 techniques: [architecture-rules]
 level: intermediate
 buildsOn: [fake-behind-an-interface]
+problems:
+  - the web pages reach straight into the database and skip the service layer
+  - a controller calls the repository directly
+  - nobody notices when code breaks the layers we agreed on
+  - I want the build to fail when someone takes a shortcut between packages
+  - someone added a library to the web layer that nobody agreed to
+  - how do I check our layers with ArchUnit

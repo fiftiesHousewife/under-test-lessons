@@ -3,3 +3,9 @@ id: embedded-jakarta-ee-tests
 title: Embedded Jakarta EE tests
 techniques: [embedded-jakarta-ee-tests]
 level: intermediate
+problems:
+  - the application server injects a different bean than we expected
+  - adding a class changed which bean the container gives our code
+  - tests on the real application server are too slow to run often
+  - our unit tests pick the parts themselves so they miss CDI wiring mistakes
+  - how do I test Java EE or Jakarta EE beans without deploying to WildFly

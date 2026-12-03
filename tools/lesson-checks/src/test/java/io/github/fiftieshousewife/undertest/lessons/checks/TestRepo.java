@@ -28,8 +28,15 @@ record TestRepo(Path root) {
         write(root, "lessons/" + id + "/README.md", "# " + id + "\n");
         write(root, "lessons/" + id + "/lesson.yaml",
                 "# yaml-language-server: $schema=../../schema/lesson.schema.json\n"
-                        + "id: " + id + "\ntitle: A lesson\ntechniques: [" + techniques + "]\nlevel: beginner\n");
+                        + "id: " + id + "\ntitle: A lesson\ntechniques: [" + techniques + "]\nlevel: beginner\n"
+                        + problems(id));
         return this;
+    }
+
+    /* A problems list of three sentences no other lesson gives, as every lesson.yaml must have. */
+    static String problems(final String id) {
+        return "problems:\n  - the first problem " + id + " solves\n  - the second problem " + id + " solves\n"
+                + "  - the third problem " + id + " solves\n";
     }
 
     /* The catalogue's technique table, one row per {@code technique|lesson cell}. */

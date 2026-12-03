@@ -3,3 +3,9 @@ id: fake-behind-an-interface
 title: Fake behind an interface
 techniques: [fake-behind-an-interface]
 level: beginner
+problems:
+  - the mock test passes but the message is never delivered
+  - my tests only check which methods were called
+  - every tidy-up breaks a pile of mock tests
+  - I want a stand-in that behaves like the real message queue
+  - an in-memory version of the queue for tests

@@ -3,3 +3,9 @@ id: capturing-with-logbook
 title: Approval tests of an old service's traffic
 techniques: [characterisation-tests]
 level: intermediate
+problems:
+  - nobody has written down what our old service sends and receives
+  - I want to record real requests and responses before changing a service
+  - captured traffic holds tokens, keys and customers' email addresses
+  - secrets end up in our test files and logs
+  - how do I log HTTP traffic with Logbook without leaking personal data

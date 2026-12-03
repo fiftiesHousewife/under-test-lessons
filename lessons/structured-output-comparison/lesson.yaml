@@ -3,3 +3,9 @@ id: structured-output-comparison
 title: Comparing structured output
 techniques: [structured-output-comparison]
 level: beginner
+problems:
+  - the expected JSON has an id and a timestamp that change on every run
+  - we loosened the test to check for a few words and now it passes whatever the total is
+  - comparing JSON as text fails because the fields come in a different order
+  - I want the test to say which field of the JSON is wrong
+  - how do I compare JSON or XML in a test with JSONUnit

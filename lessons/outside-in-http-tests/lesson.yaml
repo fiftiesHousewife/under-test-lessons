@@ -3,3 +3,9 @@ id: outside-in-http-tests
 title: Outside-in HTTP tests
 techniques: [business-rule-tests]
 level: beginner
+problems:
+  - a refused booking still comes back with status code 200 OK
+  - our tests call the classes directly and miss what callers really get
+  - the Location header is missing from the response
+  - I want tests that keep working while we rewrite the service behind the API
+  - outside-in tests of a REST API with REST Assured

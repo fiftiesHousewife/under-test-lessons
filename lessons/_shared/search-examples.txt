@@ -20,4 +20,109 @@ temporary folder | junit-temporary-folders
 mutation testing with pit | mutation-testing
 keeping the layers apart with ArchUnit | architecture-rules
 replaying wiremock recordings | recorded-http-responses
+lots of disabled tests in an old project | anti-patterns-in-existing-tests
+old tests that never assert anything | anti-patterns-in-existing-tests
+controller talks to the repository directly | architecture-rules
+enforce package dependencies in the build | architecture-rules
+the batch export file gets rejected | batch-file-in-file-out
+test a whole spring batch job with its output file | batch-file-in-file-out
+business rules written as a table by the experts | behaviour-as-examples
+the code is off by one day on a returns rule | behaviour-as-examples
+start the whole application in a test as it ships | black-box-tests
+test an untested app from outside without touching its code | black-box-tests
+record what an old service receives and sends | capturing-with-logbook
+tokens and emails leak into captured traffic | capturing-with-logbook
+check the headers my code sends to another service | checking-outgoing-requests
+the amount we send is in the wrong units | checking-outgoing-requests
+how do I test for race conditions | concurrency-tests
+two threads update the same field and one update is lost | concurrency-tests
+the other team renamed a field without telling us | contract-tests-between-teams
+pact between consumer and provider | contract-tests-between-teams
+coverage only for the code changed in a pull request | coverage-of-changed-code
+the coverage gate always fails on our legacy module | coverage-of-changed-code
+test liquibase migrations against postgres | database-changes-with-liquibase
+migration works on h2 but breaks production | database-changes-with-liquibase
+make sure the rewrite returns the same results as the old one | differential-testing
+compare old and new versions on every input | differential-testing
+one test for every sample file | dynamic-tests
+the loop stops at the first failing example | dynamic-tests
+testing cdi injection without a server | embedded-jakarta-ee-tests
+wrong bean injected after adding a new class | embedded-jakarta-ee-tests
+replace the message queue with an in memory fake | fake-behind-an-interface
+tests check which calls were made instead of what was delivered | fake-behind-an-interface
+feature toggle tests | feature-flags
+the bug only appears when the feature is turned on | feature-flags
+mathematically prove my function is correct | formal-verification
+integer overflow in a binary search | formal-verification
+find inputs that crash my parser | fuzzing
+fuzz testing with jazzer | fuzzing
+building test objects by hand takes too much code | generated-test-data
+fill every field of a test object automatically | generated-test-data
+archunit | architecture-rules
+jml contracts proved with key | formal-verification
+branch by abstraction | feature-flags
+junit test factory | dynamic-tests
+lincheck | concurrency-tests
+instancio | generated-test-data
+pact jvm | contract-tests-between-teams
+jacoco | coverage-of-changed-code
+weld cdi container | embedded-jakarta-ee-tests
+logbook | capturing-with-logbook
+tests leave rows behind in the shared test database | in-memory-databases
+a clean h2 database for every test | in-memory-databases
+leftover files from another test make mine pass | junit-temporary-folders
+clean up files my tests write to disk | junit-temporary-folders
+how many requests per second can my service handle | load-tests
+performance test with gatling | load-tests
+anonymise a production copy without breaking our tests | masking-captured-data
+blanking customer names broke our test results | masking-captured-data
+messages get lost when the consumer fails | message-consumers
+test a jms consumer with an embedded broker | message-consumers
+testing code when I don't know the expected output | metamorphic-tests
+metamorphic relations | metamorphic-tests
+argument captor | mockito-well-used
+too many mocks in my unit tests | mockito-well-used
+are my tests good enough to catch bugs | mutation-testing
+pitest | mutation-testing
+group related tests together in junit | nested-tests
+organise tests by the state of the object | nested-tests
+how do I test system.exit | old-command-line-programs
+test a java main method that reads stdin | old-command-line-programs
+validate api responses against swagger | openapi-response-checks
+response does not match the openapi schema | openapi-response-checks
+api returns the wrong status code | outside-in-http-tests
+rest assured | outside-in-http-tests
+run the same test with many inputs | parameterised-tests
+csv source in junit 5 | parameterised-tests
+generate hundreds of inputs to check a rule | property-based-testing
+jetcheck | property-based-testing
+postgres in tests without docker | real-databases-in-tests
+query sorts differently on h2 and postgresql | real-databases-in-tests
+stub a third party api with recorded responses | recorded-http-responses
+make the external service return an error in my test | recorded-http-responses
+webmvctest | spring-tests-in-slices
+spring boot tests take too long to start | spring-tests-in-slices
+compare json ignoring the timestamp | structured-output-comparison
+xml comparison in tests | structured-output-comparison
+where do I begin with a legacy java project | testing-old-java-code
+which tests should I write first | testing-old-java-code
+temporary directory in junit with tempdir | junit-temporary-folders
+h2 in memory database | in-memory-databases
+gatling | load-tests
+hmac keyed masking | masking-captured-data
+activemq artemis | message-consumers
+oracle problem | metamorphic-tests
+mockito | mockito-well-used
+pit mutation coverage | mutation-testing
+junit nested | nested-tests
+system stubs | old-command-line-programs
+openapi | openapi-response-checks
+outside in http tests | outside-in-http-tests
+parameterizedtest | parameterised-tests
+jqwik property based testing | property-based-testing
+testcontainers | real-databases-in-tests
+embedded postgres | real-databases-in-tests
+wiremock | recorded-http-responses
+spring boot test slices | spring-tests-in-slices
+jsonunit | structured-output-comparison
 how do I bake sourdough bread | none

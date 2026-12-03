@@ -4,3 +4,9 @@ title: Fuzzing
 techniques: [property-based-testing]
 level: advanced
 buildsOn: [property-based-testing]
+problems:
+  - the parser crashes on input nobody thought to test
+  - a strange line in an uploaded file throws an unexpected exception
+  - I want odd input thrown at our code to find crashes
+  - our file reader is only tested with tidy example lines
+  - how do I fuzz Java code with Jazzer

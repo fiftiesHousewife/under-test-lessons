@@ -3,3 +3,9 @@ id: in-memory-databases
 title: When an in-memory database is enough
 techniques: [in-memory-databases]
 level: beginner
+problems:
+  - every test shares one test database full of rows from earlier runs
+  - the tests depend on rows another test left in the database
+  - a bug that only shows on an empty table never gets caught
+  - our shared test database was set up by hand and never starts empty
+  - how do I give each test a fresh H2 database with the production schema

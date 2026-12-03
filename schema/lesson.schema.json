@@ -2,13 +2,14 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://github.com/fiftieshousewife/under-test-lessons/schema/lesson.schema.json",
   "title": "A lesson (lessons/<id>/lesson.yaml)",
-  "description": "What of the toolkit a lesson teaches: its techniques. The toolkit (under-test) holds each technique's rules, in techniques/<id>/technique.yaml; this repo says which lessons teach each one, and its checks keep the catalogue, the lessons index and every link into the toolkit in step with these files. A lesson with an example names at least one technique, and every lesson its level. Words follow GLOSSARY.md.",
+  "description": "What of the toolkit a lesson teaches: its techniques. The toolkit (under-test) holds each technique's rules, in techniques/<id>/technique.yaml; this repo says which lessons teach each one, and its checks keep the catalogue, the lessons index and every link into the toolkit in step with these files. A lesson with an example names at least one technique, and every lesson its level and the problems it solves. Words follow GLOSSARY.md.",
   "type": "object",
   "required": [
     "id",
     "title",
     "techniques",
-    "level"
+    "level",
+    "problems"
   ],
   "additionalProperties": false,
   "properties": {
@@ -59,7 +60,7 @@
         "minLength": 10,
         "maxLength": 100
       },
-      "description": "The problems the lesson solves, as a reader would type or say them, in their words, not the technique's: three to six short sentences, one to a line, such as \"a test passes on its own and fails with the others\". The published site's search matches a reader's words against them (docs/decisions/0045). Optional while lessons gain their lists; required once every lesson has one. The lesson checks also fail on a sentence that is more than one sentence, ends with a full stop, or another lesson already gives."
+      "description": "The problems the lesson solves, as a reader would type or say them, in their words, not the technique's: three to six short sentences, one to a line, such as \"a test passes on its own and fails with the others\". The published site's search matches a reader's words against them (docs/decisions/0045). Every lesson has one. The lesson checks also fail on a sentence that is more than one sentence, ends with a full stop, or another lesson already gives."
     }
   }
 }

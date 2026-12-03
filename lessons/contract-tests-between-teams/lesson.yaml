@@ -4,3 +4,9 @@ title: Contract tests between teams
 techniques: [contract-testing]
 level: advanced
 buildsOn: [outside-in-http-tests]
+problems:
+  - another team renamed a field and broke our service in production
+  - both teams' builds pass but the services fail when they meet
+  - our stand-in for their service agrees with us, not with them
+  - how do we know a change to our API won't break the teams that call it
+  - consumer-driven contract tests with Pact

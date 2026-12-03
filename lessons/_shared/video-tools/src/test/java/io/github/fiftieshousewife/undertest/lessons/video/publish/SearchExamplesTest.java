@@ -6,10 +6,8 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import io.github.fiftieshousewife.undertest.lessons.video.Node;
 import java.io.IOException;
 import java.net.URISyntaxException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
-import java.util.Map;
 import java.util.Objects;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
@@ -32,9 +30,7 @@ class SearchExamplesTest {
         Assumptions.assumeTrue(Node.installed(), "needs Node");
         final Repo repo = new Repo(ROOT);
         final List<CatalogueRow> rows = CatalogueRows.of(Repo.lines(repo.catalogue()), repo::hasDeck);
-        for (final Map.Entry<String, String> file : SearchIndex.files(repo, rows).entrySet()) {
-            Files.writeString(site.resolve(file.getKey()), file.getValue());
-        }
+        SiteFixture.writeSearch(repo, rows, site);
         final Path runner = Path.of(Objects.requireNonNull(getClass().getResource("/search-examples.test.js")).toURI());
         final Path examples = ROOT.resolve("lessons/_shared/search-examples.txt");
 

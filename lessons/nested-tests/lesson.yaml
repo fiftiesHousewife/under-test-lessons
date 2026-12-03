@@ -3,3 +3,9 @@ id: nested-tests
 title: Nested tests
 techniques: [tests-from-cases]
 level: beginner
+problems:
+  - one long flat list of tests and I can't see which cases are missing
+  - the test names try to say the situation and the result at once
+  - I want the test report to read like a specification
+  - tests for each state of an object are all mixed together
+  - how do I group tests with JUnit @Nested classes

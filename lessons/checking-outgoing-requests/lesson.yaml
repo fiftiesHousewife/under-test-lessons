@@ -4,3 +4,9 @@ title: Checking the requests your code sends
 techniques: [recorded-http-responses]
 level: intermediate
 buildsOn: [mockito-well-used]
+problems:
+  - the test passes but the request we send has the wrong body
+  - the payment provider got the amount in pounds instead of pence
+  - a missing header only shows up at the real service
+  - I want to check what my code sends, not only what comes back
+  - how do I verify the JSON body of a request with WireMock

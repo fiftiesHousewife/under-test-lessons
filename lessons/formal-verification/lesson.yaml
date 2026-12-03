@@ -4,3 +4,10 @@ title: Formal verification
 techniques: [property-based-testing]
 level: advanced
 buildsOn: [property-based-testing, metamorphic-tests]
+problems:
+  - can I prove this function is right for every input, not just the ones I tested
+  - tests can't try every possible array or number
+  - a bug that hid in a binary search for years
+  - adding two large ints overflows and goes negative
+  - what is formal verification and is it worth it for a Java team
+  - how do I prove a JML contract on a Java method with KeY

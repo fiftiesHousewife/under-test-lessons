@@ -23,7 +23,8 @@ class SearchIndexTest {
     @BeforeEach
     void repository() throws IOException {
         repo = new Repo(SiteFixture.write(temporary));
-        Files.writeString(repo.lessonFile("masking"), "id: masking\nlevel: intermediate\nproblems:\n"
+        Files.writeString(repo.lessonFile("masking"), "id: masking\nlevel: intermediate\n"
+                + "techniques: [characterisation-tests, keyed-masking]\nproblems:\n"
                 + "  - our logs show customers' card numbers\n\n  # a comment\n  - \"a test: \\\"quoted\\\"\"\n"
                 + "  - 'it''s private'\nbuildsOn: [characterisation-tests]\n  - not a problem\n");
     }
@@ -40,17 +41,18 @@ class SearchIndexTest {
     @Test
     void indexHoldsEachBuiltLessonWithWhatTheSearchMatches() {
         final String json = SearchIndex.json(CatalogueRows.of(SiteFixture.CATALOGUE, repo::hasDeck),
-                lesson -> About.of(repo, lesson), lesson -> ProblemSentences.of(repo, lesson));
+                lesson -> SearchWords.of(repo, lesson));
 
         assertAll(
                 () -> assertThat(json).startsWith("{\"lessons\": [\n{\"id\": \"characterisation-tests\"")
                         .endsWith("]}\n"),
                 () -> assertThat(json).contains("{\"id\": \"masking\", \"title\": \"Masking\", \"deck\": "
                         + "\"masking.html#1\", \"stageNumber\": 1, \"stage\": \"Plug the leaks\", \"question\": "
-                        + "\"What could leak?\", \"level\": \"intermediate\", \"tools\": \"Logbook\", \"about\": "
+                        + "\"What could leak?\", \"level\": \"intermediate\", \"tools\": \"Logbook\", \"techniques\": "
+                        + "\"characterisation tests, keyed masking\", \"about\": "
                         + "\"hides data\", \"problems\": "
                         + "[\"our logs show customers' card numbers\", \"a test: \\\"quoted\\\"\", \"it's private\"]}"),
-                () -> assertThat(json).contains("\"id\": \"mutation\"", "\"problems\": []}"));
+                () -> assertThat(json).contains("\"id\": \"mutation\"", "\"techniques\": \"\"", "\"problems\": []}"));
     }
 
     @Test

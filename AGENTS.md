@@ -56,7 +56,7 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 Follow [write-a-technique-lesson](.github/skills/write-a-technique-lesson/SKILL.md): design the lesson as one row of the
 catalogue, build today's code and the fix behind `-Pcode=today`, write the README, then the slides, narration and
 scene file (`media/<id>.scenes`), keep the live runs' output (`captureLessonOutputs`), and rebuild the deck. Give its
-`lesson.yaml` a `problems:` list, three to six problems it solves in a reader's own words, which the home page's
+`lesson.yaml` the `problems:` list every lesson must have, three to six problems it solves in a reader's own words, which the home page's
 search matches ([decision](docs/decisions/0045-a-search-matches-a-problem-in-plain-words-to-lessons-offline.md)), and
 add two example questions it must find to `lessons/_shared/search-examples.txt`. The plan
 of lessons to add is in [the catalogue](lessons/CATALOGUE.md); work in hand is in [the backlog](docs/BACKLOG.md),

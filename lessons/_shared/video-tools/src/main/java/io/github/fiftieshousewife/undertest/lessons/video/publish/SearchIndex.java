@@ -9,9 +9,9 @@ import java.util.stream.Collectors;
 /*
  * The home page's search (docs/decisions/0045): search.json, each built lesson with what a reader's words are matched
  * against (its title, its stage and the stage's question, its level, its tools, what the catalogue says it shows,
- * and the problems it solves, from its
- * lesson.yaml, an empty list where it has none yet); the synonym groups, search-synonyms.txt; and the matcher,
- * search.js. The toolkit technique's "needed when" lines are left for a later step.
+ * the toolkit techniques it teaches, and the problems it solves, from its lesson.yaml); the synonym groups,
+ * search-synonyms.txt; and the matcher, search.js. The toolkit technique's "needed when" lines are left for
+ * a later step.
  */
 final class SearchIndex {
 
@@ -24,24 +24,24 @@ final class SearchIndex {
 
     /* The search's files, by name, for the rows' lessons. */
     static Map<String, String> files(final Repo repo, final List<CatalogueRow> rows) {
-        return Map.of(INDEX, json(rows, lesson -> About.of(repo, lesson), lesson -> ProblemSentences.of(repo, lesson)),
+        return Map.of(INDEX, json(rows, lesson -> SearchWords.of(repo, lesson)),
                 SYNONYMS, SearchSynonyms.checked(repo.searchSynonyms()), MATCHER, Template.read(MATCHER));
     }
 
-    static String json(final List<CatalogueRow> rows, final Function<String, About> about,
-            final Function<String, List<String>> problems) {
-        return rows.stream().map(row -> entry(row, about.apply(row.lesson().id()), problems.apply(row.lesson().id())))
+    static String json(final List<CatalogueRow> rows, final Function<String, SearchWords> words) {
+        return rows.stream().map(row -> entry(row, words.apply(row.lesson().id())))
                 .collect(Collectors.joining(",\n", "{\"lessons\": [\n", "\n]}\n"));
     }
 
-    private static String entry(final CatalogueRow row, final About about, final List<String> problems) {
+    private static String entry(final CatalogueRow row, final SearchWords words) {
         final String id = row.lesson().id();
         return "{" + field("id", id) + ", " + field("title", row.lesson().name()) + ", " + field("deck", id + ".html#1")
                 + ", \"stageNumber\": " + row.stage().number() + ", " + field("stage", row.stage().title()) + ", "
-                + field("question", Text.plain(row.stage().question())) + ", " + field("level", about.level()) + ", "
+                + field("question", Text.plain(row.stage().question())) + ", " + field("level", words.level()) + ", "
                 + field("tools", Text.plain(row.cells().tools())) + ", "
+                + field("techniques", words.techniques()) + ", "
                 + field("about", Text.plain(row.cells().shows())) + ", \"problems\": ["
-                + problems.stream().map(SearchIndex::quoted).collect(Collectors.joining(", ")) + "]}";
+                + words.problems().stream().map(SearchIndex::quoted).collect(Collectors.joining(", ")) + "]}";
     }
 
     private static String field(final String name, final String value) {

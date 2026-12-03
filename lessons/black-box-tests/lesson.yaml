@@ -4,3 +4,9 @@ title: Black-box tests of a whole application
 techniques: [characterisation-tests]
 level: intermediate
 buildsOn: [outside-in-http-tests]
+problems:
+  - the unit tests pass but the application fails when it runs for real
+  - I want to test the whole application without changing its code
+  - the wiring, settings and SQL only break in the deployed application
+  - the order was accepted but nothing was saved in the database
+  - how do I test an old service from the outside, database and all

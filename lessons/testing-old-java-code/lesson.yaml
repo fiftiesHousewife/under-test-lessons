@@ -3,3 +3,9 @@ id: testing-old-java-code
 title: "Testing old Java code: a journey"
 techniques: []
 level: beginner
+problems:
+  - where do I start testing a Java system that has never had tests
+  - we've inherited a legacy system and don't know which tests to write first
+  - which kinds of tests should a team write for a legacy system, and in what order
+  - what is the difference between a unit test, a slice test and an integration test
+  - an overview of testing techniques for legacy Java

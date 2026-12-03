@@ -3,3 +3,9 @@ id: junit-temporary-folders
 title: Temporary folders
 techniques: [repeatable-tests]
 level: beginner
+problems:
+  - a test reads a file that another test left behind
+  - our tests write files to a fixed folder and never clean up
+  - the test passes because an old output file is still there
+  - tests that share an output folder can't run at the same time
+  - how do I give each test its own empty folder with @TempDir

@@ -3,3 +3,9 @@ id: parameterised-tests
 title: Parameterised tests
 techniques: [tests-from-cases]
 level: beginner
+problems:
+  - every new case means copying a whole test method
+  - we only test a few easy round numbers
+  - I want to run the same test with a table of inputs and expected results
+  - a rounding bug hides in the cases nobody wrote
+  - how do I use @ParameterizedTest with a CSV source

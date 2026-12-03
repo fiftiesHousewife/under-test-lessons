@@ -1,9 +1,9 @@
 // The home page's search (docs/decisions/0045): matches a reader's problem, in their own words, to the lessons that
 // help. It splits the question into words, drops the commonest, adds each word's synonyms (search-synonyms.txt), and
 // scores each lesson in search.json: a word in one of its problem sentences counts most, then its title and question,
-// then its tools and stage; a word few lessons share counts more than one most of them share. Each result carries the
-// sentence or field that matched best, its matched words marked. No libraries: it runs in the browser, and in Node for
-// the build's example questions.
+// then its tools, toolkit techniques and stage; a word few lessons share counts more than one most of them share.
+// Each result carries the sentence or field that matched best, its matched words marked. No libraries: it runs in the
+// browser, and in Node for the build's example questions.
 var LessonSearch = (function () {
   'use strict';
 
@@ -13,7 +13,7 @@ var LessonSearch = (function () {
     + 'may might must not no dont doesnt didnt isnt arent wasnt has have had having get gets got just very too also '
     + 'any some all each every one about up out over own same such more most way want need help please make makes '
     + 'made thing things really still yet even lot lots keep keeps use uses used using').split(' '));
-  const WEIGHTS = { problem: 3, title: 2, question: 2, about: 1.5, tools: 1.5, stage: 1 };
+  const WEIGHTS = { problem: 3, title: 2, question: 2, about: 1.5, tools: 1.5, techniques: 1.5, stage: 1 };
   const SYNONYM = 0.75;
   const START_OF_A_WORD = 0.6;
   const SHORTEST_START = 4;
@@ -60,7 +60,7 @@ var LessonSearch = (function () {
       lesson: lesson,
       fields: (lesson.problems || []).map(sentence => field('problem', sentence)).concat([field('title', lesson.title, lesson.id.replace(/-/g, ' ')),
         field('question', lesson.question), field('about', lesson.about), field('tools', lesson.tools),
-        field('stage', lesson.stage)])
+        field('techniques', lesson.techniques), field('stage', lesson.stage)])
     }));
     return { lessons: lessons, groups: groups };
   }

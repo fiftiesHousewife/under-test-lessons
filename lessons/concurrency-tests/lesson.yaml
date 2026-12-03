@@ -4,3 +4,9 @@ title: Concurrency tests
 techniques: [property-based-testing]
 level: advanced
 buildsOn: [property-based-testing, finding-flaky-tests]
+problems:
+  - two customers both got the last seat
+  - the code works for one user and goes wrong with many threads
+  - a race condition that never shows up in our tests
+  - changes get lost when two requests arrive at the same moment
+  - is this old class thread safe

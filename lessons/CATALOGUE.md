@@ -187,12 +187,12 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 | spring-tests-in-slices | [Spring tests in slices](spring-tests-in-slices/README.md) | built |
 | in-memory-databases | [When an in-memory database is enough](in-memory-databases/README.md) | built |
 | openapi-response-checks | [Responses checked against the OpenAPI schema](openapi-response-checks/README.md) | built |
-| database-unit-tests | Stored procedures tested inside the database | later |
+| database-unit-tests | None: its tools run inside the database, and aren't on Maven Central | dropped |
 | ai-written-tests | None: the mutation testing lesson already teaches judging tests, whoever writes them | dropped |
-| stand-in-commands | Stand-in commands | last |
+| stand-in-commands | Testing shell scripts from JUnit, with stand-in commands | later |
 | server-rendered-ui-tests | Server-rendered pages | last |
 | traffic-record-and-replay | Recording current behaviour from real traffic (planned) | later: after the toolkit's Keploy trial |
-| machine-state-checks | Checking a machine after an install script | last |
+| machine-state-checks | None: its tools check a machine, and aren't on Maven Central | dropped |
 | post-release-checks | Checks that run against production after a release | last |
 
 ## Lesson designs
@@ -251,18 +251,17 @@ adding its row first.
 
 The series is about Java; TypeScript, front-end and browser-only testing are out of its scope.
 
-The plan is complete: every lesson in it is built, ending with [formal verification](formal-verification/README.md),
-a look ahead. What could follow is listed in [the backlog](../docs/BACKLOG.md) as fixes to built lessons.
+Every lesson planned so far is built, ending with [formal verification](formal-verification/README.md), a look
+ahead. Four more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
+dropped in the table above.
 
 ## Plan
 
-1. **First, Java only.** Lessons any machine can build and run, in the order of the designs above. Old
-   command-line programs (System Stubs) follows them: its "before" needs `System.out` and `System.exit`, which the
-   build's forbidden-API check rejects, so it needs an agreed exception first.
-2. **Then, containers and larger set-ups.** Testcontainers, Spring tests, contract tests, batch jobs and AI-written
-   tests, once Docker is available where the live runs are kept.
-3. **Last, other tools.** Stand-in commands (bats), server-rendered pages (a browser), and anything else that needs
-   tools beyond Java and Docker.
+1. **Checks after release:** read-only checks with JUnit and REST Assured, run against a released service.
+2. **Testing shell scripts from JUnit:** the test runs the script, puts stand-in commands on its PATH, and checks what
+   it writes and how it ends.
+3. **Server-rendered pages:** checked through HtmlUnit, a browser written in Java.
+4. **Generated tests:** Randoop writes tests that record what the code does.
 
 Each lesson is done when its example builds in `./gradlew check`, its deck is built and voiced, and its
 facts are checked at the source (the tool's own site, release history and papers), with the sources named in its

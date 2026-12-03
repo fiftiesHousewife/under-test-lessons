@@ -3,3 +3,9 @@ id: mutation-testing
 title: Mutation testing
 techniques: [mutation-testing]
 level: intermediate
+problems:
+  - we have high line coverage but the tests would miss real bugs
+  - 100% coverage and I still don't trust the tests
+  - how do I know whether our tests would catch a mistake
+  - nobody tests what happens exactly at the boundary of a rule
+  - how do I add pitest mutation testing to our build
