@@ -16,9 +16,7 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #115 | [Lesson: checks after release](https://github.com/fiftiesHousewife/under-test-lessons/issues/115) | deliverable | Lessons Owner | ai | – |
-| #33 | [Lesson: stand-in commands for shell scripts](https://github.com/fiftiesHousewife/under-test-lessons/issues/33) | deliverable | Lessons Owner | ai | – |
-| #34 | [Lesson: checking what batch scripts write](https://github.com/fiftiesHousewife/under-test-lessons/issues/34) | deliverable | Lessons Owner | ai | – |
-| #35 | [Lesson: running script tests in CI](https://github.com/fiftiesHousewife/under-test-lessons/issues/35) | deliverable | Lessons Owner | ai | – |
+| #33 | [Lesson: testing shell scripts from JUnit, with stand-in commands](https://github.com/fiftiesHousewife/under-test-lessons/issues/33) | deliverable | Lessons Owner | ai | – |
 | #36 | [Lesson: server-rendered pages checked through the browser](https://github.com/fiftiesHousewife/under-test-lessons/issues/36) | deliverable | Lessons Owner | ai | – |
 
 ## [The lessons follow the toolkit's rules and use the tools it names](https://github.com/fiftiesHousewife/under-test-lessons/issues/37)
@@ -26,8 +24,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
 | #102 | [The masking lesson says what the EDPS v SRB ruling does and doesn't change](https://github.com/fiftiesHousewife/under-test-lessons/issues/102) | deliverable | Lessons Owner | person | – |
-| #42 | [Lessons for the tools the toolkit names that none uses yet](https://github.com/fiftiesHousewife/under-test-lessons/issues/42) | deliverable | Lessons Owner | ai | – |
-| #43 | [Lesson examples get the toolkit's assessment files and connection lists](https://github.com/fiftiesHousewife/under-test-lessons/issues/43) | deliverable | Lessons Owner | ai | – |
 
 ## [People find the lesson they need, and know what to do next](https://github.com/fiftiesHousewife/under-test-lessons/issues/44)
 
@@ -50,6 +46,10 @@ Work decided against, kept in the backlog file as a record.
 - [Lesson: AI-drafted tests, judged by mutation testing](https://github.com/fiftiesHousewife/under-test-lessons/issues/108): Dropped: judging tests from any source, AI included, is what the mutation testing lesson already teaches, and AI-drafted tests aren't a testing technique of their own.
 - [Lesson: recording current behaviour from real traffic, with Keploy](https://github.com/fiftiesHousewife/under-test-lessons/issues/58): Dropped: Keploy is a native install, not on Maven Central, and partly closed source, against the rule that tools come from Maven Central. Before: hand-written approval tests miss calls the service makes. After: keploy record -c "java -jar app.jar", run once, gives test cases and stand-ins; keploy test replays them against today's code and a changed one. Keploy runs natively on Windows and Apple-silicon macOS as an ordinary user, with no admin rights, WSL or Docker; there it fully understands HTTP and HTTPS, MySQL and MongoDB, while PostgreSQL, Redis and Kafka are captured only as raw bytes. Its core is Apache-2.0, but some protocol components aren't open source. Inside a company its binary comes through the company's own copy (see Every lesson works inside a company). Removing personal data follows the toolkit's research report on capturing and masking black-box data. Waits on the toolkit's keploy-trial-on-a-pilot-application item.
 - [Lesson: AI-written tests that pass the acceptance check](https://github.com/fiftiesHousewife/under-test-lessons/issues/32): Dropped: judging tests from any source, AI included, is what the mutation testing lesson teaches; AI-written tests aren't a technique of their own. Waits for the toolkit's acceptance check.
+- [Lesson: checking what batch scripts write](https://github.com/fiftiesHousewife/under-test-lessons/issues/34): Dropped: folded into the one script-testing lesson, which checks what a script writes from JUnit.
+- [Lesson: running script tests in CI](https://github.com/fiftiesHousewife/under-test-lessons/issues/35): Dropped: folded into the one script-testing lesson; tests run from JUnit run in CI like any other.
+- [Lessons for the tools the toolkit names that none uses yet](https://github.com/fiftiesHousewife/under-test-lessons/issues/42): Dropped: the lessons owner discarded the toolkit items. OpenRewrite for replacing hard-wired dependencies, Randoop, pgTAP or utPLSQL, goss, bats-core and bats-file.
+- [Lesson examples get the toolkit's assessment files and connection lists](https://github.com/fiftiesHousewife/under-test-lessons/issues/43): Dropped: the lessons owner discarded the toolkit items. Once the toolkit has schemas for them.
 - [Learning paths by role](https://github.com/fiftiesHousewife/under-test-lessons/issues/47): Dropped: the lessons owner doesn't want learning paths by role.
 - [CI proves the inside copy builds with only a company's Maven repository](https://github.com/fiftiesHousewife/under-test-lessons/issues/70): Dropped: the lessons owner doesn't want this CI job.
 - [Slides about a thing show it drawn in the speech bubble](https://github.com/fiftiesHousewife/under-test-lessons/issues/99): Dropped: its plan needs a Node script and icons from npm, against the rules that tools are Java and come from Maven Central.
