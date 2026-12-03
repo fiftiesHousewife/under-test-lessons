@@ -1,6 +1,6 @@
-# The voice review set: the phrases and words to hear, under their group headings. review_set.py finds each one in
+# The voice review set: the phrases and words to hear, under their group headings. buildVoiceReviewSet finds each one in
 # the decks' narration, picks a sentence for it, and voices it. A line's number stays the same when this list grows,
-# so saved answers stay with their lines. 'Punctuation and numbers' is found by pattern, in review_set.py.
+# so saved answers stay with their lines. 'Punctuation and numbers' is found by pattern, in PunctuationKinds.java.
 
 ## Phrases
 temporary folder

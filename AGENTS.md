@@ -19,7 +19,7 @@ lives in that repo; link to it by full URL.
 | [`lessons/`](lessons/README.md) | One folder per lesson; [the catalogue](lessons/CATALOGUE.md) is the plan |
 | `lessons/_shared/` | Slide styles, themes and pictures, `junit-in-your-build.gradle.kts` (the JUnit set-up decks show for copying), and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, the black-and-white picture set, slide pictures and decks, and publishing the decks, which run anywhere, inside a company included |
 | `production/deck-voice/` | The deck's voice: reads narration aloud into each deck's clips (Python, the Kokoro voice, ffmpeg); run only on the machine that voices the decks, never inside a company; the build works without this folder |
-| [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration; production only, like deck-voice |
+| [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration; Java, with one small Python helper, `voice_helper.py`, to reach the Kokoro voice; production only, like deck-voice |
 | [`docs/decisions/`](docs/decisions/README.md) | This repo's decisions, in MADR form |
 | [`plan/lessons-backlog.yaml`](plan/lessons-backlog.yaml), [`docs/BACKLOG.md`](docs/BACKLOG.md) | Work in hand: the backlog file, loaded into GitHub issues, and the page generated from them |
 | [`docs/using-inside-a-company.md`](docs/using-inside-a-company.md) | Repository manager, own container images, proxies, licences |
@@ -94,7 +94,7 @@ is missing; with other assistants, run it once after cloning.
 | Local variables `final` where not reassigned; braces always; no star imports | Checkstyle |
 | Versions only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml) | Review |
 | New tools are Java Gradle tasks; Python only where the voice library needs it ([decision](docs/decisions/0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md)) | Review |
-| The voice's Python (`production/`) passes ruff's checks and format, with the settings in `production/ruff.toml` | `lintVoicePython`, in `check` where `production/` is present |
+| The voice's Python (`production/`: `speak-kokoro.py` and the review's `voice_helper.py`) passes ruff's checks and format, with the settings in `production/ruff.toml`, and its tests | `lintVoicePython`, `testDeckVoice` and `testVoiceHelper`, in `check` where `production/` is present |
 | Ids use the `io.github.fiftieshousewife` namespace | Review |
 
 Tests that need a real service start it inside the test from a library in the repository manager (embedded PostgreSQL

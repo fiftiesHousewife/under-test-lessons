@@ -56,7 +56,7 @@ reviewed, then voiced once.
 [review-set.txt](review-set.txt) and the decks' narration. Each phrase or word in the list is heard in one real
 sentence from the decks: a short one, and one where the phrase doesn't follow "the", where there is one, so the line
 tests the phrase, not the article. Two sentences each are found for kinds of punctuation and numbers (colons, lists,
-years, money, versions and so on), by the patterns in [review_set.py](review_set.py). Building it again keeps each
+years, money, versions and so on), by the patterns in [PunctuationKinds.java](production/voice-review/src/main/java/io/github/fiftieshousewife/undertest/lessons/video/PunctuationKinds.java). Building it again keeps each
 line's number and sentence, so saved answers stay with their lines, and voices only the lines with no clip yet. Add a
 phrase to the list and build again to hear it.
 
@@ -64,11 +64,11 @@ phrase to the list and build again to hear it.
 
 | File | What it does |
 |---|---|
-| [narration.py](narration.py) | Everything that needs no voice: a lesson's sentences, writing a change back into its narration, the pronunciation list, and a sentence split into words with the sounds the voice gives them (the list's rules, a phrase's included, and the weak articles: "the" is "thee" before a vowel) |
-| [server.py](server.py) | The web server on localhost: the pages, voicing (one clip at a time, sounds remembered once worked out), and saving |
+| [The Java](production/voice-review/src/main/java/io/github/fiftieshousewife/undertest/lessons/video/) | Everything but the voice itself, as Java Gradle tasks ([decision](../../docs/decisions/0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md)): a lesson's sentences (`LessonLines`), writing a change back into its narration (`NarrationEdit`), the pronunciation list (`PronunciationList`, applying it as the decks do), a sentence split into words with the sounds the voice gives them (`Tokens`, `PhraseRules`: the list's rules, a phrase's included, and the weak articles: "the" is "thee" before a vowel), the rules a changed stress makes (`StressRules`), the saved answers (`ReviewAnswers`), and the web server on localhost (`VoiceReview`, `VoiceReviewServer`) |
+| [voice_helper.py](voice_helper.py) | The only Python: the link to the Kokoro voice library, which the server starts and talks to a line at a time. It turns words into sounds and voices a piece of text, with the model loaded once; one thing is voiced at a time, and sounds are remembered once worked out |
 | [page.html](page.html) | The page: words, syllables and marks to click, built from the sounds the server sends, shown as written letters |
-| [review_set.py](review_set.py), [review-set.txt](review-set.txt) | The review set and its list |
-| [test_narration.py](test_narration.py) | Tests of `narration.py` with a made-up lesson and a stand-in voice: `./gradlew :production:voice-review:testVoiceReview`, part of `check` |
+| `ReviewSet`, [review-set.txt](review-set.txt) | The review set and its list |
+| Tests | The Java's tests use a made-up lesson and a stand-in voice (`./gradlew :production:voice-review:test`); `voice_helper.py`'s use a stand-in voice (`testVoiceHelper`); both are part of `check` |
 
 Syllables are worked out from the voice's sounds, a syllable for each vowel sound, and labelled with the written word
 split the same way where the spelling allows it ("Ja·Co·Co"); where it doesn't, the labels are an even split of the
