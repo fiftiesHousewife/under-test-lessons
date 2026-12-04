@@ -25,12 +25,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 |---|---|---|---|---|---|
 | #102 | [The masking lesson says what the EDPS v SRB ruling does and doesn't change](https://github.com/fiftiesHousewife/under-test-lessons/issues/102) | deliverable | Lessons Owner | person | – |
 
-## [People find the lesson they need, and know what to do next](https://github.com/fiftiesHousewife/under-test-lessons/issues/44)
-
-| | Item | Type | Owner | Done by | Waiting on |
-|---|---|---|---|---|---|
-| #45 | [A search that helps people find the right technique](https://github.com/fiftiesHousewife/under-test-lessons/issues/45) | deliverable | Lessons Owner | ai | – |
-
 ## Dropped
 
 Work decided against, kept in the backlog file as a record.
