@@ -739,8 +739,9 @@ items:
     done_when:
       - "A person describes their problem in their own words and is shown the techniques and lessons that fit, with why"
       - "It works on the published decks' site, inside a company, without sending anything to an outside service"
-    notes: "Asked for by the lessons owner. Decided: a word index with each lesson's problems written down, as its decision record says. First step done for six lessons (JUnit extensions, Finding flaky tests, Tags, Replacing hard-wired dependencies, Characterisation tests, Slow and failing dependencies): their problems lists, the lesson checks of them, search.json and the matcher on the home page, synonyms, and example questions the build checks. Next: problems lists for the other lessons (then make the list required), the toolkit technique's needed-when lines in the index, and the search box on the lessons table."
+    notes: "Asked for by the lessons owner. Done, as its decision record says: every lesson lists the problems it solves, in a reader's words, and the lesson checks require it; search.json holds each lesson's title, question, stage, level, tools, catalogue description, techniques and problems; the matcher runs in the browser on the home page and the lessons table; 124 example questions, tool and technique names among them, are checked in the build. Each lesson's toolkit techniques are indexed by name in place of the techniques' needed-when lines."
     decision_record: "docs/decisions/0045-a-search-matches-a-problem-in-plain-words-to-lessons-offline.md"
+    status: "done"
   - key: "pages-index-to-work-through-every-lesson-with-voice"
     type: "deliverable"
     title: "A Pages index to work through every lesson in order, with voice"
