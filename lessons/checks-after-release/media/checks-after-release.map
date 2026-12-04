@@ -1,0 +1,34 @@
+# The test map of the checks-after-release deck: the tea shop's web service, the settings it starts from and the price
+# list they name, and one view for each kind of test the lesson contrasts. A slide shows a view with
+# "Diagram: <view name>". The lines:
+#   map <title>                                    the system the map draws
+#   <kind> <id> "<name>" ["<note>"]                a part: caller, code, store, external, file or clock
+#   arrow <from> -> <to>                           a call from one part to another
+#   view <name>                                    a view, for one test; the lines under it belong to it:
+#   caption <words>                                the sentence under the drawing
+#   stand-in <id> "<name>" ["<note>"] for <ids>    a stand-in, drawn dashed in place of the parts it replaces
+#   frame "<test's name>" <ids>                    the frame around what the test treats as its subject
+#   note <id> "<words>"                            a few words under a part
+
+map The tea shop's release
+
+caller   customer  "A customer"         "a browser or an app"
+code     service   "ShopService"        "the shop's web service"
+file     settings  "shop.properties"    "the release's settings"
+file     prices    "price-list.csv"     "the teas and their prices"
+
+arrow customer -> service
+arrow service -> settings
+arrow service -> prices
+
+view The build's tests
+caption The build's tests start the whole service, with the build's own settings. The settings file the release ships never runs.
+stand-in test "Test code" "sends requests" for customer
+stand-in own "The build's settings" "written in the test" for settings
+frame "Build's tests" service prices
+
+view The checks after release
+caption The checks after release reach the released service by its address. It runs with the settings it shipped with, and they name a price list that isn't there.
+stand-in rest "REST Assured" "only reads" for customer
+frame "Checks after release" service settings prices
+note settings "names prices.csv"

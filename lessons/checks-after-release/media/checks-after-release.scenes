@@ -1,0 +1,69 @@
+# The scenes of the checks-after-release deck, in order. Each "## Scene N: title" is one slide, spoken with item N of
+# checks-after-release.narration.md. Each line under a heading puts one thing on the slide:
+#   note "<text>"         a line of text
+#   show <file> ...       a code panel: <from> <to> or /pattern/, then a label; --mark and --zoom mark lines
+#   run_live "<command>"  a live run, played from its cast in checks-after-release.outputs/
+#   callout "<text>"      a boxed sentence saying what a result means
+
+## Scene 1: step 1, the version catalogue
+note "Step 1: REST Assured in the version catalogue, and Jackson, which the shop uses for JSON."
+show libs.versions.toml "/rest-assured|^jackson3\\s|jackson3-databind/" gradle/libs.versions.toml
+
+## Scene 2: step 2, the dependencies
+note "Step 2: Jackson for the shop's JSON. REST Assured as a test dependency."
+show lessons/checks-after-release/example/build.gradle.kts "/^dependencies/" "lesson build file" --zoom 15
+
+## Scene 3: step 3, the build's tests leave the tag out
+note "Step 3: the build's own tests leave out every class tagged after-release."
+show lessons/checks-after-release/example/build.gradle.kts 21 27 "lesson build file" --zoom 23-25
+
+## Scene 4: step 4, a task for the checks after release
+note "Step 4: a task of their own runs only the tagged checks, given the release's address."
+show lessons/checks-after-release/example/build.gradle.kts 29 40 "lesson build file" --zoom 36-40
+
+## Scene 5: the tag
+note "The tag, as an annotation: every check after release carries it."
+show lessons/checks-after-release/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/AfterRelease.java 9 14 "the tag" --zoom 12
+
+## Scene 6: the release's settings
+note "The code under test: today's release, with the settings file it shipped with."
+show lessons/checks-after-release/example/src/main/resources/release/today/shop.properties 1 6 "today's release settings" --zoom 4
+
+## Scene 7: a missing price list
+note "A price list that isn't there leaves the shop with no teas, and only a warning in the log."
+show PriceList 27 39 "reading the price list" --zoom 29-33
+
+## Scene 8: the build's tests
+note "The build's tests start the shop with the *build's* settings, and check Earl Grey's name and price."
+show ShopServiceTest 11 28 "the build's tests" --mark 13 --zoom 25-27
+
+## Scene 9: the health check
+note "Today's only check after release: the health page says UP."
+show HealthCheckTest 10 22 "the health check" --zoom 18-21
+
+## Scene 10: where the checks go
+note "Each check gets the release's address, or starts the chosen release here, from its own settings file."
+show lessons/checks-after-release/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/Release.java 24 32 "the release" --zoom 26-30
+
+## Scene 11: only reading, with time limits
+note "Every request reads only, and gets two seconds to connect and two to answer."
+show lessons/checks-after-release/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/Release.java 34 44 "the release" --zoom 40-42
+
+## Scene 12: a request that writes is never sent
+note "A filter refuses any request that would write, before it leaves."
+show lessons/checks-after-release/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/ReadOnly.java 10 24 "only reading" --zoom 18-21
+
+## Scene 13: the checks after release
+note "The checks ask what a customer would: Earl Grey has a price, and the shop lists its teas."
+show ShopChecksTest 14 35 "the checks after release" --mark 23,25,31,33
+
+## Scene 14: the checks find the broken release
+note "Run the checks after release against today's release:"
+run_live "./gradlew :lessons:checks-after-release:afterReleaseCheck -Pcode=today"
+callout "The health page says UP. The checks find no Earl Grey, and no teas at all."
+
+## Scene 15: the settings put right
+note "The release's settings, with this release's names."
+show lessons/checks-after-release/example/src/main/resources/release/fixed/shop.properties 1 4 "the fixed release settings" --zoom 2-3
+run_live "./gradlew :lessons:checks-after-release:afterReleaseCheck"
+callout "Every check passes, and none of them wrote to the shop."

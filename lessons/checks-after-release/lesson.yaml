@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../schema/lesson.schema.json
+id: checks-after-release
+title: Checks after release
+techniques: [post-release-checks]
+level: intermediate
+buildsOn: [outside-in-http-tests, junit-tags]
+problems:
+  - every test passed but the release was broken in production
+  - the health check says the service is up while customers see errors
+  - a wrong setting in production only shows when customers complain
+  - I want checks I can safely run against production after each deploy
+  - smoke tests after a deployment with REST Assured

@@ -1,0 +1,6 @@
+$ ./gradlew :lessons:checks-after-release:afterReleaseCheck
+ShopChecksTest > theShopListsItsTeas() PASSED
+ShopChecksTest > earlGreyIsForSaleWithAPrice() PASSED
+HealthCheckTest > theServiceIsUp() PASSED
+DeliveryChargeAnswerTest > aSmallBasketPaysForDelivery() PASSED
+All 4 checks after release passed.

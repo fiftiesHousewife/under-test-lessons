@@ -125,4 +125,6 @@ embedded postgres | real-databases-in-tests
 wiremock | recorded-http-responses
 spring boot test slices | spring-tests-in-slices
 jsonunit | structured-output-comparison
+the health check says up but customers can't buy anything | checks-after-release
+smoke tests against production after a deploy | checks-after-release
 how do I bake sourdough bread | none

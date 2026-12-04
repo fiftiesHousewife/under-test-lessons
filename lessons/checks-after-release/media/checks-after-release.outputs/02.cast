@@ -1,0 +1,7 @@
+{"version": 2, "width": 80, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:checks-after-release:afterReleaseCheck"}
+[0.0, "o", "$ ./gradlew :lessons:checks-after-release:afterReleaseCheck\r\n"]
+[12.145, "o", "ShopChecksTest > theShopListsItsTeas() \u001b[32mPASSED\u001b[0m\r\n"]
+[12.156, "o", "ShopChecksTest > earlGreyIsForSaleWithAPrice() \u001b[32mPASSED\u001b[0m\r\n"]
+[12.166, "o", "HealthCheckTest > theServiceIsUp() \u001b[32mPASSED\u001b[0m\r\n"]
+[12.176, "o", "DeliveryChargeAnswerTest > aSmallBasketPaysForDelivery() \u001b[32mPASSED\u001b[0m\r\n"]
+[12.241, "o", "All 4 checks after release passed.\r\n"]

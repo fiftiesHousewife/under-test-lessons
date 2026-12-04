@@ -1,0 +1,11 @@
+$ ./gradlew :lessons:checks-after-release:afterReleaseCheck -Pcode=today
+ShopChecksTest > theShopListsItsTeas() FAILED
+    java.lang.AssertionError: 1 expectation failed.
+    JSON path sku doesn't match.
+    Expected: (a collection containing "EARL-GREY" and a collection containing "ASSAM")
+      Actual: <[]>
+ShopChecksTest > earlGreyIsForSaleWithAPrice() FAILED
+    java.lang.AssertionError: 1 expectation failed.
+    Expected status code <200> but was <404>.
+HealthCheckTest > theServiceIsUp() PASSED
+3 tests completed, 2 failed

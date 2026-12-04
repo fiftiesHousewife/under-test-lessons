@@ -103,9 +103,9 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 
 ## Change with a safety net
 
-**How do we change it without breaking it?** Compare the old code and its rewrite on thousands of inputs, put new code behind a switch, try each database change before production, and load-test the service before and after. Each difference is caught while it's cheap to fix.
+**How do we change it without breaking it?** Compare the old code and its rewrite on thousands of inputs, put new code behind a switch, try each database change before production, load-test the service before and after, and check each release as its customers see it. Each difference is caught while it's cheap to fix.
 
-**Techniques:** differential testing, feature flags, database migration testing, load testing. **Tools:** JUnit, OpenFeature, Liquibase, Testcontainers, Gatling. **References:** McKeeman, *Differential Testing for Software* (1998); Hodgson, [*Feature Toggles*](https://martinfowler.com/articles/feature-toggles.html) (2016); Sadalage and Ambler, *Refactoring Databases* (2006); Beyer, Jones, Petoff and Murphy, [*Site Reliability Engineering*](https://sre.google/sre-book/service-level-objectives/) (2016).
+**Techniques:** differential testing, feature flags, database migration testing, load testing, checks after release. **Tools:** JUnit, OpenFeature, Liquibase, Testcontainers, Gatling, REST Assured. **References:** McKeeman, *Differential Testing for Software* (1998); Hodgson, [*Feature Toggles*](https://martinfowler.com/articles/feature-toggles.html) (2016); Sadalage and Ambler, *Refactoring Databases* (2006); Beyer, Jones, Petoff and Murphy, [*Site Reliability Engineering*](https://sre.google/sre-book/service-level-objectives/) (2016).
 
 | Lesson | Tools | Needs | Status |
 |---|---|---|---|
@@ -113,6 +113,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Feature flags](feature-flags/README.md): old and new code behind a flag, tested both ways | OpenFeature | Java only | built |
 | [Database changes with Liquibase](database-changes-with-liquibase/README.md): every change applied to real PostgreSQL in a test, before production | Liquibase 5 (Functional Source License), embedded PostgreSQL | Java only | built |
 | [Load tests](load-tests/README.md): an old price service's requests from 30 shoppers at once, before and after a change; ordinary tests pass, and an agreed limit on the 95th percentile of response times fails the build | Gatling | Java only | built |
+| [Checks after release](checks-after-release/README.md): a few read-only checks run against a released service by its address; the build's tests and the health check pass, while the release's settings leave the shop with no prices | REST Assured | Java only | built |
 
 ## Stop the rot
 
@@ -193,7 +194,7 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 | server-rendered-ui-tests | Server-rendered pages | last |
 | traffic-record-and-replay | Recording current behaviour from real traffic (planned) | later: after the toolkit's Keploy trial |
 | machine-state-checks | None: its tools check a machine, and aren't on Maven Central | dropped |
-| post-release-checks | Checks that run against production after a release | last |
+| post-release-checks | [Checks after release](checks-after-release/README.md) | built |
 
 ## Lesson designs
 
@@ -246,22 +247,22 @@ adding its row first.
 | Embedded Jakarta EE tests (`embedded-jakarta-ee-tests`) | VAT at a checkout, with two tax-rate beans | A unit test that wires the checkout by hand | Weld wires it as the server would, and it gets the wrong rate | `-Pcode=today` |
 | Real databases in tests (`real-databases-in-tests`) | Who sales should call first | The query on in-memory H2 | The same query on real PostgreSQL started by the test from jars (embedded PostgreSQL) | `-Pcode=today` |
 | Database changes with Liquibase (`database-changes-with-liquibase`) | Adding a loyalty level to customers | Every change applied to H2 | Every change applied to real PostgreSQL, which refuses one | `-Pcode=today` |
+| Checks after release (`checks-after-release`) | A tea shop's web service, started from its release's settings file | The build's tests pass with the build's settings, and the only check after release, the health page, says UP; today's release names a price list that isn't there, so the shop has no products | Read-only REST Assured checks, tagged after-release and run against the release's address, ask what a customer would: Earl Grey has a price, the shop lists its teas; a filter refuses any request that writes | `-Pcode=today` |
 
 ## Next lessons
 
 The series is about Java; TypeScript, front-end and browser-only testing are out of its scope.
 
 Every lesson planned so far is built, ending with [formal verification](formal-verification/README.md), a look
-ahead. Four more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
+ahead. Three more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
 dropped in the table above.
 
 ## Plan
 
-1. **Checks after release:** read-only checks with JUnit and REST Assured, run against a released service.
-2. **Testing shell scripts from JUnit:** the test runs the script, puts stand-in commands on its PATH, and checks what
+1. **Testing shell scripts from JUnit:** the test runs the script, puts stand-in commands on its PATH, and checks what
    it writes and how it ends.
-3. **Server-rendered pages:** checked through HtmlUnit, a browser written in Java.
-4. **Generated tests:** Randoop writes tests that record what the code does.
+2. **Server-rendered pages:** checked through HtmlUnit, a browser written in Java.
+3. **Generated tests:** Randoop writes tests that record what the code does.
 
 Each lesson is done when its example builds in `./gradlew check`, its deck is built and voiced, and its
 facts are checked at the source (the tool's own site, release history and papers), with the sources named in its

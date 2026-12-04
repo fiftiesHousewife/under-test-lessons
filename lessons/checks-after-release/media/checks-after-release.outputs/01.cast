@@ -1,0 +1,12 @@
+{"version": 2, "width": 89, "height": 13, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:checks-after-release:afterReleaseCheck -Pcode=today"}
+[0.0, "o", "$ ./gradlew :lessons:checks-after-release:afterReleaseCheck -Pcode=today\r\n"]
+[8.582, "o", "ShopChecksTest > theShopListsItsTeas() \u001b[31mFAILED\u001b[0m\r\n"]
+[8.592, "o", "    java.lang.AssertionError: 1 expectation failed.\r\n"]
+[8.602, "o", "    JSON path sku doesn't match.\r\n"]
+[8.612, "o", "    Expected: (a collection containing \"EARL-GREY\" and a collection containing \"ASSAM\")\r\n"]
+[8.622, "o", "      Actual: <[]>\r\n"]
+[8.635, "o", "ShopChecksTest > earlGreyIsForSaleWithAPrice() \u001b[31mFAILED\u001b[0m\r\n"]
+[8.645, "o", "    java.lang.AssertionError: 1 expectation failed.\r\n"]
+[8.655, "o", "    Expected status code <200> but was <404>.\r\n"]
+[8.767, "o", "HealthCheckTest > theServiceIsUp() \u001b[32mPASSED\u001b[0m\r\n"]
+[8.877, "o", "\u001b[1m3 tests completed, 2 failed\u001b[0m\r\n"]

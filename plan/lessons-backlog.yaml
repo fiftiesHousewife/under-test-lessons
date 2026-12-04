@@ -54,6 +54,8 @@ items:
     done_when:
       - "A few read-only checks, written with JUnit and REST Assured, tagged and run against a released service by its address, safe to run against production because they write nothing"
       - "The lesson sits under Change with a safety net, matching the toolkit's post-release-checks technique"
+    notes: "Done: a tea shop's web service whose release ships settings with last release's names, so it has no prices while the build's tests and the health check pass; read-only REST Assured checks tagged after-release, run by afterReleaseCheck against -PreleaseUrl or the chosen release started locally, find it. A REST Assured filter refuses any request that writes; each request has two-second time limits. The exercise adds the delivery-charge check."
+    status: "done"
   - key: "every-lesson-has-a-finished-video"
     type: "outcome"
     title: "Every lesson has a finished deck: voiced, with its live runs as clips, and published"
