@@ -7,7 +7,9 @@ group: Videos and slides
 # Each lesson shows its own people, from a cast of fifty
 
 **Decided by:** Lessons maintainers · **Status:** accepted · **Updates:**
-[Pictures are hand-drawn figures from Open Peeps](0015-pictures-are-hand-drawn-figures-from-open-peeps.md)
+[Pictures are hand-drawn figures from Open Peeps](0015-pictures-are-hand-drawn-figures-from-open-peeps.md) ·
+**Updated by:** [People are handed out along the series](0046-people-are-handed-out-along-the-series.md): each lesson's
+people follow on from the lesson before it, in place of a hash of its id
 
 ## Context and Problem Statement
 

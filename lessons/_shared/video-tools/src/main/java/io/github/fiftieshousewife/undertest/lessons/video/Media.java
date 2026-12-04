@@ -4,13 +4,17 @@ import java.io.IOException;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
 import java.util.Comparator;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.SequencedMap;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
 import io.github.fiftieshousewife.undertest.lessons.video.maps.TestMap;
 import io.github.fiftieshousewife.undertest.lessons.video.maps.TestMaps;
 import io.github.fiftieshousewife.undertest.lessons.video.pictures.Cast;
+import io.github.fiftieshousewife.undertest.lessons.video.publish.SeriesOrder;
 
 /* Where a lesson's deck and the files it is built from live: lessons/<id>/media/<id>.*. */
 record Media(Path root, String lesson) {
@@ -55,8 +59,8 @@ record Media(Path root, String lesson) {
     }
 
     /*
-     * The lesson's slides as its deck shows them: each picture the person this lesson shows ({@link Cast}), and each
-     * diagram drawn from the lesson's test map; with no diagrams, the map isn't read.
+     * The lesson's slides as its deck shows them: each picture the person this lesson shows, handed out along the
+     * series ({@link Cast}), and each diagram drawn from the lesson's test map; with no diagrams, the map isn't read.
      */
     Slides drawnSlides() {
         final Slides slides = cast(slides());
@@ -70,12 +74,32 @@ record Media(Path root, String lesson) {
     /* The slides, each picture chosen for this lesson from the drawings of it there are. */
     private Slides cast(final Slides slides) {
         final List<Slide> all = Stream.concat(slides.intro().stream(), slides.closing().stream()).toList();
-        final List<String> chosen = Cast.choose(lesson, all.stream().map(slide -> slide.heading().picture()).toList(),
-                pictureFolders());
+        final SequencedMap<String, List<String>> series = seriesPictures(root);
+        series.putIfAbsent(lesson, pictures(slides));
+        final List<String> chosen = Cast.choose(series, pictureFolders()).get(lesson);
         final List<Slide> pictured = IntStream.range(0, all.size()).mapToObj(i -> all.get(i).pictured(chosen.get(i)))
                 .toList();
         final int intro = slides.intro().size();
         return new Slides(pictured.subList(0, intro), pictured.subList(intro, all.size()));
+    }
+
+    /*
+     * Every lesson's slides' pictures, in the series' order: the catalogue's order, as the published index has it,
+     * then any lesson with slides the catalogue doesn't list yet, by id.
+     */
+    private static SequencedMap<String, List<String>> seriesPictures(final Path root) {
+        final List<String> order = new ArrayList<>(SeriesOrder.of(root,
+                id -> Files.isRegularFile(new Media(root, id).file(".slides.md"))));
+        lessons(root, "all").stream().map(Media::lesson).filter(id -> !order.contains(id)).forEach(order::add);
+        final SequencedMap<String, List<String>> pictures = new LinkedHashMap<>();
+        order.forEach(id -> pictures.put(id, pictures(new Media(root, id).slides())));
+        return pictures;
+    }
+
+    /* Each slide's picture name, empty for none, in the slides' order. */
+    private static List<String> pictures(final Slides slides) {
+        return Stream.concat(slides.intro().stream(), slides.closing().stream())
+                .map(slide -> slide.heading().picture()).toList();
     }
 
     private static List<Slide> drawn(final List<Slide> slides, final TestMap map) {

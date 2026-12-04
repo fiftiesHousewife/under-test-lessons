@@ -165,7 +165,9 @@ items:
     done_when:
       - "No two lessons use the same set of figures"
       - "The figures stay hand-drawn and public domain, committed as SVG"
-    notes: "A cast of fifty, five per kind of slide, with each lesson picking its own (decision 0043), is done. Left: guarantee no two lessons share a set, and neighbouring lessons never share a person, for example by basing the pick on each lesson's place in the series."
+    notes: "Done, as its decision record says: the cast of fifty (decision 0043) is handed out in turn along the series, in the published index's order; no two lessons show the same set, which the build guarantees, and neighbours share only explaining people where the two decks together show more than the five there are (51 shared, down from 133)."
+    decision_record: "docs/decisions/0046-people-are-handed-out-along-the-series.md"
+    status: "done"
   - key: "video-length-as-a-check"
     type: "deliverable"
     title: "Fail a script whose video would run over ten minutes"

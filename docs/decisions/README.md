@@ -48,7 +48,8 @@ below in step when adding a record.
 | [Slides set up, scenes show, and bullets hold no code](0040-slides-set-up-scenes-show-and-bullets-hold-no-code.md) | accepted |
 | [Lessons are decks with their voice, and the videos are removed](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) | accepted |
 | [Test maps are generated from a text file, and drawn to look hand-drawn](0042-test-maps-are-generated-from-a-text-file.md) | accepted |
-| [Each lesson shows its own people, from a cast of fifty](0043-each-lesson-shows-its-own-people-from-a-cast-of-fifty.md) | accepted |
+| [Each lesson shows its own people, from a cast of fifty](0043-each-lesson-shows-its-own-people-from-a-cast-of-fifty.md) | accepted; updated by [0046](0046-people-are-handed-out-along-the-series.md) |
+| [People are handed out along the series, so neighbours differ and no two lessons show the same set](0046-people-are-handed-out-along-the-series.md) | accepted |
 
 ## Using the lessons in a company
 

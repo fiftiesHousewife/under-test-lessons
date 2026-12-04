@@ -7,16 +7,19 @@ import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
+import java.util.SequencedMap;
 import java.util.stream.Collectors;
-import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
-/* Tests choosing the people a lesson's deck shows: stable for a lesson, different across lessons, none twice. */
+/*
+ * Tests choosing the people one lesson's deck shows: in turn, so nobody twice while there is anyone else, shared by
+ * pictures with the same drawings, and pictures with no drawings shown as they are. The series is in CastSeriesTest.
+ */
 class CastTest {
 
     @TempDir
@@ -26,49 +29,17 @@ class CastTest {
 
     @BeforeEach
     void writeTheInkSet() throws IOException {
-        ink = Files.createDirectories(root.resolve("ink"));
-        for (final String picture : List.of("magnifier", "coverage", "globe", "plain")) {
-            Files.writeString(ink.resolve(picture + ".svg"), "<svg/>");
-        }
-        for (final String picture : List.of("magnifier", "coverage")) {
-            drawings(picture, "why", 3);
-        }
-        drawings("globe", "more", 5);
-    }
-
-    private void drawings(final String picture, final String kind, final int people) throws IOException {
-        final Path folder = Files.createDirectories(ink.resolve(picture));
-        for (int i = 1; i <= people; i++) {
-            Files.writeString(folder.resolve(kind + "-" + i + ".svg"), "<svg/>");
-        }
+        ink = InkSet.write(root);
     }
 
     private List<String> choose(final String lesson, final String... pictures) {
-        return Cast.choose(lesson, List.of(pictures), List.of(ink));
+        return InkSet.series(ink, Map.of(lesson, List.of(pictures))).get(lesson);
     }
 
     @Test
-    void aLessonAlwaysShowsTheSamePeople() {
-        assertThat(choose("nested-tests", "magnifier", "globe")).isEqualTo(choose("nested-tests", "magnifier", "globe"))
-                .allMatch(name -> name.matches("(magnifier/why|globe/more)-\\d"));
-    }
-
-    @Test
-    void lessonsShowDifferentPeople() {
-        final Set<String> shown = IntStream.range(0, 20).mapToObj(i -> choose("lesson-" + i, "globe").getFirst())
-                .collect(Collectors.toSet());
-
-        assertThat(shown).hasSizeGreaterThan(2);
-    }
-
-    @Test
-    void aDeckShowsNobodyTwiceWhileThereIsAnyoneElse() {
-        final List<String> chosen = choose("boundary-tests", "magnifier", "coverage", "magnifier", "coverage");
-        final List<String> people = chosen.stream().map(name -> name.substring(name.indexOf('/') + 1)).toList();
-
-        assertAll(
-                () -> assertThat(people.subList(0, 3)).doesNotHaveDuplicates(),
-                () -> assertThat(people.get(3)).isIn(people.subList(0, 3)));
+    void picturesWithTheSameDrawingsShareTheirPeople() {
+        assertThat(choose("boundary-tests", "magnifier", "coverage", "magnifier", "coverage"))
+                .containsExactly("magnifier/why-1", "coverage/why-2", "magnifier/why-3", "coverage/why-1");
     }
 
     @Test
@@ -84,10 +55,13 @@ class CastTest {
     void picturesWithoutDrawingsAreShownAsTheyAre() throws IOException {
         final Path company = Files.createDirectories(root.resolve("company"));
         Files.writeString(company.resolve("globe.svg"), "<svg/>");
+        final SequencedMap<String, List<String>> any = new LinkedHashMap<>(Map.of("any", List.of("globe")));
 
         assertAll(
                 () -> assertThat(choose("any", "plain", "", "missing")).containsExactly("plain", "", "missing"),
-                () -> assertThat(Cast.choose("any", List.of("globe"), List.of(company, ink))).containsExactly("globe"));
+                () -> assertThat(InkSet.series(ink, Map.of("a", List.of("plain"), "b", List.of("plain"))).values())
+                        .containsOnly(List.of("plain")),
+                () -> assertThat(Cast.choose(any, List.of(company, ink)).get("any")).containsExactly("globe"));
     }
 
     @Test
