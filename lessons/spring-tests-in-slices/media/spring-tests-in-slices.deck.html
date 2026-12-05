@@ -374,72 +374,72 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 25          assertThat(bodyOf(&quot;/customers/ann/deliveries&quot;)).as(&quot;Ann's deliveries&quot;).contains(&quot;At the depot&quot;);</mark>
  26      }
  27  }</pre></figure></main><aside class="notes">The second checks the delivered parcel is left out. The third looks for what the courier said. Each one only looks for words in the answer. None of them reads the date, so the day-first date passes all three.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/2c2cc8a149fd1570.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The web slice starts only the controller and Spring's web layer</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre><mark> 19  @WebMvcTest(DeliveryController.class)</mark>
-<mark> 20  @Import(AnswerChoice.class)</mark>
- 21  class DeliveryWebSliceTest {
- 22  
- 23      @Autowired
- 24      private MockMvcTester mvc;
- 25  
- 26      @Autowired
- 27      private DeliveryAnswers answers;
- 28  
- 29      @MockitoBean
- 30      private DeliveryService service;
- 31  
- 32      @Test
- 33      void answersWithTheCustomersDeliveries() {
- 34          when(service.stillToComeFor(&quot;ann&quot;))
- 35                  .thenReturn(List.of(answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));
- 36  
- 37          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))
- 38                  .hasStatusOk()
- 39                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);
- 40      }</pre></figure></main><aside class="notes">The strong tests come next, one slice at a time. The web slice annotation starts only the controller and Spring's web layer. No database, no courier, and no settings to give.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/9a956560180efc1c.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A stub for the service</h1><div class="rule"></div><ul class="scene-points"><li class="point">A Mockito stub stands in for the service, with one answer to give</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre> 19  @WebMvcTest(DeliveryController.class)
- 20  @Import(AnswerChoice.class)
- 21  class DeliveryWebSliceTest {
- 22  
- 23      @Autowired
- 24      private MockMvcTester mvc;
- 25  
- 26      @Autowired
- 27      private DeliveryAnswers answers;
- 28  
-<mark> 29      @MockitoBean</mark>
-<mark> 30      private DeliveryService service;</mark>
- 31  
- 32      @Test
- 33      void answersWithTheCustomersDeliveries() {
-<mark> 34          when(service.stillToComeFor(&quot;ann&quot;))</mark>
-<mark> 35                  .thenReturn(List.of(answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));</mark>
- 36  
- 37          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))
- 38                  .hasStatusOk()
- 39                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);
- 40      }</pre></figure></main><aside class="notes">Mockito puts a stub in place of the service. The test tells it the one answer to give: Ann's oven gloves, at the depot.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/785af000e88f800a.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks the address, the status and the list of references</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre> 19  @WebMvcTest(DeliveryController.class)
- 20  @Import(AnswerChoice.class)
- 21  class DeliveryWebSliceTest {
- 22  
- 23      @Autowired
- 24      private MockMvcTester mvc;
- 25  
- 26      @Autowired
- 27      private DeliveryAnswers answers;
- 28  
- 29      @MockitoBean
- 30      private DeliveryService service;
- 31  
- 32      @Test
- 33      void answersWithTheCustomersDeliveries() {
- 34          when(service.stillToComeFor(&quot;ann&quot;))
- 35                  .thenReturn(List.of(answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));
- 36  
-<mark> 37          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))</mark>
-<mark> 38                  .hasStatusOk()</mark>
-<mark> 39                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);</mark>
- 40      }</pre></figure></main><aside class="notes">Then the test asks for Ann's deliveries. It checks the service responds with 200, which means the request succeeded, and that the list of references is exactly the one the stub gave.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/1ec2cce5de845f8e.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">The web slice starts only the controller and Spring's web layer</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre><mark> 20  @WebMvcTest(DeliveryController.class)</mark>
+<mark> 21  @Import(AnswerChoice.class)</mark>
+ 22  class DeliveryWebSliceTest {
+ 23  
+ 24      @Autowired
+ 25      private MockMvcTester mvc;
+ 26  
+ 27      @Autowired
+ 28      private DeliveryAnswers answers;
+ 29  
+ 30      @MockitoBean
+ 31      private DeliveryService service;
+ 32  
+ 33      @Test
+ 34      void answersWithTheCustomersDeliveries() {
+ 35          when(service.stillToComeFor(&quot;ann&quot;))
+ 36                  .thenReturn(List.of(answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));
+ 37  
+ 38          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))
+ 39                  .hasStatusOk()
+ 40                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);
+ 41      }</pre></figure></main><aside class="notes">The strong tests come next, one slice at a time. The web slice annotation starts only the controller and Spring's web layer. No database, no courier, and no settings to give.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/9a956560180efc1c.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A stub for the service</h1><div class="rule"></div><ul class="scene-points"><li class="point">A Mockito stub stands in for the service, with one answer to give</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre> 20  @WebMvcTest(DeliveryController.class)
+ 21  @Import(AnswerChoice.class)
+ 22  class DeliveryWebSliceTest {
+ 23  
+ 24      @Autowired
+ 25      private MockMvcTester mvc;
+ 26  
+ 27      @Autowired
+ 28      private DeliveryAnswers answers;
+ 29  
+<mark> 30      @MockitoBean</mark>
+<mark> 31      private DeliveryService service;</mark>
+ 32  
+ 33      @Test
+ 34      void answersWithTheCustomersDeliveries() {
+<mark> 35          when(service.stillToComeFor(&quot;ann&quot;))</mark>
+<mark> 36                  .thenReturn(List.of(answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));</mark>
+ 37  
+ 38          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))
+ 39                  .hasStatusOk()
+ 40                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);
+ 41      }</pre></figure></main><aside class="notes">Mockito puts a stub in place of the service. The test tells it the one answer to give: Ann's oven gloves, at the depot.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/785af000e88f800a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The web slice's checks</h1><div class="rule"></div><ul class="scene-points"><li class="point">It checks the address, the status and the list of references</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the web slice</figcaption><pre> 20  @WebMvcTest(DeliveryController.class)
+ 21  @Import(AnswerChoice.class)
+ 22  class DeliveryWebSliceTest {
+ 23  
+ 24      @Autowired
+ 25      private MockMvcTester mvc;
+ 26  
+ 27      @Autowired
+ 28      private DeliveryAnswers answers;
+ 29  
+ 30      @MockitoBean
+ 31      private DeliveryService service;
+ 32  
+ 33      @Test
+ 34      void answersWithTheCustomersDeliveries() {
+ 35          when(service.stillToComeFor(&quot;ann&quot;))
+ 36                  .thenReturn(List.of(answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;)));
+ 37  
+<mark> 38          assertThat(mvc.get().uri(&quot;/customers/{customer}/deliveries&quot;, &quot;ann&quot;))</mark>
+<mark> 39                  .hasStatusOk()</mark>
+<mark> 40                  .bodyJson().extractingPath(&quot;$[*].reference&quot;).asArray().containsExactly(&quot;D-1001&quot;);</mark>
+ 41      }</pre></figure></main><aside class="notes">Then the test asks for Ann's deliveries. It checks the service responds with 200, which means the request succeeded, and that the list of references is exactly the one the stub gave.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/1ec2cce5de845f8e.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The data slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only the repository and H2, an in-memory database</li><li class="point">The test saves four deliveries</li></ul></section><figure class="code" style="--code-size: 19px"><figcaption>the data slice</figcaption><pre><mark> 14  @DataJpaTest(showSql = false)</mark>
  15  class DeliveryDataSliceTest {
  16  
@@ -474,40 +474,40 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 28                  .as(&quot;Ann's deliveries still to come&quot;).extracting(Delivery::getReference)</mark>
 <mark> 29                  .containsExactly(&quot;D-1002&quot;, &quot;D-1001&quot;);</mark>
  30      }</pre></figure></main><aside class="notes">The query it runs must return Ann's two still to come, earliest first, by reference.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/9f9125948a611f0e.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The JSON slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only Jackson, and the application's own choice of answer, for one delivery</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre><mark> 17  @JsonTest</mark>
-<mark> 18  @Import(AnswerChoice.class)</mark>
- 19  class DeliveryJsonSliceTest {
- 20  
- 21      @Autowired
- 22      private JacksonTester&lt;Object&gt; json;
- 23  
- 24      @Autowired
- 25      private DeliveryAnswers answers;
- 26  
- 27      @Test
- 28      void writesTheFieldsTheDescriptionPromises() throws IOException {
-<mark> 29          final DeliveryAnswer answer = answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;);</mark>
- 30  
- 31          assertThat(json.write(answer)).isStrictlyEqualToJson(&quot;&quot;&quot;
- 32                  {&quot;reference&quot;: &quot;D-1001&quot;, &quot;dueOn&quot;: &quot;2026-11-23&quot;, &quot;tracking&quot;: &quot;At the depot&quot;}&quot;&quot;&quot;);
- 33      }</pre></figure></main><aside class="notes">And the JSON slice starts only Jackson, the library that writes the JSON, set up as the application sets it up. It brings in the application's own choice of answer, and makes the answer for one delivery, Ann's oven gloves.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/0bfb2e521627d029.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Field by field</h1><div class="rule"></div><ul class="scene-points"><li class="point">The JSON must match the description field by field, the date year first</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre> 17  @JsonTest
- 18  @Import(AnswerChoice.class)
- 19  class DeliveryJsonSliceTest {
- 20  
- 21      @Autowired
- 22      private JacksonTester&lt;Object&gt; json;
- 23  
- 24      @Autowired
- 25      private DeliveryAnswers answers;
- 26  
- 27      @Test
- 28      void writesTheFieldsTheDescriptionPromises() throws IOException {
- 29          final DeliveryAnswer answer = answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;);
- 30  
-<mark> 31          assertThat(json.write(answer)).isStrictlyEqualToJson(&quot;&quot;&quot;</mark>
-<mark> 32                  {&quot;reference&quot;: &quot;D-1001&quot;, &quot;dueOn&quot;: &quot;2026-11-23&quot;, &quot;tracking&quot;: &quot;At the depot&quot;}&quot;&quot;&quot;);</mark>
- 33      }</pre></figure></main><aside class="notes">It checks the JSON Jackson writes, field by field, exactly as the description gives it. The reference, the tracking, and the due date, written year first.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/f61fba578b13b311.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The JSON slice</h1><div class="rule"></div><ul class="scene-points"><li class="point">Only Jackson, and the application's own choice of answer, for one delivery</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre><mark> 18  @JsonTest</mark>
+<mark> 19  @Import(AnswerChoice.class)</mark>
+ 20  class DeliveryJsonSliceTest {
+ 21  
+ 22      @Autowired
+ 23      private JacksonTester&lt;Object&gt; json;
+ 24  
+ 25      @Autowired
+ 26      private DeliveryAnswers answers;
+ 27  
+ 28      @Test
+ 29      void writesTheFieldsTheDescriptionPromises() throws IOException {
+<mark> 30          final DeliveryAnswer answer = answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;);</mark>
+ 31  
+ 32          assertThat(json.write(answer)).isStrictlyEqualToJson(&quot;&quot;&quot;
+ 33                  {&quot;reference&quot;: &quot;D-1001&quot;, &quot;dueOn&quot;: &quot;2026-11-23&quot;, &quot;tracking&quot;: &quot;At the depot&quot;}&quot;&quot;&quot;);
+ 34      }</pre></figure></main><aside class="notes">And the JSON slice starts only Jackson, the library that writes the JSON, set up as the application sets it up. It brings in the application's own choice of answer, and makes the answer for one delivery, Ann's oven gloves.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/0bfb2e521627d029.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Field by field</h1><div class="rule"></div><ul class="scene-points"><li class="point">The JSON must match the description field by field, the date year first</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the JSON slice</figcaption><pre> 18  @JsonTest
+ 19  @Import(AnswerChoice.class)
+ 20  class DeliveryJsonSliceTest {
+ 21  
+ 22      @Autowired
+ 23      private JacksonTester&lt;Object&gt; json;
+ 24  
+ 25      @Autowired
+ 26      private DeliveryAnswers answers;
+ 27  
+ 28      @Test
+ 29      void writesTheFieldsTheDescriptionPromises() throws IOException {
+ 30          final DeliveryAnswer answer = answers.answer(ExampleDeliveries.ovenGloves(), &quot;At the depot&quot;);
+ 31  
+<mark> 32          assertThat(json.write(answer)).isStrictlyEqualToJson(&quot;&quot;&quot;</mark>
+<mark> 33                  {&quot;reference&quot;: &quot;D-1001&quot;, &quot;dueOn&quot;: &quot;2026-11-23&quot;, &quot;tracking&quot;: &quot;At the depot&quot;}&quot;&quot;&quot;);</mark>
+ 34      }</pre></figure></main><aside class="notes">It checks the JSON Jackson writes, field by field, exactly as the description gives it. The reference, the tracking, and the due date, written year first.</aside><audio class="voice" preload="none" src="spring-tests-in-slices.deck-voice/f61fba578b13b311.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The JSON slice names the date</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against today's service</li></ul><p class="callout">Every whole-application test passes. Only the JSON slice looks at the date: 23/11/2026, where the description says 2026-11-23.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 80, "height": 15, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:spring-tests-in-slices:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:spring-tests-in-slices:test -Pcode=today\r\n"]
 [6.457, "o", "DeliveryJsonSliceTest > writesTheFieldsTheDescriptionPromises() \u001b[31mFAILED\u001b[0m\r\n"]

@@ -344,11 +344,11 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 22  @SpringJUnitConfig(Jobs.class)</mark>
  23  class WholeJobTest {
  24  
-<mark> 25      @Autowired</mark>
-<mark> 26      private JobOperatorTestUtils batch;</mark>
+<mark> 25      @TempDir</mark>
+<mark> 26      Path folder;</mark>
  27  
-<mark> 28      @TempDir</mark>
-<mark> 29      Path folder;</mark></pre></figure></main><aside class="notes">Now the whole-job test, starting with its set-up. Spring Batch's test annotation gives the test a helper that starts the real job. The Spring configuration picks which job: today's, or the fix. The helper arrives in the field below. Then JUnit's temporary folder annotation gives each test a fresh folder, and deletes it afterwards. So one run never leaves files behind for the next.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/4cc97269df2d3f3b.m4a"></audio></section>
+<mark> 28      @Autowired</mark>
+<mark> 29      private JobOperatorTestUtils batch;</mark></pre></figure></main><aside class="notes">Now the whole-job test, starting with its set-up. Spring Batch's test annotation gives the test a helper that starts the real job. The Spring configuration picks which job: today's, or the fix. The helper arrives in the field below. Then JUnit's temporary folder annotation gives each test a fresh folder, and deletes it afterwards. So one run never leaves files behind for the next.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/4cc97269df2d3f3b.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The first test</h1><div class="rule"></div><ul class="scene-points"><li class="point">The test writes 12 made-up payments into its folder, runs the job, and reads the result</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the first test</figcaption><pre> 31      @Test
  32      void syntheticPaymentsGiveTheirRecordsAndTheClosingTotals() throws Exception {
 <mark> 33          final List&lt;Payment&gt; payments = SyntheticPayments.forTheDay(12);</mark>

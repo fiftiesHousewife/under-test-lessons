@@ -1,6 +1,6 @@
 package io.github.fiftieshousewife.undertest.techniques.recorded.fixed;
 
-import io.github.fiftieshousewife.undertest.techniques.recorded.RecordingCleaner;
+import io.github.fiftieshousewife.undertest.techniques.recorded.cleaning.RecordingCleaner;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
 import java.util.HexFormat;
@@ -32,6 +32,9 @@ public final class KeyedRecordingCleaner implements RecordingCleaner {
             // Query parameters that carry a token or a key, in the recorded address.
             Pattern.compile(
             "[?&](?:access_token|token|api_key|apikey|key|sig|signature)=[^&]*", Pattern.CASE_INSENSITIVE);
+    private static final Pattern LOST_QUESTION_MARK =
+            // A query whose first parameter was removed: what is left starts with & and needs its ? back.
+            Pattern.compile("^([^?]*)&");
     private static final int SUBSTITUTE_HEX_DIGITS = 16;
 
     private final SecretKeySpec key;
@@ -86,8 +89,8 @@ public final class KeyedRecordingCleaner implements RecordingCleaner {
     private static void removeTokens(final JsonNode request) {
         if (request instanceof ObjectNode asked) {
             if (asked.path("url").isString()) {
-                asked.put("url", TOKEN_IN_ADDRESS.matcher(asked.get("url").asString()).replaceAll("")
-                        .replaceFirst("^([^?]*)&", "$1?"));
+                final String withoutTokens = TOKEN_IN_ADDRESS.matcher(asked.get("url").asString()).replaceAll("");
+                asked.put("url", LOST_QUESTION_MARK.matcher(withoutTokens).replaceFirst("$1?"));
             }
             if (asked.path("queryParameters") instanceof ObjectNode parameters) {
                 parameters.propertyNames().stream()

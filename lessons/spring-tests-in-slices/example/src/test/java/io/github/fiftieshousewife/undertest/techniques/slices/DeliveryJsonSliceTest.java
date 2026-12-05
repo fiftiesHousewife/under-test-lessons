@@ -2,6 +2,7 @@ package io.github.fiftieshousewife.undertest.techniques.slices;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.fiftieshousewife.undertest.techniques.slices.choice.AnswerChoice;
 import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

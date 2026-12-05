@@ -11,6 +11,7 @@ import java.nio.file.Path;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.regex.Pattern;
 import java.util.stream.IntStream;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -21,6 +22,8 @@ import org.junit.jupiter.api.io.TempDir;
  * there are people enough, and no two lessons with the same set.
  */
 class CastSeriesTest {
+
+    private static final Pattern MAGNIFIER_OR_GLOBE = Pattern.compile("(magnifier/why|globe/more)-\\d");
 
     @TempDir
     Path root;
@@ -42,7 +45,7 @@ class CastSeriesTest {
 
         assertThat(series(lessons)).isEqualTo(series(lessons))
                 .allSatisfy((lesson, chosen) -> assertThat(chosen).allMatch(
-                        name -> name.matches("(magnifier/why|globe/more)-\\d")));
+                        name -> MAGNIFIER_OR_GLOBE.matcher(name).matches()));
     }
 
     @Test

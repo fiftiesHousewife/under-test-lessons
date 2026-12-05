@@ -13,9 +13,6 @@ import org.junit.jupiter.api.io.TempDir;
 
 class SlidesTest {
 
-    @TempDir
-    Path folder;
-
     private static final String SLIDES = """
                 # Slides
 
@@ -30,6 +27,9 @@ class SlidesTest {
                 Picture: globe
                 Say: Find out more at the PIT website.
                 """;
+
+    @TempDir
+    Path folder;
 
     @Test
     void readsIntroAndClosingSlides() throws IOException {

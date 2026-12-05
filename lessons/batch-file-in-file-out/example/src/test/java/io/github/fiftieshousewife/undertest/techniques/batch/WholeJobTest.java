@@ -22,11 +22,11 @@ import org.springframework.test.context.junit.jupiter.SpringJUnitConfig;
 @SpringJUnitConfig(Jobs.class)
 class WholeJobTest {
 
-    @Autowired
-    private JobOperatorTestUtils batch;
-
     @TempDir
     Path folder;
+
+    @Autowired
+    private JobOperatorTestUtils batch;
 
     @Test
     void syntheticPaymentsGiveTheirRecordsAndTheClosingTotals() throws Exception {

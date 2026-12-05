@@ -6,9 +6,12 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.regex.Pattern;
 
 /* Checks that catch what reviews found by hand: code panels that would show the wrong file or lines. */
 final class LessonChecks {
+
+    private static final Pattern NUMBER = Pattern.compile("\\d+");
 
     private LessonChecks() {
     }
@@ -43,7 +46,7 @@ final class LessonChecks {
     }
 
     private static boolean asksForLines(final List<String> words) {
-        return words.size() > 3 && words.get(2).matches("\\d+") && words.get(3).matches("\\d+");
+        return words.size() > 3 && NUMBER.matcher(words.get(2)).matches() && NUMBER.matcher(words.get(3)).matches();
     }
 
     private static List<String> lines(final Path file) {

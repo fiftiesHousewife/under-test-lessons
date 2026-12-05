@@ -2,7 +2,7 @@ package io.github.fiftieshousewife.undertest.techniques.masking.testdata;
 
 import static io.github.fiftieshousewife.undertest.techniques.masking.testdata.Masking.masked;
 
-import io.github.fiftieshousewife.undertest.techniques.masking.Capture;
+import io.github.fiftieshousewife.undertest.techniques.masking.capture.Capture;
 import java.util.Map;
 
 /**

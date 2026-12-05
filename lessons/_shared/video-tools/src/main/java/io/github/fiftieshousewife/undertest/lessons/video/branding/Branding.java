@@ -1,15 +1,11 @@
 package io.github.fiftieshousewife.undertest.lessons.video.branding;
 
-import io.github.fiftieshousewife.undertest.lessons.video.Slide;
-import io.github.fiftieshousewife.undertest.lessons.video.Slides;
 import java.io.IOException;
 import java.io.Reader;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Optional;
 import java.util.Properties;
 
@@ -105,26 +101,9 @@ public final class Branding {
         return home.resolve(value("closing", "closing.md"));
     }
 
-    /** The opening slides, every slide in the file whatever its heading says; includes come from {@code shared}. */
-    public List<Slide> opening(final Path shared) {
-        return slides(introFile(), shared);
-    }
-
-    /** The closing slides, every slide in the file; includes come from {@code shared}. */
-    public List<Slide> closing(final Path shared) {
-        return slides(closingFile(), shared);
-    }
-
     /** The address of the voice folder from a lesson's media folder, with forward slashes, as a deck links it. */
     public String voiceFrom(final Path media) {
         return media.toAbsolutePath().normalize().relativize(voice()).toString().replace('\\', '/');
-    }
-
-    private static List<Slide> slides(final Path file, final Path shared) {
-        final Slides slides = Slides.read(file, shared);
-        final List<Slide> all = new ArrayList<>(slides.intro());
-        all.addAll(slides.closing());
-        return all;
     }
 
     private String value(final String name, final String otherwise) {

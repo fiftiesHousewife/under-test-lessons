@@ -1,5 +1,6 @@
 package io.github.fiftieshousewife.undertest.techniques.recorded;
 
+import io.github.fiftieshousewife.undertest.techniques.recorded.cleaning.RecordingCleaner;
 import io.github.fiftieshousewife.undertest.techniques.recorded.fixed.KeyedRecordingCleaner;
 import io.github.fiftieshousewife.undertest.techniques.recorded.fixed.PostcodeClient;
 import io.github.fiftieshousewife.undertest.techniques.recorded.today.TodaysPostcodeClient;

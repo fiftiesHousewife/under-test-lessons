@@ -35,15 +35,15 @@ show DeliveriesApplicationTest 11 27 "the whole application, in every test" --zo
 
 ## Scene 8: the web slice
 note "The *web* slice starts only the controller and Spring's web layer."
-show DeliveryWebSliceTest 19 40 "the web slice" --zoom 19-20
+show DeliveryWebSliceTest 20 41 "the web slice" --zoom 20-21
 
 ## Scene 9: a stub for the service
 note "A Mockito stub stands in for the service, with one answer to give."
-show DeliveryWebSliceTest 19 40 "the web slice" --zoom 29-30,34-35
+show DeliveryWebSliceTest 20 41 "the web slice" --zoom 30-31,35-36
 
 ## Scene 10: the web slice's checks
 note "It checks the address, the status and the list of references."
-show DeliveryWebSliceTest 19 40 "the web slice" --zoom 37-39
+show DeliveryWebSliceTest 20 41 "the web slice" --zoom 38-40
 
 ## Scene 11: the data slice
 note "The *data* slice: only the repository and H2, an in-memory database. The test saves four deliveries."
@@ -55,11 +55,11 @@ show DeliveryDataSliceTest 14 30 "the data slice" --zoom 27-29
 
 ## Scene 13: the JSON slice
 note "The *JSON* slice: only Jackson, and the application's own choice of answer, for one delivery."
-show DeliveryJsonSliceTest 17 33 "the JSON slice" --zoom 17-18,29
+show DeliveryJsonSliceTest 18 34 "the JSON slice" --zoom 18-19,30
 
 ## Scene 14: field by field
 note "The JSON must match the description field by field, the date year first."
-show DeliveryJsonSliceTest 17 33 "the JSON slice" --zoom 31-32
+show DeliveryJsonSliceTest 18 34 "the JSON slice" --zoom 32-33
 
 ## Scene 15: the JSON slice names the date
 note "Run the tests against today's service:"

@@ -116,7 +116,7 @@ final class ClipLedger {
         }
     }
 
-    private static java.util.List<String> lines(final Path file) {
+    private static List<String> lines(final Path file) {
         try {
             return Files.readAllLines(file);
         } catch (IOException e) {

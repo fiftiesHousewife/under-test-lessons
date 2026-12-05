@@ -1,4 +1,4 @@
-package io.github.fiftieshousewife.undertest.techniques.masking;
+package io.github.fiftieshousewife.undertest.techniques.masking.capture;
 
 import java.util.List;
 

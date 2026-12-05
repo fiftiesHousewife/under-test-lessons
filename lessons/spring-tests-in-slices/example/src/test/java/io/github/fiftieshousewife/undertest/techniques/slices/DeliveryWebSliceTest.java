@@ -3,6 +3,7 @@ package io.github.fiftieshousewife.undertest.techniques.slices;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.mockito.Mockito.when;
 
+import io.github.fiftieshousewife.undertest.techniques.slices.choice.AnswerChoice;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;

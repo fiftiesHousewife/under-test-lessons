@@ -6,6 +6,7 @@ import com.tngtech.archunit.core.domain.JavaClasses;
 import com.tngtech.archunit.core.importer.ClassFileImporter;
 import com.tngtech.archunit.lang.ArchRule;
 import com.tngtech.archunit.lang.EvaluationResult;
+import java.util.regex.Pattern;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -15,6 +16,7 @@ import org.junit.jupiter.api.Test;
  */
 class LayerRulesTest {
 
+    private static final Pattern WHERE_IN_SOURCE = Pattern.compile(" in \\(\\w+\\.java:\\d+\\)");
     private static final String BASE = LayerRulesTest.class.getPackageName();
 
     private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + ".storage", BASE + ".service",
@@ -35,8 +37,8 @@ class LayerRulesTest {
     /* Fails with ArchUnit's own report, with the long package names taken out so it reads easily. */
     private static void check(final EvaluationResult result) {
         if (result.hasViolation()) {
-            throw new AssertionError(String.join(System.lineSeparator(), result.getFailureReport().getDetails())
-                    .replace(BASE + ".", "").replaceAll(" in \\(\\w+\\.java:\\d+\\)", "").strip());
+            final String report = String.join(System.lineSeparator(), result.getFailureReport().getDetails());
+            throw new AssertionError(WHERE_IN_SOURCE.matcher(report.replace(BASE + ".", "")).replaceAll("").strip());
         }
     }
 }

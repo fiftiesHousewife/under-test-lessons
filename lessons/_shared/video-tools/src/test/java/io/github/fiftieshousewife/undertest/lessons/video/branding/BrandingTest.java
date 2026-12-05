@@ -4,7 +4,6 @@ import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
-import io.github.fiftieshousewife.undertest.lessons.video.Slide;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -47,7 +46,6 @@ class BrandingTest {
                 () -> assertThat(branding.logo()).isEmpty(),
                 () -> assertThat(branding.stylesheet()).isEmpty(),
                 () -> assertThat(branding.pictures()).isEmpty(),
-                () -> assertThat(branding.opening(folder)).isEmpty(),
                 () -> assertThat(branding.voice()).isEqualTo(branding.folder().resolve("voice")));
     }
 
@@ -63,18 +61,6 @@ class BrandingTest {
                 () -> assertThat(branding.stylesheet()).isPresent(),
                 () -> assertThat(branding.pictures()).isPresent(),
                 () -> assertThat(branding.logo()).isPresent());
-    }
-
-    @Test
-    void everySlideInTheIntroFileOpensWhateverItsHeadingSays() throws IOException {
-        Files.writeString(folder.resolve("intro.md"), "## intro: Welcome\nSay: Welcome.\n## closing: Odd\nSay: Odd.\n");
-        Files.writeString(folder.resolve("closing.md"), "## closing: Bye\nSay: Bye.\n");
-
-        final Branding branding = Branding.of(folder);
-
-        assertAll(
-                () -> assertThat(branding.opening(folder)).extracting(Slide::title).containsExactly("Welcome", "Odd"),
-                () -> assertThat(branding.closing(folder)).extracting(Slide::title).containsExactly("Bye"));
     }
 
     @Test

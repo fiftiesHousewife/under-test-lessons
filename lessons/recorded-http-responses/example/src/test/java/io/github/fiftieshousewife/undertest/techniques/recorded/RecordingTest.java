@@ -12,6 +12,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import com.github.tomakehurst.wiremock.WireMockServer;
 import com.github.tomakehurst.wiremock.common.Json;
 import com.github.tomakehurst.wiremock.stubbing.StubMapping;
+import io.github.fiftieshousewife.undertest.techniques.recorded.cleaning.RecordingCleaner;
 import java.io.IOException;
 import java.net.URI;
 import java.net.http.HttpClient;

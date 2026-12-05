@@ -5,6 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /*
  * A deck's slide for one scene of the example: its notes as points, and its callouts, beside the code panels and
@@ -13,6 +14,8 @@ import java.util.Set;
  */
 @SuppressFBWarnings(value = "POTENTIAL_XML_INJECTION", justification = "Every piece of text is escaped")
 final class SceneSlide {
+
+    private static final Pattern TRAILING_STOP = Pattern.compile("[.:]$");
 
     private SceneSlide() {
     }
@@ -90,7 +93,7 @@ final class SceneSlide {
     }
 
     private static Optional<String> point(final String part, final String heading) {
-        final String point = capitalised(part.strip().replaceAll("[.:]$", "").strip());
+        final String point = capitalised(TRAILING_STOP.matcher(part.strip()).replaceAll("").strip());
         return point.isEmpty() || point.equals(heading) ? Optional.empty() : Optional.of(point);
     }
 

@@ -17,6 +17,8 @@ final class RepoLinks {
             "{lessons-repo}", "video.lessonsRepo",
             "{toolkit-repo}", "video.toolkitRepo");
 
+    private static final Pattern LEADING_DASH = Pattern.compile("^\\s*—\\s*");
+
     private RepoLinks() {
     }
 
@@ -30,14 +32,14 @@ final class RepoLinks {
 
     /* The point with the placeholder replaced by its address, or, with no address set, left out with its dash. */
     private static String filled(final String point, final String placeholder, final String address) {
-        final String withPath = Pattern.quote(placeholder) + "(\\S*)";
+        final Pattern withPath = Pattern.compile(Pattern.quote(placeholder) + "(\\S*)");
         if (!address.isEmpty()) {
-            return point.replaceAll(withPath, Matcher.quoteReplacement(address) + "$1");
+            return withPath.matcher(point).replaceAll(Matcher.quoteReplacement(address) + "$1");
         }
         if (!point.contains(placeholder)) {
             return point;
         }
-        final String rest = point.replaceAll(withPath, "").replaceFirst("^\\s*—\\s*", "").strip();
+        final String rest = LEADING_DASH.matcher(withPath.matcher(point).replaceAll("")).replaceFirst("").strip();
         return rest.isEmpty() ? rest : Character.toUpperCase(rest.charAt(0)) + rest.substring(1);
     }
 }

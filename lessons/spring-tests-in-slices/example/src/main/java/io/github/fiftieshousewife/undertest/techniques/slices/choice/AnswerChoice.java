@@ -1,5 +1,6 @@
-package io.github.fiftieshousewife.undertest.techniques.slices;
+package io.github.fiftieshousewife.undertest.techniques.slices.choice;
 
+import io.github.fiftieshousewife.undertest.techniques.slices.DeliveryAnswers;
 import io.github.fiftieshousewife.undertest.techniques.slices.fixed.DeliveryView;
 import io.github.fiftieshousewife.undertest.techniques.slices.today.TodaysDeliveryView;
 import java.util.Set;

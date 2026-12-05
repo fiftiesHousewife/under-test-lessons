@@ -31,11 +31,11 @@ class ManyChunksAnswerTest {
 
     private static final int PAYMENTS = 250;
 
-    @Autowired
-    private JobOperatorTestUtils batch;
-
     @TempDir
     Path folder;
+
+    @Autowired
+    private JobOperatorTestUtils batch;
 
     @Test
     void theFileHoldsALineForEveryPaymentInEveryChunk() throws Exception {

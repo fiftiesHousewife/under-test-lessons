@@ -1,7 +1,7 @@
 package io.github.fiftieshousewife.undertest.techniques.masking.testdata;
 
-import io.github.fiftieshousewife.undertest.techniques.masking.Capture;
-import io.github.fiftieshousewife.undertest.techniques.masking.CapturedFile;
+import io.github.fiftieshousewife.undertest.techniques.masking.capture.Capture;
+import io.github.fiftieshousewife.undertest.techniques.masking.capture.CapturedFile;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;

@@ -5,9 +5,11 @@ import static org.assertj.core.api.Assertions.assertThatIllegalArgumentException
 import static org.assertj.core.api.Assertions.within;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
+import java.io.ByteArrayOutputStream;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Arrays;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
@@ -37,7 +39,7 @@ class WavFileTest {
         final Path noData = folder.resolve("n.wav");
         final byte[] header = new byte[44];
         new WavFile(8000, 1, new byte[0]).write(noData);
-        Files.write(noData, java.util.Arrays.copyOf(Files.readAllBytes(noData), 36));
+        Files.write(noData, Arrays.copyOf(Files.readAllBytes(noData), 36));
         final Path floatWav = folder.resolve("f.wav");
         new WavFile(8000, 1, header).write(floatWav);
         final byte[] bytes = Files.readAllBytes(floatWav);
@@ -68,7 +70,7 @@ class WavFileTest {
 
     /* At 100 samples a second: a positive length is quiet for that long, a negative one sound. */
     static WavFile sounds(final double... lengths) {
-        final java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+        final ByteArrayOutputStream out = new ByteArrayOutputStream();
         for (final double length : lengths) {
             final byte loud = length < 0 ? (byte) 0x10 : 0;
             for (int i = 0; i < Math.round(Math.abs(length) * 100); i++) {

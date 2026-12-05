@@ -296,7 +296,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  28      public static PriceList read(final String file) {
 <mark> 29          try (InputStream in = PriceList.class.getResourceAsStream(&quot;/&quot; + file)) {</mark>
 <mark> 30              if (in == null) {</mark>
-<mark> 31                  log.warn(&quot;No price list called {}: the shop has no products&quot;, file.replaceAll(&quot;[\r\n]&quot;, &quot; &quot;));</mark>
+<mark> 31                  log.warn(&quot;No price list called {}: the shop has none&quot;, file.replace('\r', ' ').replace('\n', ' '));</mark>
 <mark> 32                  return new PriceList(List.of());</mark>
 <mark> 33              }</mark>
  34              return new PriceList(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()

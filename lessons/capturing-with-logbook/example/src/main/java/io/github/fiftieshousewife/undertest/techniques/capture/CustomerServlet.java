@@ -7,6 +7,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.io.Serial;
 import java.util.Map;
+import java.util.regex.Pattern;
 import lombok.extern.slf4j.Slf4j;
 import tools.jackson.databind.json.JsonMapper;
 
@@ -21,6 +22,7 @@ public final class CustomerServlet extends HttpServlet {
     @Serial
     private static final long serialVersionUID = 1L;
     private static final JsonMapper JSON = JsonMapper.builder().build();
+    private static final Pattern LEADING_SLASH = Pattern.compile("^/");
 
     private final transient Map<String, Customer> customers;
     private final transient LoyaltyClient loyalty;
@@ -37,7 +39,8 @@ public final class CustomerServlet extends HttpServlet {
                     + " the logged id is the service's own record of the customer, never the request's text")
     protected void doGet(final HttpServletRequest request, final HttpServletResponse response) throws IOException {
         final String token = request.getHeader("Authorization");
-        final Customer customer = customers.get(String.valueOf(request.getPathInfo()).replaceFirst("^/", ""));
+        final String id = LEADING_SLASH.matcher(String.valueOf(request.getPathInfo())).replaceFirst("");
+        final Customer customer = customers.get(id);
         if (token == null || !token.startsWith("Bearer ")) {
             response.sendError(HttpServletResponse.SC_UNAUTHORIZED);
         } else if (customer == null) {

@@ -10,6 +10,7 @@ import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Supplier;
+import java.util.regex.Pattern;
 
 /**
  * The tea shop's web service, on the JDK's own web server, started from a release's settings. Customers read its
@@ -25,6 +26,8 @@ import java.util.function.Supplier;
 public final class ShopService implements AutoCloseable {
 
     private static final String ERROR = "error";
+    private static final Pattern PRODUCTS_PATH = Pattern.compile("^/products/?");
+    private static final Pattern BASKET_QUERY = Pattern.compile("basketPence=\\d{1,9}");
 
     private final HttpServer server;
     private final PriceList prices;
@@ -62,7 +65,7 @@ public final class ShopService implements AutoCloseable {
     }
 
     private void products(final HttpExchange exchange) throws IOException {
-        final String sku = exchange.getRequestURI().getPath().replaceFirst("^/products/?", "");
+        final String sku = PRODUCTS_PATH.matcher(exchange.getRequestURI().getPath()).replaceFirst("");
         if (sku.isEmpty()) {
             read(exchange, prices::all);
         } else {
@@ -85,7 +88,7 @@ public final class ShopService implements AutoCloseable {
 
     private void delivery(final HttpExchange exchange) throws IOException {
         final String query = String.valueOf(exchange.getRequestURI().getQuery());
-        if (!query.matches("basketPence=\\d{1,9}")) {
+        if (!BASKET_QUERY.matcher(query).matches()) {
             Answers.send(exchange, 400, Map.of(ERROR, "basketPence is required"));
             return;
         }

@@ -315,54 +315,54 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 32      void theServiceRefusesAFreeOrder() {</mark>
 <mark> 33          assertThatIllegalArgumentException().isThrownBy(() -&gt; new OrderService(new OrderStore()).placeOrder(&quot;A-3&quot;, 0));</mark>
 <mark> 34      }</mark></pre></figure></main><aside class="notes">Then come the checks. Today's page says there are 2 orders, and so does the fixed page. A second test checks that the service refuses an order worth nothing. Every check asks what the code answers. None asks how the page got its number, so the tests pass either way.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/f8f64d1b43f7d835.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The architecture rule reads the classes</h1><div class="rule"></div><ul class="scene-points"><li class="point">The architecture rule starts from the compiled classes of each layer</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
- 19  
-<mark> 20      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,</mark>
-<mark> 21              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));</mark>
- 22  
- 23      @Test
- 24      void onlyTheServiceLayerUsesStorage() {
- 25          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()
- 26                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)
- 27                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)
- 28                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)
- 29                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()
- 30                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)
- 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);
- 32          check(layers.evaluate(classes));
- 33      }</pre></figure></main><aside class="notes">Next, the architecture rule: a test of how the code is put together, rather than what it does. First, ArchUnit imports the compiled classes of each layer's package. For the web layer, it takes the version of the page we chose to run.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/e62d00269f0195dc.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The three layers</h1><div class="rule"></div><ul class="scene-points"><li class="point">It names three layers, each by its package</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
- 19  
- 20      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,
- 21              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));
- 22  
- 23      @Test
- 24      void onlyTheServiceLayerUsesStorage() {
-<mark> 25          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()</mark>
-<mark> 26                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)</mark>
-<mark> 27                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)</mark>
-<mark> 28                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)</mark>
- 29                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()
- 30                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)
- 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);
- 32          check(layers.evaluate(classes));
- 33      }</pre></figure></main><aside class="notes">The rule names three layers, web, service and storage, each by its package.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/a1fbf64ae3ceb64f.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Which layer may use which</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it says which layer may use which</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 18      private static final String BASE = LayerRulesTest.class.getPackageName();
- 19  
- 20      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,
- 21              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));
- 22  
- 23      @Test
- 24      void onlyTheServiceLayerUsesStorage() {
- 25          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()
- 26                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)
- 27                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)
- 28                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)
-<mark> 29                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()</mark>
-<mark> 30                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)</mark>
-<mark> 31                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);</mark>
-<mark> 32          check(layers.evaluate(classes));</mark>
- 33      }</pre></figure></main><aside class="notes">Below the layers, it says who may use each one. Nothing may use the web layer. The web layer may use the service. And only the service may reach storage. The last line hands the result to a small helper of the lesson's own, which only shortens the package names in ArchUnit's report.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/c8e060d39a05b963.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The architecture rule reads the classes</h1><div class="rule"></div><ul class="scene-points"><li class="point">The architecture rule starts from the compiled classes of each layer</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 20      private static final String BASE = LayerRulesTest.class.getPackageName();
+ 21  
+<mark> 22      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,</mark>
+<mark> 23              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));</mark>
+ 24  
+ 25      @Test
+ 26      void onlyTheServiceLayerUsesStorage() {
+ 27          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()
+ 28                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)
+ 29                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)
+ 30                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)
+ 31                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()
+ 32                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)
+ 33                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);
+ 34          check(layers.evaluate(classes));
+ 35      }</pre></figure></main><aside class="notes">Next, the architecture rule: a test of how the code is put together, rather than what it does. First, ArchUnit imports the compiled classes of each layer's package. For the web layer, it takes the version of the page we chose to run.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/e62d00269f0195dc.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The three layers</h1><div class="rule"></div><ul class="scene-points"><li class="point">It names three layers, each by its package</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 20      private static final String BASE = LayerRulesTest.class.getPackageName();
+ 21  
+ 22      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,
+ 23              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));
+ 24  
+ 25      @Test
+ 26      void onlyTheServiceLayerUsesStorage() {
+<mark> 27          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()</mark>
+<mark> 28                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)</mark>
+<mark> 29                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)</mark>
+<mark> 30                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)</mark>
+ 31                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()
+ 32                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)
+ 33                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);
+ 34          check(layers.evaluate(classes));
+ 35      }</pre></figure></main><aside class="notes">The rule names three layers, web, service and storage, each by its package.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/a1fbf64ae3ceb64f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Which layer may use which</h1><div class="rule"></div><ul class="scene-points"><li class="point">Then it says which layer may use which</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>architecture rule</figcaption><pre> 20      private static final String BASE = LayerRulesTest.class.getPackageName();
+ 21  
+ 22      private final JavaClasses classes = new ClassFileImporter().importPackages(BASE + &quot;.storage&quot;, BASE + &quot;.service&quot;,
+ 23              BASE + &quot;.web.&quot; + System.getProperty(&quot;code&quot;, &quot;fixed&quot;));
+ 24  
+ 25      @Test
+ 26      void onlyTheServiceLayerUsesStorage() {
+ 27          final ArchRule layers = layeredArchitecture().consideringOnlyDependenciesInLayers()
+ 28                  .layer(&quot;Web&quot;).definedBy(BASE + &quot;.web..&quot;)
+ 29                  .layer(&quot;Service&quot;).definedBy(BASE + &quot;.service..&quot;)
+ 30                  .layer(&quot;Storage&quot;).definedBy(BASE + &quot;.storage..&quot;)
+<mark> 31                  .whereLayer(&quot;Web&quot;).mayNotBeAccessedByAnyLayer()</mark>
+<mark> 32                  .whereLayer(&quot;Service&quot;).mayOnlyBeAccessedByLayers(&quot;Web&quot;)</mark>
+<mark> 33                  .whereLayer(&quot;Storage&quot;).mayOnlyBeAccessedByLayers(&quot;Service&quot;);</mark>
+<mark> 34          check(layers.evaluate(classes));</mark>
+ 35      }</pre></figure></main><aside class="notes">Below the layers, it says who may use each one. Nothing may use the web layer. The web layer may use the service. And only the service may reach storage. The last line hands the result to a small helper of the lesson's own, which only shortens the package names in ArchUnit's report.</aside><audio class="voice" preload="none" src="architecture-rules.deck-voice/c8e060d39a05b963.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rule finds the shortcut</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against the admin page as it is today</li></ul><p class="callout">The unit tests pass. The rule names every place the web layer reaches into storage.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 143, "height": 10, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:architecture-rules:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:architecture-rules:test -Pcode=today\r\n"]
 [5.658, "o", "LayerRulesTest > onlyTheServiceLayerUsesStorage() \u001b[31mFAILED\u001b[0m\r\n"]

@@ -28,7 +28,7 @@ public final class PriceList {
     public static PriceList read(final String file) {
         try (InputStream in = PriceList.class.getResourceAsStream("/" + file)) {
             if (in == null) {
-                log.warn("No price list called {}: the shop has no products", file.replaceAll("[\r\n]", " "));
+                log.warn("No price list called {}: the shop has none", file.replace('\r', ' ').replace('\n', ' '));
                 return new PriceList(List.of());
             }
             return new PriceList(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()

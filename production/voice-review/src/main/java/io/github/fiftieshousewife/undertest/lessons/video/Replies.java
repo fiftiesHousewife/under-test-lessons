@@ -9,6 +9,7 @@ import java.nio.file.Path;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.regex.Pattern;
 import tools.jackson.databind.JsonNode;
 
 /*
@@ -19,6 +20,7 @@ final class Replies {
 
     static final int NOT_FOUND = 404;
     static final int NOT_IMPLEMENTED = 501;
+    private static final Pattern LEADING_SLASHES = Pattern.compile("^/+");
     private static final int OK = 200;
     private static final Map<String, String> TYPES = Map.of("wav", "audio/x-wav", "json", "application/json",
             "txt", "text/plain", "html", "text/html");
@@ -53,7 +55,8 @@ final class Replies {
     /* The file the request names in the folder, or 404 for a file that isn't there or a path that leaves it. */
     static void file(final HttpExchange exchange, final Path folder) throws IOException {
         final Path base = folder.toAbsolutePath().normalize();
-        final Path file = base.resolve(exchange.getRequestURI().getPath().replaceFirst("^/+", "")).normalize();
+        final String path = LEADING_SLASHES.matcher(exchange.getRequestURI().getPath()).replaceFirst("");
+        final Path file = base.resolve(path).normalize();
         if (!file.startsWith(base) || !Files.isRegularFile(file)) {
             status(exchange, NOT_FOUND);
             return;

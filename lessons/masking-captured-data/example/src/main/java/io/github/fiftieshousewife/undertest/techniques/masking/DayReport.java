@@ -1,5 +1,7 @@
 package io.github.fiftieshousewife.undertest.techniques.masking;
 
+import io.github.fiftieshousewife.undertest.techniques.masking.capture.Capture;
+import io.github.fiftieshousewife.undertest.techniques.masking.capture.CapturedFile;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;

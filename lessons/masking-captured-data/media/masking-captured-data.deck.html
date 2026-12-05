@@ -259,64 +259,64 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark>  4  P-503,40118265,4000001234567899,880</mark>
   5  P-504,40335512,4000005555444433,3100
   6  P-505,40449870,4000002222333311,1490</pre></figure></main><aside class="notes">Here are the 2 files. Ada Brennan's orders are on rows 2, 4 and 7, each with the same email address and account number. In the payments, rows 2 and 4 carry that account number, which joins her orders to her payments. And the notes are free text, typed by the customers.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/06a6065327ce6404.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, orders per customer</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">The shop's two reports</li><li class="point">The first tells customers apart by email address</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the reports</figcaption><pre> 14      /** How many orders each customer placed, customers told apart by email address, largest first. */
-<mark> 15      public static List&lt;Integer&gt; ordersPerCustomer(final Capture day) {</mark>
-<mark> 16          final Map&lt;String, Integer&gt; orders = day.orders().rows().stream()</mark>
-<mark> 17                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(order -&gt; 1)));</mark>
-<mark> 18          return orders.values().stream().sorted(Comparator.reverseOrder()).toList();</mark>
- 19      }
- 20  
- 21      /** Each account whose orders and payments differ: pence owed (below zero, paid too much), smallest first. */
- 22      public static List&lt;Integer&gt; unsettledAccounts(final Capture day) {
- 23          final Map&lt;String, Integer&gt; ordered = totals(day.orders());
- 24          final Map&lt;String, Integer&gt; paid = totals(day.payments());
- 25          return ordered.entrySet().stream().map(account -&gt; account.getValue() - paid.getOrDefault(account.getKey(), 0))
- 26                  .filter(balance -&gt; balance != 0).sorted().toList();
- 27      }</pre></figure></main><aside class="notes">This is the code under test: the shop's two reports. The first counts each customer's orders. It groups the orders by email address, so two orders with the same address belong to one customer. Then it lists the counts, largest first.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/f20ce4834c5bbf85.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, unsettled accounts</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second joins orders to payments by account number</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the reports</figcaption><pre> 14      /** How many orders each customer placed, customers told apart by email address, largest first. */
- 15      public static List&lt;Integer&gt; ordersPerCustomer(final Capture day) {
- 16          final Map&lt;String, Integer&gt; orders = day.orders().rows().stream()
- 17                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(order -&gt; 1)));
- 18          return orders.values().stream().sorted(Comparator.reverseOrder()).toList();
- 19      }
- 20  
- 21      /** Each account whose orders and payments differ: pence owed (below zero, paid too much), smallest first. */
-<mark> 22      public static List&lt;Integer&gt; unsettledAccounts(final Capture day) {</mark>
-<mark> 23          final Map&lt;String, Integer&gt; ordered = totals(day.orders());</mark>
-<mark> 24          final Map&lt;String, Integer&gt; paid = totals(day.payments());</mark>
-<mark> 25          return ordered.entrySet().stream().map(account -&gt; account.getValue() - paid.getOrDefault(account.getKey(), 0))</mark>
-<mark> 26                  .filter(balance -&gt; balance != 0).sorted().toList();</mark>
- 27      }</pre></figure></main><aside class="notes">The second report adds up each account's orders, and each account's payments. It takes one from the other, and keeps the accounts that still owe money, or paid too much. Both totals are grouped by account number. So this report only works while the same account has the same number in both files.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/444dbc5a9c24d1a1.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests use the masked day</h1><div class="rule"></div><ul class="scene-points"><li class="point">The tests of the reports run on the masked day</li><li class="point">Ada placed 3 orders</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the reports' tests</figcaption><pre> 13  class DayReportTest {
- 14  
-<mark> 15      private final Capture day = TestData.masked(&quot;capture&quot;);</mark>
- 16  
-<mark> 17      @Test</mark>
-<mark> 18      void countsEachCustomersOrders() {</mark>
-<mark> 19          assertThat(DayReport.ordersPerCustomer(day)).as(&quot;orders per customer&quot;).containsExactly(3, 2, 1, 1);</mark>
-<mark> 20      }</mark>
- 21  
- 22      @Test
- 23      void listsWhatEachUnsettledAccountOwes() {
- 24          assertThat(DayReport.unsettledAccounts(day)).as(&quot;pence owed by each unsettled account&quot;)
- 25                  .containsExactly(-500, 640);
- 26      }
- 27  }</pre></figure></main><aside class="notes">These are the tests of the reports. They don't run on the real day. They run on the masked copy of it, made fresh for each test. The first test expects the day's real answer: Ada placed three orders, Omar two, and the others one each.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/1cb7228eb5f7339f.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests of the balances</h1><div class="rule"></div><ul class="scene-points"><li class="point">Ada's account owes 640 pence, and Lin's paid 500 too many</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the reports' tests</figcaption><pre> 13  class DayReportTest {
- 14  
- 15      private final Capture day = TestData.masked(&quot;capture&quot;);
- 16  
- 17      @Test
- 18      void countsEachCustomersOrders() {
- 19          assertThat(DayReport.ordersPerCustomer(day)).as(&quot;orders per customer&quot;).containsExactly(3, 2, 1, 1);
- 20      }
- 21  
-<mark> 22      @Test</mark>
-<mark> 23      void listsWhatEachUnsettledAccountOwes() {</mark>
-<mark> 24          assertThat(DayReport.unsettledAccounts(day)).as(&quot;pence owed by each unsettled account&quot;)</mark>
-<mark> 25                  .containsExactly(-500, 640);</mark>
-<mark> 26      }</mark>
- 27  }</pre></figure></main><aside class="notes">The balances come next. The second test expects the real ones. Ada's account still owes 640 pence, and Lin paid 500 too many. Both answers depend on telling customers and accounts apart.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/8f7ae140e00abb98.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, orders per customer</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">The shop's two reports</li><li class="point">The first tells customers apart by email address</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the reports</figcaption><pre> 16      /** How many orders each customer placed, customers told apart by email address, largest first. */
+<mark> 17      public static List&lt;Integer&gt; ordersPerCustomer(final Capture day) {</mark>
+<mark> 18          final Map&lt;String, Integer&gt; orders = day.orders().rows().stream()</mark>
+<mark> 19                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(order -&gt; 1)));</mark>
+<mark> 20          return orders.values().stream().sorted(Comparator.reverseOrder()).toList();</mark>
+ 21      }
+ 22  
+ 23      /** Each account whose orders and payments differ: pence owed (below zero, paid too much), smallest first. */
+ 24      public static List&lt;Integer&gt; unsettledAccounts(final Capture day) {
+ 25          final Map&lt;String, Integer&gt; ordered = totals(day.orders());
+ 26          final Map&lt;String, Integer&gt; paid = totals(day.payments());
+ 27          return ordered.entrySet().stream().map(account -&gt; account.getValue() - paid.getOrDefault(account.getKey(), 0))
+ 28                  .filter(balance -&gt; balance != 0).sorted().toList();
+ 29      }</pre></figure></main><aside class="notes">This is the code under test: the shop's two reports. The first counts each customer's orders. It groups the orders by email address, so two orders with the same address belong to one customer. Then it lists the counts, largest first.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/f20ce4834c5bbf85.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, unsettled accounts</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second joins orders to payments by account number</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the reports</figcaption><pre> 16      /** How many orders each customer placed, customers told apart by email address, largest first. */
+ 17      public static List&lt;Integer&gt; ordersPerCustomer(final Capture day) {
+ 18          final Map&lt;String, Integer&gt; orders = day.orders().rows().stream()
+ 19                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(order -&gt; 1)));
+ 20          return orders.values().stream().sorted(Comparator.reverseOrder()).toList();
+ 21      }
+ 22  
+ 23      /** Each account whose orders and payments differ: pence owed (below zero, paid too much), smallest first. */
+<mark> 24      public static List&lt;Integer&gt; unsettledAccounts(final Capture day) {</mark>
+<mark> 25          final Map&lt;String, Integer&gt; ordered = totals(day.orders());</mark>
+<mark> 26          final Map&lt;String, Integer&gt; paid = totals(day.payments());</mark>
+<mark> 27          return ordered.entrySet().stream().map(account -&gt; account.getValue() - paid.getOrDefault(account.getKey(), 0))</mark>
+<mark> 28                  .filter(balance -&gt; balance != 0).sorted().toList();</mark>
+ 29      }</pre></figure></main><aside class="notes">The second report adds up each account's orders, and each account's payments. It takes one from the other, and keeps the accounts that still owe money, or paid too much. Both totals are grouped by account number. So this report only works while the same account has the same number in both files.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/444dbc5a9c24d1a1.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests use the masked day</h1><div class="rule"></div><ul class="scene-points"><li class="point">The tests of the reports run on the masked day</li><li class="point">Ada placed 3 orders</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the reports' tests</figcaption><pre> 14  class DayReportTest {
+ 15  
+<mark> 16      private final Capture day = TestData.masked(&quot;capture&quot;);</mark>
+ 17  
+<mark> 18      @Test</mark>
+<mark> 19      void countsEachCustomersOrders() {</mark>
+<mark> 20          assertThat(DayReport.ordersPerCustomer(day)).as(&quot;orders per customer&quot;).containsExactly(3, 2, 1, 1);</mark>
+<mark> 21      }</mark>
+ 22  
+ 23      @Test
+ 24      void listsWhatEachUnsettledAccountOwes() {
+ 25          assertThat(DayReport.unsettledAccounts(day)).as(&quot;pence owed by each unsettled account&quot;)
+ 26                  .containsExactly(-500, 640);
+ 27      }
+ 28  }</pre></figure></main><aside class="notes">These are the tests of the reports. They don't run on the real day. They run on the masked copy of it, made fresh for each test. The first test expects the day's real answer: Ada placed three orders, Omar two, and the others one each.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/1cb7228eb5f7339f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests of the balances</h1><div class="rule"></div><ul class="scene-points"><li class="point">Ada's account owes 640 pence, and Lin's paid 500 too many</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the reports' tests</figcaption><pre> 14  class DayReportTest {
+ 15  
+ 16      private final Capture day = TestData.masked(&quot;capture&quot;);
+ 17  
+ 18      @Test
+ 19      void countsEachCustomersOrders() {
+ 20          assertThat(DayReport.ordersPerCustomer(day)).as(&quot;orders per customer&quot;).containsExactly(3, 2, 1, 1);
+ 21      }
+ 22  
+<mark> 23      @Test</mark>
+<mark> 24      void listsWhatEachUnsettledAccountOwes() {</mark>
+<mark> 25          assertThat(DayReport.unsettledAccounts(day)).as(&quot;pence owed by each unsettled account&quot;)</mark>
+<mark> 26                  .containsExactly(-500, 640);</mark>
+<mark> 27      }</mark>
+ 28  }</pre></figure></main><aside class="notes">The balances come next. The second test expects the real ones. Ada's account still owes 640 pence, and Lin paid 500 too many. Both answers depend on telling customers and accounts apart.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/8f7ae140e00abb98.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's test data, the orders</h1><div class="rule"></div><ul class="scene-points"><li class="point">How the test data is made today</li><li class="point">The same fixed text for every name, email and account</li></ul></section><figure class="code" style="--code-size: 22px"><figcaption>today's test data</figcaption><pre> 13  public final class TodaysMasking implements Masking {
  14  
  15      @Override

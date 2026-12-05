@@ -269,7 +269,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  12  @Target({ElementType.TYPE, ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD})
  13  public @interface Standard {
  14  }</pre></figure></main><aside class="notes">First, the mark itself. It's a CDI qualifier: an annotation that lets code ask for a bean by name. The mark is kept while the code runs, so the container can read it.</aside><audio class="voice" preload="none" src="embedded-jakarta-ee-tests.deck-voice/009b50c422ce9592.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The two rates</h1><div class="rule"></div><ul class="scene-points"><li class="point">Two tax rates</li><li class="point">The standard rate, marked @Standard, and a reduced rate added later, with no mark</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the standard rate</figcaption><pre>  5  /** The standard rate: 20%. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The two rates</h1><div class="rule"></div><ul class="scene-points"><li class="point">Two tax rates</li><li class="point">The standard rate, marked @Standard, and a reduced rate added later, with no mark</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the standard rate</figcaption><pre>  5  /** VAT at 20%, the rate most goods and services pay. */
   6  @ApplicationScoped
 <mark>  7  @Standard</mark>
   8  public class StandardRate implements TaxRate {

@@ -133,4 +133,18 @@ class CompanyDeckTest {
         assertThatThrownBy(() -> RecordingScript.main(root.toString(), CompanyDeck.SCRIPT))
                 .hasMessageContaining("lessonBranding");
     }
+
+    @Test
+    void everySlideInTheIntroFileOpensWhateverItsHeadingSays() throws IOException {
+        final Path company = Files.createDirectories(root.resolve("company"));
+        Files.writeString(company.resolve("intro.md"),
+                "## intro: Welcome\nSay: Welcome.\n## closing: Odd\nSay: Odd.\n");
+        Files.writeString(company.resolve("closing.md"), "## closing: Bye\nSay: Bye.\n");
+        final Branding branding = Branding.of(company);
+        assertAll(
+                () -> assertThat(CompanyDeck.opening(branding, company)).extracting(Slide::title)
+                        .containsExactly("Welcome", "Odd"),
+                () -> assertThat(CompanyDeck.closing(branding, company)).singleElement().extracting(Slide::title)
+                        .isEqualTo("Bye"));
+    }
 }

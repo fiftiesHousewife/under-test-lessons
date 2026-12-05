@@ -2,6 +2,7 @@ package io.github.fiftieshousewife.undertest.techniques.masking;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import io.github.fiftieshousewife.undertest.techniques.masking.capture.Capture;
 import io.github.fiftieshousewife.undertest.techniques.masking.testdata.TestData;
 import org.junit.jupiter.api.Test;
 

@@ -7,6 +7,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Locale;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 /*
  * Builds a slide as a small HTML page: the title and points on the left, the slide's picture (an SVG file, placed
@@ -18,8 +20,8 @@ final class SlideHtml {
 
     static final int WIDTH = 1920;
     static final int HEIGHT = 1080;
-    private static final java.util.regex.Pattern LESSON_LINK =
-            java.util.regex.Pattern.compile("^lesson:\\s*(.+?)\\s*\\(([a-z0-9-]+)\\)$");
+    private static final Pattern LESSON_LINK =
+            Pattern.compile("^lesson:\\s*(.+?)\\s*\\(([a-z0-9-]+)\\)$");
 
     private SlideHtml() {
     }
@@ -46,7 +48,7 @@ final class SlideHtml {
     /* How pictures are framed (video.pictureFrame: soft, none or circle), as a class stylesheets can style. */
     static String frameClass() {
         final String frame = System.getProperty("video.pictureFrame", "soft").strip();
-        return "frame-" + (frame.matches("soft|none|circle") ? frame : "soft");
+        return "frame-" + (List.of("soft", "none", "circle").contains(frame) ? frame : "soft");
     }
 
     /* The stylesheets, one after another, so later ones override earlier ones. */
@@ -84,7 +86,7 @@ final class SlideHtml {
 
     /* One point as a list item: a link to another lesson's deck, an address as a link, or plain text. */
     private static String item(final String point) {
-        final java.util.regex.Matcher lesson = LESSON_LINK.matcher(point);
+        final Matcher lesson = LESSON_LINK.matcher(point);
         if (lesson.matches()) {
             return "<li class=\"link lesson\"><a href=\"../../" + lesson.group(2) + "/media/" + lesson.group(2)
                     + ".deck.html#1\">" + escape(lesson.group(1)) + "</a></li>";
@@ -106,7 +108,7 @@ final class SlideHtml {
 
     /* The ids of the lessons a slide links to. */
     static List<String> lessonLinks(final Slide slide) {
-        return slide.points().stream().map(LESSON_LINK::matcher).filter(java.util.regex.Matcher::matches)
+        return slide.points().stream().map(LESSON_LINK::matcher).filter(Matcher::matches)
                 .map(link -> link.group(2)).toList();
     }
 

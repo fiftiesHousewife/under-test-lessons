@@ -22,6 +22,7 @@ import java.util.regex.Pattern;
 final class ReadmeCommands {
 
     static final String ANSWER_SWITCH = "-Pcode=answer";
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern COMMAND = Pattern.compile("^(\\./gradlew :lessons:[^#]*?)\\s*(?:#\\s*(.*))?$");
     private static final Pattern NUMBER = Pattern.compile("\\b\\d+\\b");
     private static final Pattern FAILED_TEST = Pattern.compile("^[A-Za-z].* > .* FAILED$");
@@ -49,7 +50,7 @@ final class ReadmeCommands {
 
     private static Claim claim(final Path readme, final Matcher command) {
         final String says = command.group(2) == null ? "" : command.group(2);
-        return new Claim(readme, command.group(1).replaceAll("\\s+", " "), says);
+        return new Claim(readme, WHITESPACE.matcher(command.group(1)).replaceAll(" "), says);
     }
 
     /* What is wrong with one README command and what it says: a live command, or the exercise's answer. */

@@ -1,8 +1,8 @@
-package io.github.fiftieshousewife.undertest.techniques.batch.fixed;
+package io.github.fiftieshousewife.undertest.techniques.batch;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import io.github.fiftieshousewife.undertest.techniques.batch.SettlementLine;
+import io.github.fiftieshousewife.undertest.techniques.batch.fixed.SettlementTotals;
 import java.io.IOException;
 import java.io.StringWriter;
 import java.math.BigDecimal;

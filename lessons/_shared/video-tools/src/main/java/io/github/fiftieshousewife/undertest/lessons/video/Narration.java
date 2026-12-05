@@ -15,6 +15,7 @@ import java.util.regex.Pattern;
  */
 public final class Narration {
 
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final Pattern ITEM = Pattern.compile("^\\d+\\.\\s+(.*)$");
 
     private Narration() {
@@ -44,13 +45,13 @@ public final class Narration {
     }
 
     static String plain(final String markdown) {
-        return markdown.replace("**", "").replace("`", "").replaceAll("\\s+", " ").strip();
+        return WHITESPACE.matcher(markdown.replace("**", "").replace("`", "")).replaceAll(" ").strip();
     }
 
     /* The deck and its voice pair each scene with one narration item, so the counts must match. */
     static Optional<Problem> checkSceneCount(final Path sceneFile, final Path narration) {
         final int scenes = SceneContent.titles(sceneFile).size();
-        final int items = Narration.rawParagraphs(narration).size();
+        final int items = rawParagraphs(narration).size();
         return scenes == items ? Optional.empty() : Optional.of(new Problem(sceneFile, scenes + " scenes but " + items
                 + " narration items; each scene needs exactly one item (look for a repeated scene heading)"));
     }
@@ -60,7 +61,7 @@ public final class Narration {
      * voice reads as a run-on sentence (use a full stop).
      */
     static List<Problem> checkNarration(final Path narration) {
-        final List<String> paragraphs = Narration.rawParagraphs(narration);
+        final List<String> paragraphs = rawParagraphs(narration);
         final List<Problem> problems = new ArrayList<>();
         for (int i = 0; i < paragraphs.size(); i++) {
             final String text = paragraphs.get(i);

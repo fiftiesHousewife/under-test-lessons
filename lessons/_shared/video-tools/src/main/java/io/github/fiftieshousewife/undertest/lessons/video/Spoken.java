@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.regex.Pattern;
 
 /*
  * A piece of narration as written, and as the voice is given it: with the pronunciation list applied, and its pause
@@ -15,6 +16,7 @@ import java.util.HexFormat;
  */
 record Spoken(String written, String said) {
 
+    private static final Pattern WHITESPACE = Pattern.compile("\\s+");
     private static final int NAME_LENGTH = 16;
     private static final String MADE = "gaps 0.4\n";
 
@@ -32,7 +34,7 @@ record Spoken(String written, String said) {
 
     /* The clip's file name without its format. */
     String clipStem() {
-        return hash(Pauses.withoutMarkers(written).replaceAll("\\s+", " "));
+        return hash(WHITESPACE.matcher(Pauses.withoutMarkers(written)).replaceAll(" "));
     }
 
     /*

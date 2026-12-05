@@ -370,94 +370,94 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 44          final Throwable error = catchThrowable(() -&gt; Clients.at(supplier.baseUrl()).town(&quot;M1 1AE&quot;));</mark>
 <mark> 45          assertThat(describe(error)).isEqualTo(&quot;SupplierUnavailableException: the postcode supplier answered 503&quot;);</mark>
 <mark> 46      }</mark></pre></figure></main><aside class="notes">The third test asks for the postcode whose recording is the outage. It keeps the error the client throws. That error must say the supplier answered 503. These replay tests are the ones that catch the client's bugs.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/170e278d06a2e643.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in supplier</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second problem is in the test tools</li><li class="point">To record, a second WireMock plays the supplier on this machine</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>two WireMock servers: the stand-in supplier and the recorder</figcaption><pre> 49      @BeforeEach
- 50      void start() {
-<mark> 51          standIn = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));</mark>
-<mark> 52          recorder = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));</mark>
-<mark> 53          standIn.start();</mark>
-<mark> 54          recorder.start();</mark>
- 55          standIn.stubFor(get(&quot;/postcodes/LS1%204AP&quot;)
- 56                  .willReturn(okJson(&quot;{\&quot;town\&quot;: \&quot;Leeds\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));
- 57          standIn.stubFor(get(&quot;/postcodes/ZZ9%209ZZ&quot;).willReturn(notFound()
- 58                  .withHeader(&quot;Content-Type&quot;, &quot;application/json&quot;)
- 59                  .withBody(&quot;{\&quot;error\&quot;: \&quot;unknown postcode\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));
- 60      }</pre></figure></main><aside class="notes">The second problem is not in the client at all. It's in the test tools, in how we make the recordings. The recording test starts 2 WireMock servers on free ports. The first plays the supplier, on this machine. The second is the recorder.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/d8e6b963098e5fff.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in's answers name a person</h1><div class="rule"></div><ul class="scene-points"><li class="point">The stand-in answers two postcodes, and each answer names a made-up person</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>two WireMock servers: the stand-in supplier and the recorder</figcaption><pre> 49      @BeforeEach
- 50      void start() {
- 51          standIn = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));
- 52          recorder = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));
- 53          standIn.start();
- 54          recorder.start();
-<mark> 55          standIn.stubFor(get(&quot;/postcodes/LS1%204AP&quot;)</mark>
-<mark> 56                  .willReturn(okJson(&quot;{\&quot;town\&quot;: \&quot;Leeds\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));</mark>
-<mark> 57          standIn.stubFor(get(&quot;/postcodes/ZZ9%209ZZ&quot;).willReturn(notFound()</mark>
-<mark> 58                  .withHeader(&quot;Content-Type&quot;, &quot;application/json&quot;)</mark>
-<mark> 59                  .withBody(&quot;{\&quot;error\&quot;: \&quot;unknown postcode\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));</mark>
- 60      }</pre></figure></main><aside class="notes">The stand-in supplier answers 2 postcodes. One gives a town, and one says the postcode is unknown. Each answer names a made-up person, with an email address, as a real supplier's answer might.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/a091b12ea19feb9b.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Recording two questions</h1><div class="rule"></div><ul class="scene-points"><li class="point">The recorder passes each question on to the stand-in, and keeps its password token</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>making recordings</figcaption><pre> 77      /* Records two questions to the stand-in, then masks each recording and saves it to a file. */
- 78      private List&lt;String&gt; recordAndSave(final RecordingCleaner cleaner) throws IOException, InterruptedException {
-<mark> 79          recorder.startRecording(recordSpec().forTarget(standIn.baseUrl())</mark>
-<mark> 80                  .captureHeader(&quot;Authorization&quot;).makeStubsPersistent(false));</mark>
-<mark> 81          ask(&quot;/postcodes/LS1%204AP&quot;);</mark>
-<mark> 82          ask(&quot;/postcodes/ZZ9%209ZZ&quot;);</mark>
- 83          // WireMock notes a request just after it answers, so wait until it has noted both before stopping.
- 84          await().until(() -&gt; recorder.getAllServeEvents().size() == 2);
- 85          final List&lt;String&gt; files = new ArrayList&lt;&gt;();
- 86          for (final StubMapping recording : recorder.stopRecording().getStubMappings()) {
- 87              final Path file = saved.resolve(recording.getName() + &quot;.json&quot;);
- 88              Files.writeString(file, cleaner.mask(Json.write(recording)));
- 89              files.add(Files.readString(file));
- 90          }
- 91          return files;
- 92      }</pre></figure></main><aside class="notes">Now the recording itself. The recorder starts, pointed at the stand-in, and keeps the password token each question carries. Then the test asks the 2 postcodes, through the recorder.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/34861cdf3b1825a1.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Waiting for the recorder</h1><div class="rule"></div><ul class="scene-points"><li class="point">Awaitility waits until the recorder has noted both questions</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>making recordings</figcaption><pre> 77      /* Records two questions to the stand-in, then masks each recording and saves it to a file. */
- 78      private List&lt;String&gt; recordAndSave(final RecordingCleaner cleaner) throws IOException, InterruptedException {
- 79          recorder.startRecording(recordSpec().forTarget(standIn.baseUrl())
- 80                  .captureHeader(&quot;Authorization&quot;).makeStubsPersistent(false));
- 81          ask(&quot;/postcodes/LS1%204AP&quot;);
- 82          ask(&quot;/postcodes/ZZ9%209ZZ&quot;);
- 83          // WireMock notes a request just after it answers, so wait until it has noted both before stopping.
-<mark> 84          await().until(() -&gt; recorder.getAllServeEvents().size() == 2);</mark>
- 85          final List&lt;String&gt; files = new ArrayList&lt;&gt;();
- 86          for (final StubMapping recording : recorder.stopRecording().getStubMappings()) {
- 87              final Path file = saved.resolve(recording.getName() + &quot;.json&quot;);
- 88              Files.writeString(file, cleaner.mask(Json.write(recording)));
- 89              files.add(Files.readString(file));
- 90          }
- 91          return files;
- 92      }</pre></figure></main><aside class="notes">The recorder notes a question just after it answers. So Awaitility waits, until the recorder has noted both. Only then does the test stop it.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/1daa5b609b296f16.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Masking and saving</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each recording goes through the masking step, then into a file</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>making recordings</figcaption><pre> 77      /* Records two questions to the stand-in, then masks each recording and saves it to a file. */
- 78      private List&lt;String&gt; recordAndSave(final RecordingCleaner cleaner) throws IOException, InterruptedException {
- 79          recorder.startRecording(recordSpec().forTarget(standIn.baseUrl())
- 80                  .captureHeader(&quot;Authorization&quot;).makeStubsPersistent(false));
- 81          ask(&quot;/postcodes/LS1%204AP&quot;);
- 82          ask(&quot;/postcodes/ZZ9%209ZZ&quot;);
- 83          // WireMock notes a request just after it answers, so wait until it has noted both before stopping.
- 84          await().until(() -&gt; recorder.getAllServeEvents().size() == 2);
- 85          final List&lt;String&gt; files = new ArrayList&lt;&gt;();
-<mark> 86          for (final StubMapping recording : recorder.stopRecording().getStubMappings()) {</mark>
-<mark> 87              final Path file = saved.resolve(recording.getName() + &quot;.json&quot;);</mark>
-<mark> 88              Files.writeString(file, cleaner.mask(Json.write(recording)));</mark>
-<mark> 89              files.add(Files.readString(file));</mark>
-<mark> 90          }</mark>
- 91          return files;
- 92      }</pre></figure></main><aside class="notes">Stopping the recorder hands over each recording. The masking step runs on each one, and the test saves the result to a file. Then it reads the file back, exactly as it was saved.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/1c2927424adbe88f.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The masking test</h1><div class="rule"></div><ul class="scene-points"><li class="point">No name, email address or token in the saved files</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the masking test</figcaption><pre> 68      @Test
- 69      void theSavedRecordingsHoldNoPersonalData() throws IOException, InterruptedException {
-<mark> 70          final List&lt;String&gt; files = recordAndSave(Clients.cleaner());</mark>
-<mark> 71          assertAll(</mark>
-<mark> 72                  () -&gt; assertThat(personalDataIn(files)).as(&quot;personal data in the saved recordings&quot;).isEmpty(),</mark>
- 73                  () -&gt; assertThat(namesIn(files)).as(&quot;names in the saved recordings&quot;)
- 74                          .isEqualTo(List.of(&quot;person-ea08c4400378ace1&quot;, &quot;person-ea08c4400378ace1&quot;)));
- 75      }</pre></figure></main><aside class="notes">The masking test records and saves the 2 answers. Then it looks for the name, the email address and the token in the saved files. The list it finds must be empty.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/dd7d8acff890a4a5.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The same substitute twice</h1><div class="rule"></div><ul class="scene-points"><li class="point">And the same substitute in place of the name, in both files</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the masking test</figcaption><pre> 68      @Test
- 69      void theSavedRecordingsHoldNoPersonalData() throws IOException, InterruptedException {
- 70          final List&lt;String&gt; files = recordAndSave(Clients.cleaner());
- 71          assertAll(
- 72                  () -&gt; assertThat(personalDataIn(files)).as(&quot;personal data in the saved recordings&quot;).isEmpty(),
-<mark> 73                  () -&gt; assertThat(namesIn(files)).as(&quot;names in the saved recordings&quot;)</mark>
-<mark> 74                          .isEqualTo(List.of(&quot;person-ea08c4400378ace1&quot;, &quot;person-ea08c4400378ace1&quot;)));</mark>
- 75      }</pre></figure></main><aside class="notes">The second check reads the name from each saved answer. Both must hold the same substitute. That proves the answers really named a person, and that a name repeated in two recordings still matches.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/35492fee51a52c27.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in supplier</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second problem is in the test tools</li><li class="point">To record, a second WireMock plays the supplier on this machine</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>two WireMock servers: the stand-in supplier and the recorder</figcaption><pre> 50      @BeforeEach
+ 51      void start() {
+<mark> 52          standIn = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));</mark>
+<mark> 53          recorder = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));</mark>
+<mark> 54          standIn.start();</mark>
+<mark> 55          recorder.start();</mark>
+ 56          standIn.stubFor(get(&quot;/postcodes/LS1%204AP&quot;)
+ 57                  .willReturn(okJson(&quot;{\&quot;town\&quot;: \&quot;Leeds\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));
+ 58          standIn.stubFor(get(&quot;/postcodes/ZZ9%209ZZ&quot;).willReturn(notFound()
+ 59                  .withHeader(&quot;Content-Type&quot;, &quot;application/json&quot;)
+ 60                  .withBody(&quot;{\&quot;error\&quot;: \&quot;unknown postcode\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));
+ 61      }</pre></figure></main><aside class="notes">The second problem is not in the client at all. It's in the test tools, in how we make the recordings. The recording test starts 2 WireMock servers on free ports. The first plays the supplier, on this machine. The second is the recorder.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/d8e6b963098e5fff.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-in's answers name a person</h1><div class="rule"></div><ul class="scene-points"><li class="point">The stand-in answers two postcodes, and each answer names a made-up person</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>two WireMock servers: the stand-in supplier and the recorder</figcaption><pre> 50      @BeforeEach
+ 51      void start() {
+ 52          standIn = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));
+ 53          recorder = new WireMockServer(options().dynamicPort().usingFilesUnderDirectory(saved.toString()));
+ 54          standIn.start();
+ 55          recorder.start();
+<mark> 56          standIn.stubFor(get(&quot;/postcodes/LS1%204AP&quot;)</mark>
+<mark> 57                  .willReturn(okJson(&quot;{\&quot;town\&quot;: \&quot;Leeds\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));</mark>
+<mark> 58          standIn.stubFor(get(&quot;/postcodes/ZZ9%209ZZ&quot;).willReturn(notFound()</mark>
+<mark> 59                  .withHeader(&quot;Content-Type&quot;, &quot;application/json&quot;)</mark>
+<mark> 60                  .withBody(&quot;{\&quot;error\&quot;: \&quot;unknown postcode\&quot;, &quot; + ACCOUNT + &quot;}&quot;)));</mark>
+ 61      }</pre></figure></main><aside class="notes">The stand-in supplier answers 2 postcodes. One gives a town, and one says the postcode is unknown. Each answer names a made-up person, with an email address, as a real supplier's answer might.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/a091b12ea19feb9b.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Recording two questions</h1><div class="rule"></div><ul class="scene-points"><li class="point">The recorder passes each question on to the stand-in, and keeps its password token</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>making recordings</figcaption><pre> 78      /* Records two questions to the stand-in, then masks each recording and saves it to a file. */
+ 79      private List&lt;String&gt; recordAndSave(final RecordingCleaner cleaner) throws IOException, InterruptedException {
+<mark> 80          recorder.startRecording(recordSpec().forTarget(standIn.baseUrl())</mark>
+<mark> 81                  .captureHeader(&quot;Authorization&quot;).makeStubsPersistent(false));</mark>
+<mark> 82          ask(&quot;/postcodes/LS1%204AP&quot;);</mark>
+<mark> 83          ask(&quot;/postcodes/ZZ9%209ZZ&quot;);</mark>
+ 84          // WireMock notes a request just after it answers, so wait until it has noted both before stopping.
+ 85          await().until(() -&gt; recorder.getAllServeEvents().size() == 2);
+ 86          final List&lt;String&gt; files = new ArrayList&lt;&gt;();
+ 87          for (final StubMapping recording : recorder.stopRecording().getStubMappings()) {
+ 88              final Path file = saved.resolve(recording.getName() + &quot;.json&quot;);
+ 89              Files.writeString(file, cleaner.mask(Json.write(recording)));
+ 90              files.add(Files.readString(file));
+ 91          }
+ 92          return files;
+ 93      }</pre></figure></main><aside class="notes">Now the recording itself. The recorder starts, pointed at the stand-in, and keeps the password token each question carries. Then the test asks the 2 postcodes, through the recorder.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/34861cdf3b1825a1.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Waiting for the recorder</h1><div class="rule"></div><ul class="scene-points"><li class="point">Awaitility waits until the recorder has noted both questions</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>making recordings</figcaption><pre> 78      /* Records two questions to the stand-in, then masks each recording and saves it to a file. */
+ 79      private List&lt;String&gt; recordAndSave(final RecordingCleaner cleaner) throws IOException, InterruptedException {
+ 80          recorder.startRecording(recordSpec().forTarget(standIn.baseUrl())
+ 81                  .captureHeader(&quot;Authorization&quot;).makeStubsPersistent(false));
+ 82          ask(&quot;/postcodes/LS1%204AP&quot;);
+ 83          ask(&quot;/postcodes/ZZ9%209ZZ&quot;);
+ 84          // WireMock notes a request just after it answers, so wait until it has noted both before stopping.
+<mark> 85          await().until(() -&gt; recorder.getAllServeEvents().size() == 2);</mark>
+ 86          final List&lt;String&gt; files = new ArrayList&lt;&gt;();
+ 87          for (final StubMapping recording : recorder.stopRecording().getStubMappings()) {
+ 88              final Path file = saved.resolve(recording.getName() + &quot;.json&quot;);
+ 89              Files.writeString(file, cleaner.mask(Json.write(recording)));
+ 90              files.add(Files.readString(file));
+ 91          }
+ 92          return files;
+ 93      }</pre></figure></main><aside class="notes">The recorder notes a question just after it answers. So Awaitility waits, until the recorder has noted both. Only then does the test stop it.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/1daa5b609b296f16.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Masking and saving</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each recording goes through the masking step, then into a file</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>making recordings</figcaption><pre> 78      /* Records two questions to the stand-in, then masks each recording and saves it to a file. */
+ 79      private List&lt;String&gt; recordAndSave(final RecordingCleaner cleaner) throws IOException, InterruptedException {
+ 80          recorder.startRecording(recordSpec().forTarget(standIn.baseUrl())
+ 81                  .captureHeader(&quot;Authorization&quot;).makeStubsPersistent(false));
+ 82          ask(&quot;/postcodes/LS1%204AP&quot;);
+ 83          ask(&quot;/postcodes/ZZ9%209ZZ&quot;);
+ 84          // WireMock notes a request just after it answers, so wait until it has noted both before stopping.
+ 85          await().until(() -&gt; recorder.getAllServeEvents().size() == 2);
+ 86          final List&lt;String&gt; files = new ArrayList&lt;&gt;();
+<mark> 87          for (final StubMapping recording : recorder.stopRecording().getStubMappings()) {</mark>
+<mark> 88              final Path file = saved.resolve(recording.getName() + &quot;.json&quot;);</mark>
+<mark> 89              Files.writeString(file, cleaner.mask(Json.write(recording)));</mark>
+<mark> 90              files.add(Files.readString(file));</mark>
+<mark> 91          }</mark>
+ 92          return files;
+ 93      }</pre></figure></main><aside class="notes">Stopping the recorder hands over each recording. The masking step runs on each one, and the test saves the result to a file. Then it reads the file back, exactly as it was saved.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/1c2927424adbe88f.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The masking test</h1><div class="rule"></div><ul class="scene-points"><li class="point">No name, email address or token in the saved files</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the masking test</figcaption><pre> 69      @Test
+ 70      void theSavedRecordingsHoldNoPersonalData() throws IOException, InterruptedException {
+<mark> 71          final List&lt;String&gt; files = recordAndSave(Clients.cleaner());</mark>
+<mark> 72          assertAll(</mark>
+<mark> 73                  () -&gt; assertThat(personalDataIn(files)).as(&quot;personal data in the saved recordings&quot;).isEmpty(),</mark>
+ 74                  () -&gt; assertThat(namesIn(files)).as(&quot;names in the saved recordings&quot;)
+ 75                          .isEqualTo(List.of(&quot;person-ea08c4400378ace1&quot;, &quot;person-ea08c4400378ace1&quot;)));
+ 76      }</pre></figure></main><aside class="notes">The masking test records and saves the 2 answers. Then it looks for the name, the email address and the token in the saved files. The list it finds must be empty.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/dd7d8acff890a4a5.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The same substitute twice</h1><div class="rule"></div><ul class="scene-points"><li class="point">And the same substitute in place of the name, in both files</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the masking test</figcaption><pre> 69      @Test
+ 70      void theSavedRecordingsHoldNoPersonalData() throws IOException, InterruptedException {
+ 71          final List&lt;String&gt; files = recordAndSave(Clients.cleaner());
+ 72          assertAll(
+ 73                  () -&gt; assertThat(personalDataIn(files)).as(&quot;personal data in the saved recordings&quot;).isEmpty(),
+<mark> 74                  () -&gt; assertThat(namesIn(files)).as(&quot;names in the saved recordings&quot;)</mark>
+<mark> 75                          .isEqualTo(List.of(&quot;person-ea08c4400378ace1&quot;, &quot;person-ea08c4400378ace1&quot;)));</mark>
+ 76      }</pre></figure></main><aside class="notes">The second check reads the name from each saved answer. Both must hold the same substitute. That proves the answers really named a person, and that a name repeated in two recordings still matches.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/35492fee51a52c27.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>A recording with every credential</h1><div class="rule"></div><ul class="scene-points"><li class="point">A second check starts from a recording holding every kind of password or key</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the credentials test</figcaption><pre> 21      private static final Pattern CREDENTIAL = Pattern.compile(
  22              &quot;(?i)\&quot;(?:authorization|proxy-authorization|cookie|set-cookie|x-api-key)\&quot;|[?&amp;](?:token|api_key|key)=&quot;);
 <mark> 23      private static final String EVERY_KIND = &quot;&quot;&quot;</mark>
@@ -532,59 +532,59 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 24              default -&gt; throw new SupplierUnavailableException(&quot;the postcode supplier answered &quot; + answer.statusCode());</mark>
  25          };
  26      }</pre></figure></main><aside class="notes">A 404, which means the supplier doesn't know the postcode, gives no town. Any other answer throws an error that says the supplier is unavailable, with the status code it sent.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/4aeadb1209bceb34.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The masking step drops credentials</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second fix, in the test tools</li><li class="point">The masking step drops every credential, both ways</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the masking step</figcaption><pre> 43      @Override
- 44      public String mask(final String recording) {
- 45          final JsonNode mapping = JSON.readTree(recording);
-<mark> 46          removeCredentials(mapping.at(&quot;/request/headers&quot;));</mark>
-<mark> 47          removeCredentials(mapping.at(&quot;/response/headers&quot;));</mark>
-<mark> 48          removeTokens(mapping.path(&quot;request&quot;));</mark>
- 49          maskBody((ObjectNode) mapping.get(&quot;response&quot;));
- 50          return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(mapping);
- 51      }
- 52  
- 53      private void replacePersonalData(final JsonNode node) {
- 54          if (node instanceof ObjectNode object) {
- 55              PERSONAL_FIELDS.forEach((field, ending) -&gt; {
- 56                  if (object.path(field).isString()) {
- 57                      object.put(field, &quot;person-&quot; + keyed(object.get(field).asString()) + ending);
- 58                  }
- 59              });
- 60          }
- 61          node.forEach(this::replacePersonalData);
- 62      }
- 63  </pre></figure></main><aside class="notes">The second fix is in the test tools: the masking step. First, it drops the password token, and any cookie or key, from the question's headers and from the answer's. Then it removes any token from the recorded address.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/5d7b4e8bca7fb468.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The masking step swaps personal data</h1><div class="rule"></div><ul class="scene-points"><li class="point">It swaps each name and email address in the answer for a keyed substitute</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the masking step</figcaption><pre> 43      @Override
- 44      public String mask(final String recording) {
- 45          final JsonNode mapping = JSON.readTree(recording);
- 46          removeCredentials(mapping.at(&quot;/request/headers&quot;));
- 47          removeCredentials(mapping.at(&quot;/response/headers&quot;));
- 48          removeTokens(mapping.path(&quot;request&quot;));
-<mark> 49          maskBody((ObjectNode) mapping.get(&quot;response&quot;));</mark>
- 50          return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(mapping);
- 51      }
- 52  
- 53      private void replacePersonalData(final JsonNode node) {
- 54          if (node instanceof ObjectNode object) {
-<mark> 55              PERSONAL_FIELDS.forEach((field, ending) -&gt; {</mark>
-<mark> 56                  if (object.path(field).isString()) {</mark>
-<mark> 57                      object.put(field, &quot;person-&quot; + keyed(object.get(field).asString()) + ending);</mark>
-<mark> 58                  }</mark>
- 59              });
- 60          }
- 61          node.forEach(this::replacePersonalData);
- 62      }
- 63  </pre></figure></main><aside class="notes">After the headers, it masks the answer's body. Each field holding a name or an email address gets a keyed substitute in place of the real value.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/5bacc9eb20ca9a78.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The keyed substitute</h1><div class="rule"></div><ul class="scene-points"><li class="point">The substitute</li><li class="point">A short code from the value and a secret test key</li></ul><p class="callout">Every recorded answer is handled, and no personal data is saved, with no network and no account.</p></section><figure class="code" style="--code-size: 15px"><figcaption>the keyed substitute</figcaption><pre>100      /* The first 64 bits of the value's HMAC-SHA256 under the key: the same for the same value, never reversed. */
-101      private String keyed(final String value) {
-102          try {
-<mark>103              final Mac mac = Mac.getInstance(&quot;HmacSHA256&quot;);</mark>
-<mark>104              mac.init(key);</mark>
-<mark>105              return HexFormat.of().formatHex(mac.doFinal(value.getBytes(StandardCharsets.UTF_8)))</mark>
-106                      .substring(0, SUBSTITUTE_HEX_DIGITS);
-107          } catch (GeneralSecurityException e) {
-108              throw new IllegalStateException(&quot;HmacSHA256 is missing from this Java&quot;, e);
-109          }
-110      }</pre><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 82, "height": 14, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:recorded-http-responses:test"}
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The masking step drops credentials</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second fix, in the test tools</li><li class="point">The masking step drops every credential, both ways</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the masking step</figcaption><pre> 45  
+ 46      @Override
+ 47      public String mask(final String recording) {
+<mark> 48          final JsonNode mapping = JSON.readTree(recording);</mark>
+<mark> 49          removeCredentials(mapping.at(&quot;/request/headers&quot;));</mark>
+<mark> 50          removeCredentials(mapping.at(&quot;/response/headers&quot;));</mark>
+ 51          removeTokens(mapping.path(&quot;request&quot;));
+ 52          maskBody((ObjectNode) mapping.get(&quot;response&quot;));
+ 53          return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(mapping);
+ 54      }
+ 55  
+ 56      private void replacePersonalData(final JsonNode node) {
+ 57          if (node instanceof ObjectNode object) {
+ 58              PERSONAL_FIELDS.forEach((field, ending) -&gt; {
+ 59                  if (object.path(field).isString()) {
+ 60                      object.put(field, &quot;person-&quot; + keyed(object.get(field).asString()) + ending);
+ 61                  }
+ 62              });
+ 63          }
+ 64          node.forEach(this::replacePersonalData);
+ 65      }</pre></figure></main><aside class="notes">The second fix is in the test tools: the masking step. First, it drops the password token, and any cookie or key, from the question's headers and from the answer's. Then it removes any token from the recorded address.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/5d7b4e8bca7fb468.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The masking step swaps personal data</h1><div class="rule"></div><ul class="scene-points"><li class="point">It swaps each name and email address in the answer for a keyed substitute</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the masking step</figcaption><pre> 45  
+ 46      @Override
+ 47      public String mask(final String recording) {
+ 48          final JsonNode mapping = JSON.readTree(recording);
+ 49          removeCredentials(mapping.at(&quot;/request/headers&quot;));
+ 50          removeCredentials(mapping.at(&quot;/response/headers&quot;));
+<mark> 51          removeTokens(mapping.path(&quot;request&quot;));</mark>
+ 52          maskBody((ObjectNode) mapping.get(&quot;response&quot;));
+ 53          return JSON.writerWithDefaultPrettyPrinter().writeValueAsString(mapping);
+ 54      }
+ 55  
+ 56      private void replacePersonalData(final JsonNode node) {
+<mark> 57          if (node instanceof ObjectNode object) {</mark>
+<mark> 58              PERSONAL_FIELDS.forEach((field, ending) -&gt; {</mark>
+<mark> 59                  if (object.path(field).isString()) {</mark>
+<mark> 60                      object.put(field, &quot;person-&quot; + keyed(object.get(field).asString()) + ending);</mark>
+ 61                  }
+ 62              });
+ 63          }
+ 64          node.forEach(this::replacePersonalData);
+ 65      }</pre></figure></main><aside class="notes">After the headers, it masks the answer's body. Each field holding a name or an email address gets a keyed substitute in place of the real value.</aside><audio class="voice" preload="none" src="recorded-http-responses.deck-voice/5bacc9eb20ca9a78.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The keyed substitute</h1><div class="rule"></div><ul class="scene-points"><li class="point">The substitute</li><li class="point">A short code from the value and a secret test key</li></ul><p class="callout">Every recorded answer is handled, and no personal data is saved, with no network and no account.</p></section><figure class="code" style="--code-size: 15px"><figcaption>the keyed substitute</figcaption><pre>102  
+103      /* The first 64 bits of the value's HMAC-SHA256 under the key: the same for the same value, never reversed. */
+104      private String keyed(final String value) {
+<mark>105          try {</mark>
+<mark>106              final Mac mac = Mac.getInstance(&quot;HmacSHA256&quot;);</mark>
+<mark>107              mac.init(key);</mark>
+108              return HexFormat.of().formatHex(mac.doFinal(value.getBytes(StandardCharsets.UTF_8)))
+109                      .substring(0, SUBSTITUTE_HEX_DIGITS);
+110          } catch (GeneralSecurityException e) {
+111              throw new IllegalStateException(&quot;HmacSHA256 is missing from this Java&quot;, e);
+112          }</pre><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 82, "height": 14, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:recorded-http-responses:test"}
 [0.0, "o", "$ ./gradlew :lessons:recorded-http-responses:test\r\n"]
 [5.265, "o", "CredentialsTest > noRecordingKeptWithTheTestsHoldsACredential() \u001b[32mPASSED\u001b[0m\r\n"]
 [5.481, "o", "CredentialsTest > theCleanerDropsEveryCredentialInBothDirections() \u001b[32mPASSED\u001b[0m\r\n"]

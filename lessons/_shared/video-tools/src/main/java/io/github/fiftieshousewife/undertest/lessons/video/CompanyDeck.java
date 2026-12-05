@@ -24,15 +24,25 @@ final class CompanyDeck {
     private CompanyDeck() {
     }
 
+    /* The company's opening slides: every slide in its intro file, whatever its heading says. */
+    static List<Slide> opening(final Branding branding, final Path shared) {
+        return everySlide(branding.introFile(), shared);
+    }
+
+    /* The company's closing slides: every slide in its closing file. */
+    static List<Slide> closing(final Branding branding, final Path shared) {
+        return everySlide(branding.closingFile(), shared);
+    }
+
     /* Every section of the deck, in order: the lesson's own (already voiced), around them the company's. */
     static List<String> sections(final Media media, final List<String> lesson) {
         return Branding.configured().map(branding -> branded(media, branding, lesson)).orElse(lesson);
     }
 
     private static List<String> branded(final Media media, final Branding branding, final List<String> lesson) {
-        final List<String> all = new ArrayList<>(company(media, branding, branding.opening(media.sharedSlides())));
+        final List<String> all = new ArrayList<>(company(media, branding, opening(branding, media.sharedSlides())));
         all.addAll(lesson);
-        all.addAll(company(media, branding, branding.closing(media.sharedSlides())));
+        all.addAll(company(media, branding, closing(branding, media.sharedSlides())));
         final String bar = BrandBar.html(branding);
         return all.stream().map(section -> BrandBar.within(section, bar)).toList();
     }
@@ -100,11 +110,18 @@ final class CompanyDeck {
                 "no branding folder: set lessonBranding in gradle.properties or with -PlessonBranding=<folder>"));
         final Path shared = root.resolve("lessons/_shared/slides");
         final Pronunciation pronunciation = Pronunciation.read(root.resolve("lessons/_shared/pronunciations.txt"));
-        final List<RecordingScript.Clip> clips = Stream.concat(branding.opening(shared).stream(),
-                branding.closing(shared).stream())
+        final List<RecordingScript.Clip> clips = Stream.concat(opening(branding, shared).stream(),
+                closing(branding, shared).stream())
                 .map(slide -> RecordingScript.Clip.of(slide.title(), Spoken.of(slide.narration(), pronunciation),
                         pronunciation))
                 .toList();
         return new RecordingScript.Script("your opening and closing slides", branding.voice(), clips);
+    }
+
+    private static List<Slide> everySlide(final Path file, final Path shared) {
+        final Slides slides = Slides.read(file, shared);
+        final List<Slide> all = new ArrayList<>(slides.intro());
+        all.addAll(slides.closing());
+        return all;
     }
 }

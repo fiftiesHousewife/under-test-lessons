@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.regex.Pattern;
 import java.util.stream.Stream;
 
 /*
@@ -15,6 +16,7 @@ import java.util.stream.Stream;
  */
 final class KeptCasts {
 
+    private static final Pattern TRAILING_NEWLINES = Pattern.compile("\n+$");
     private static final double START = 1.0;
     private static final double PACE = 0.15;
     private static final String TXT = ".txt";
@@ -61,7 +63,7 @@ final class KeptCasts {
     static List<String> lines(final Path file) {
         try {
             final String text = Files.readString(file).replace("\r\n", "\n").replace('\r', '\n');
-            return Arrays.asList(text.replaceFirst("\n+$", "").split("\n", -1));
+            return Arrays.asList(TRAILING_NEWLINES.matcher(text).replaceFirst("").split("\n", -1));
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

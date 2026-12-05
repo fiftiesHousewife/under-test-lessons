@@ -16,6 +16,7 @@ import java.util.List;
 final class DeckVoice {
 
     static final String FOLDER = ".deck-voice";
+    static final List<String> FORMATS = List.of(".m4a", ".wav", ".mp3");
 
     private DeckVoice() {
     }
@@ -40,8 +41,6 @@ final class DeckVoice {
         slides.closing().forEach(slide -> titles.add(slide.heading().title()));
         return titles;
     }
-
-    static final List<String> FORMATS = List.of(".m4a", ".wav", ".mp3");
 
     /* For each slide, the clip's address relative to the deck, or empty when that slide has no clip yet. */
     static List<String> sources(final Media media) {

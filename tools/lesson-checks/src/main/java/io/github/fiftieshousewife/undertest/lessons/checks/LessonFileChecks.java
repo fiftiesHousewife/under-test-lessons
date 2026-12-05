@@ -1,11 +1,14 @@
 package io.github.fiftieshousewife.undertest.lessons.checks;
 
+import java.io.IOException;
+import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Stream;
 import lombok.extern.slf4j.Slf4j;
 
 /**
@@ -15,6 +18,8 @@ import lombok.extern.slf4j.Slf4j;
  */
 @Slf4j
 public final class LessonFileChecks {
+
+    private static final List<String> SECTIONS = List.of("## Exercise", "## On older Java");
 
     private LessonFileChecks() {
     }
@@ -91,8 +96,6 @@ public final class LessonFileChecks {
         return problems;
     }
 
-    private static final List<String> SECTIONS = List.of("## Exercise", "## On older Java");
-
     private static List<Problem> missingSections(final Path readme) {
         final List<String> lines = Files.isRegularFile(readme) ? Text.read(readme).lines().toList() : List.of();
         return SECTIONS.stream().filter(section -> !lines.contains(section))
@@ -100,11 +103,11 @@ public final class LessonFileChecks {
     }
 
     private static boolean hasAnswerPackage(final Path example) {
-        try (java.util.stream.Stream<Path> paths = Files.walk(example)) {
+        try (Stream<Path> paths = Files.walk(example)) {
             return paths.anyMatch(path -> Files.isDirectory(path) && "answer".equals(String.valueOf(path.getFileName()))
                     && !path.toString().contains("/build/"));
-        } catch (java.io.IOException e) {
-            throw new java.io.UncheckedIOException(e);
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
         }
     }
 

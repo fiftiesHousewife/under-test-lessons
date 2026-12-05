@@ -15,7 +15,7 @@ import org.springframework.batch.infrastructure.item.file.FlatFileFooterCallback
  * The count and total are saved with each committed chunk and given back when a failed step restarts, so the closing
  * line covers every line in the file, not only those written since the restart.
  */
-final class SettlementTotals implements ItemWriter<SettlementLine>, ItemStream, FlatFileFooterCallback {
+public final class SettlementTotals implements ItemWriter<SettlementLine>, ItemStream, FlatFileFooterCallback {
 
     private static final String COUNT = "settlement.totals.count";
     private static final String TOTAL = "settlement.totals.total";

@@ -5,9 +5,12 @@ import jakarta.jms.Message;
 import jakarta.jms.TextMessage;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.regex.Pattern;
 
 /** Reads a payment from a message such as {@code payment=P-501;order=A-1001;customer=customer-7f3a;cents=2599}. */
 public final class PaymentMessages {
+
+    private static final Pattern WHOLE_CENTS = Pattern.compile("\\d{1,9}");
 
     private PaymentMessages() {
     }
@@ -15,7 +18,7 @@ public final class PaymentMessages {
     public static Payment read(final Message message) throws JMSException {
         final Map<String, String> fields = fields(text(message));
         final String cents = fields.getOrDefault("cents", "");
-        if (!fields.containsKey("payment") || !fields.containsKey("order") || !cents.matches("\\d{1,9}")) {
+        if (!fields.containsKey("payment") || !fields.containsKey("order") || !WHOLE_CENTS.matcher(cents).matches()) {
             throw new PaymentNotRecorded("no payment id or order, or the amount is not a whole number of cents");
         }
         return new Payment(fields.get("payment"), fields.get("order"), Integer.parseInt(cents));

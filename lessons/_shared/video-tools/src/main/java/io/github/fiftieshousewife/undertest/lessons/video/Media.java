@@ -44,6 +44,15 @@ record Media(Path root, String lesson) {
         return folder().resolve(lesson + suffix);
     }
 
+    /* The lesson's folder with this suffix, such as its deck voice, made first if it isn't there. */
+    Path madeFolder(final String suffix) {
+        try {
+            return Files.createDirectories(file(suffix));
+        } catch (IOException e) {
+            throw new UncheckedIOException(e);
+        }
+    }
+
     String name(final String suffix) {
         return lesson + suffix;
     }

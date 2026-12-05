@@ -15,6 +15,7 @@ import java.util.Optional;
 import java.util.SequencedMap;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
 import java.util.stream.Stream;
@@ -63,7 +64,8 @@ public final class Cast {
 
     /* The people who can stand for a kind of slide: the figures named <kind>-<number>.svg, in number order. */
     static List<Path> people(final Path figures, final String kind) {
-        return svgs(figures).filter(file -> name(file).matches(kind + "-\\d+")).toList();
+        final Pattern person = Pattern.compile(Pattern.quote(kind) + "-\\d+");
+        return svgs(figures).filter(file -> person.matcher(name(file)).matches()).toList();
     }
 
     /*

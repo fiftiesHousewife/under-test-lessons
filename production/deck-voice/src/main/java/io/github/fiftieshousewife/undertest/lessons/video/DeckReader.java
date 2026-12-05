@@ -29,8 +29,7 @@ final class DeckReader {
      * uses, never a person's. Returns how many were made.
      */
     static int speak(final Media media, final List<String> command) {
-        final Path folder = media.file(DeckVoice.FOLDER);
-        createFolder(folder);
+        final Path folder = media.madeFolder(DeckVoice.FOLDER);
         final ClipLedger ledger = ClipLedger.read(folder);
         final List<Spoken> slides = DeckVoice.spoken(media);
         final List<Spoken> needed = slides.stream().filter(slide -> !kept(folder, ledger, slide)).toList();
@@ -112,14 +111,6 @@ final class DeckReader {
     private static void move(final Path from, final Path to) {
         try {
             Files.move(from, to);
-        } catch (IOException e) {
-            throw new UncheckedIOException(e);
-        }
-    }
-
-    private static void createFolder(final Path folder) {
-        try {
-            Files.createDirectories(folder);
         } catch (IOException e) {
             throw new UncheckedIOException(e);
         }

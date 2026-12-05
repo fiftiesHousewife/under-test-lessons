@@ -11,6 +11,7 @@ import java.util.regex.Pattern;
  */
 record CleanOutput(String root, String home) {
 
+    private static final Pattern TRAILING_SLASHES = Pattern.compile("/+$");
     private static final Pattern ESCAPE = Pattern.compile("\u001b\\[[0-9;?]*[A-Za-z]");
     private static final List<String> NOISE = List.of("Picked up JAVA_TOOL_OPTIONS", "Caught exception: Could not",
             "BUILD SUCCESSFUL in ", "BUILD FAILED in ");
@@ -22,7 +23,7 @@ record CleanOutput(String root, String home) {
 
     /* For a repository at this root, on this machine: the home folder from HOME, as a shell gives it. */
     static CleanOutput at(final String root, final String home) {
-        final String trimmed = home.replaceAll("/+$", "");
+        final String trimmed = TRAILING_SLASHES.matcher(home).replaceAll("");
         return new CleanOutput(root, trimmed.isEmpty() ? "/" : trimmed);
     }
 

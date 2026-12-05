@@ -31,15 +31,15 @@ show OrderSummaryPageTest 19 34 "unit tests" --zoom 26-28,31-34
 
 ## Scene 7: the architecture rule reads the classes
 note "The *architecture rule* starts from the compiled classes of each layer."
-show LayerRulesTest 18 33 "architecture rule" --zoom 20-21
+show LayerRulesTest 20 35 "architecture rule" --zoom 22-23
 
 ## Scene 8: the three layers
 note "It names three layers, each by its package."
-show LayerRulesTest 18 33 "architecture rule" --zoom 25-28
+show LayerRulesTest 20 35 "architecture rule" --zoom 27-30
 
 ## Scene 9: which layer may use which
 note "Then it says which layer may use which."
-show LayerRulesTest 18 33 "architecture rule" --zoom 29-31 --mark 32
+show LayerRulesTest 20 35 "architecture rule" --zoom 31-33 --mark 34
 
 ## Scene 10: the rule finds the shortcut
 note "Run the tests against the admin page as it is today:"

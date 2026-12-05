@@ -23,6 +23,7 @@ import tools.jackson.databind.node.ObjectNode;
  */
 final class LessonLines {
 
+    private static final Pattern TRAILING_STOPS = Pattern.compile("[. ]+$");
     private static final Pattern PAUSE = Pattern.compile("\\[pause \\d+m?s\\]\\s*", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.?!])\\s+(?=[A-Z0-9\"])",
             Pattern.UNICODE_CHARACTER_CLASS);
@@ -80,7 +81,8 @@ final class LessonLines {
         if (Files.exists(narration)) {
             final Matcher scene = LessonParagraphs.SCENE.matcher(ReviewText.read(narration));
             while (scene.find()) {
-                scenes.add(new Paragraph("Scene " + scene.group(1).replaceAll("[. ]+$", ""), scene.group(2)));
+                final String title = TRAILING_STOPS.matcher(scene.group(1)).replaceAll("");
+                scenes.add(new Paragraph("Scene " + title, scene.group(2)));
             }
         }
         return scenes;
