@@ -1,7 +1,9 @@
 package io.github.fiftieshousewife.undertest.lessons.video;
 
+import io.github.fiftieshousewife.undertest.lessons.video.problems.ProblemRoutes;
 import java.nio.file.Files;
 import java.time.Clock;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.Optional;
 import java.util.function.Function;
@@ -12,7 +14,8 @@ import tools.jackson.databind.node.ObjectNode;
 
 /*
  * What the voice review's routes answer, as JSON: the review set's lines, a lesson's lines, a sentence's words with
- * their sounds, a clip voiced to try, and the answers saved. {@link VoiceReviewServer} serves them.
+ * their sounds, a clip voiced to try, the answers saved, and the problems a deck in review mode finds and checks.
+ * {@link VoiceReviewServer} serves them.
  */
 final class ReviewRoutes {
 
@@ -34,8 +37,11 @@ final class ReviewRoutes {
         this.voice = voice;
         this.clock = clock;
         this.answers = new ReviewAnswers(files, voice.phonemizer());
-        this.postRoutes = Map.of("/sentences", this::sentences, "/sentence", this::sentence, "/try", this::tryOut,
-                "/save", answers::save, "/results", body -> answers.results());
+        final Map<String, Function<ObjectNode, JsonNode>> routes = new HashMap<>(Map.of("/sentences",
+                this::sentences, "/sentence", this::sentence, "/try", this::tryOut, "/save", answers::save,
+                "/results", body -> answers.results()));
+        routes.putAll(new ProblemRoutes(files.problems()).routes());
+        this.postRoutes = Map.copyOf(routes);
     }
 
     JsonNode reviewSet() {

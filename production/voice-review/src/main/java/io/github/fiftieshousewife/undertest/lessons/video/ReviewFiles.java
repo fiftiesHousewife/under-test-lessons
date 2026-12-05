@@ -5,7 +5,8 @@ import java.util.Locale;
 
 /*
  * The files the voice review reads and writes, from the repository's root: the review's own folder in build (the
- * review set, its clips, the clips tried on the page and the saved answers), the pronunciation list, and the page.
+ * review set, its clips, the clips tried on the page and the saved answers), the pronunciation list, the page, and
+ * the problems found reviewing the decks, kept in the repository so they can be worked through later.
  */
 record ReviewFiles(Path root) {
 
@@ -23,6 +24,10 @@ record ReviewFiles(Path root) {
 
     Path list() {
         return root.resolve("lessons/_shared/pronunciations.txt");
+    }
+
+    Path problems() {
+        return root.resolve("review/problems.md");
     }
 
     Path page() {

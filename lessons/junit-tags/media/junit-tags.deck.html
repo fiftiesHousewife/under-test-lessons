@@ -100,8 +100,27 @@ body.show-notes .deck-listen, body.show-notes .deck-pause { display: none; }
   position: fixed; right: 16px; top: 8px; padding: 4px 14px; font: 14px var(--font); color: var(--grey);
   background: transparent; border: 1px solid var(--grey); border-radius: 14px; cursor: pointer;
 }
-body.show-notes .deck-edit { display: none; }
-.deck-move:hover, .deck-listen:hover, .deck-pause:hover, .deck-edit:hover { color: inherit; border-color: currentColor; }
+/* Review mode, where the voice review runs on this machine: Problem and Check fixes beside Edit voice, and the box a
+   note is typed in. */
+.deck-problem, .deck-check {
+  position: fixed; top: 8px; padding: 4px 14px; font: 14px var(--font); color: var(--grey);
+  background: transparent; border: 1px solid var(--grey); border-radius: 14px; cursor: pointer;
+}
+.deck-problem { right: 120px; }
+.deck-check { right: 210px; }
+.deck-check[hidden] { display: none; }
+.deck-review-box {
+  position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); width: min(720px, 90vw); padding: 12px 16px;
+  font: 16px var(--font); color: var(--text); background: var(--background); border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+.deck-review-box p { margin: 0 0 8px; }
+.deck-review-box textarea { width: 100%; height: 4.5em; font: inherit; box-sizing: border-box; margin-bottom: 8px; }
+.deck-review-box button { font: 14px var(--font); margin-right: 8px; padding: 4px 14px; cursor: pointer; }
+.deck-review-message:empty { display: none; }
+body.show-notes .deck-edit, body.show-notes .deck-problem, body.show-notes .deck-check { display: none; }
+.deck-move:hover, .deck-listen:hover, .deck-pause:hover, .deck-edit:hover, .deck-problem:hover,
+.deck-check:hover { color: inherit; border-color: currentColor; }
 .deck-back { right: calc(50% + 40px); }
 .deck-next { left: calc(50% + 40px); }
 /* The published series' links: where this lesson sits on the left, the lessons around it on the right. */
@@ -115,7 +134,8 @@ body.show-notes .series-place, body.show-notes .series-links { display: none; }
   html, body.deck { overflow: visible; }
   .deck-slide { display: block; position: static; width: 1920px; height: 1080px; page-break-after: always; break-after: page; }
   .deck .slide { position: static; transform: none; }
-  .notes, .deck-counter, .deck-listen, .deck-pause, .deck-move, .deck-edit, .series-place, .series-links { display: none !important; }
+  .notes, .deck-counter, .deck-listen, .deck-pause, .deck-move, .deck-edit, .deck-problem, .deck-check, .deck-review-box,
+  .series-place, .series-links { display: none !important; }
 }
 
 /* Scene slides: what the video shows at each step, as text: narration and callouts beside the code. */
@@ -426,7 +446,8 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 // one. A deck with its voice (buildLessonDeckVoice) plays itself when it opens: each slide's narration, then the next
 // slide when it ends. The Mute button, or V, stops the voice, and the deck then moves only when you move it; Unmute
 // carries on from the slide you are on. While muted, moving by hand stays silent too. Muting is remembered, so the
-// next deck opens muted too. Pause (or P) holds the voice and the slide; Play carries on.
+// next deck opens muted too. Pause (or P) holds the voice and the slide; Play carries on. Where the voice review runs
+// on this machine, the deck is in review mode, with its own buttons (below).
 (function () {
   var slides = Array.prototype.slice.call(document.querySelectorAll('.deck-slide'));
   var counter = document.createElement('div');
@@ -620,7 +641,10 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
     pauseButton = control('deck-pause', 'Pause', togglePause);
     showPause();
   }
+  var review = false;
   document.addEventListener('keydown', function (event) {
+    if (box) { return; }
+    if ((event.key === 'x' || event.key === 'X') && review) { problem(); }
     if (['ArrowRight', 'ArrowDown', 'PageDown', ' '].indexOf(event.key) >= 0) { move(1); event.preventDefault(); }
     if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(event.key) >= 0) { move(-1); event.preventDefault(); }
     if (event.key === 'Home') { show(0, true); }
@@ -631,21 +655,133 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   });
   document.addEventListener('click', function (event) {
     if (waiting) { setListening(true); return; }
-    if (!event.target.closest('a, .notes, button')) { move(event.clientX < window.innerWidth / 3 ? -1 : 1); }
+    if (event.target.closest('a, .notes, button, .deck-review-box')) { return; }
+    move(event.clientX < window.innerWidth / 3 ? -1 : 1);
   });
-  // Edit voice: only where the voice review runs on this machine (production/voice-review), which
-  // answers at localhost; anywhere else the button never appears. It opens the review of this lesson's voice.
+  // Review mode, only where the voice review runs on this machine (production/voice-review), which answers at
+  // localhost; anywhere else none of its buttons appear. Edit voice opens the review of this lesson's voice. Problem
+  // (or X) pauses the deck and asks what is wrong; the note is kept with the slide and the sentence the voice was
+  // saying, in the review's list of problems (review/problems.md), and the deck plays on. Where problems on this lesson
+  // have been fixed, Check fixes plays each one's slide again, to accept the fix or say it is still wrong.
   var REVIEW = 'http://localhost:8765';
   var lesson = ((location.pathname || '').split('/').pop() || '').replace(/\.deck\.html$|\.html$/, '');
+  var box = null;
+  var boxHeld = false;
+  var checking = [];
+  var checkButton = null;
+  function post(path, body) {
+    return fetch(REVIEW + path, {
+      method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+    }).then(function (answer) { return answer.json(); }).then(function (json) {
+      if (json.error) { throw new Error(json.error); }
+      return json;
+    });
+  }
+  function titleOf(index) {
+    var heading = slides[index].querySelector('h1');
+    return heading ? heading.textContent.trim() : '';
+  }
+  // The sentence the voice is saying, found from how far through the slide's clip it is, since the slide's notes
+  // hold the words the clip reads. Empty where the voice isn't reading this slide.
+  function saying() {
+    var notes = slides[current].querySelector('.notes');
+    var text = notes ? notes.textContent.trim() : '';
+    if (!text || !player || readSlide !== current || !player.duration) { return ''; }
+    var sentences = text.match(/[^.!?]+[.!?]+\S*\s*|[^.!?]+$/g) || [text];
+    var reached = text.length * player.currentTime / player.duration;
+    var seen = 0;
+    for (var i = 0; i < sentences.length; i++) {
+      seen += sentences[i].length;
+      if (seen >= reached) { return sentences[i].trim(); }
+    }
+    return sentences[sentences.length - 1].trim();
+  }
+  function closeBox() {
+    if (box) { box.remove(); }
+    box = null;
+    if (boxHeld && listening && paused) { togglePause(); }
+    boxHeld = false;
+  }
+  // A box with a heading, a note to type and its choices; the first choice is Enter, the last Escape. A choice that
+  // fails, such as a save the review refused, leaves the box open with the note still in it. Holding pauses the deck
+  // while the box is open.
+  function openBox(heading, choices, hold) {
+    closeBox();
+    boxHeld = hold && listening && !paused;
+    if (boxHeld) { togglePause(); }
+    box = document.createElement('form');
+    box.className = 'deck-review-box';
+    var title = document.createElement('p');
+    title.textContent = heading;
+    var note = document.createElement('textarea');
+    note.placeholder = 'What is wrong? (or leave it empty)';
+    var message = document.createElement('p');
+    message.className = 'deck-review-message';
+    [title, note, message].forEach(function (part) { box.appendChild(part); });
+    var buttons = choices.map(function (choice) {
+      var button = document.createElement('button');
+      button.type = 'button';
+      button.textContent = choice.text;
+      button.addEventListener('click', function () {
+        Promise.resolve(choice.act(note.value)).then(function () { if (!choice.stays) { closeBox(); } })
+          .catch(function (error) { message.textContent = 'Not saved: ' + error.message; });
+      });
+      box.appendChild(button);
+      return button;
+    });
+    note.addEventListener('keydown', function (event) {
+      if (event.key === 'Enter' && !event.shiftKey) { event.preventDefault(); buttons[0].click(); }
+      if (event.key === 'Escape') { buttons[buttons.length - 1].click(); }
+    });
+    document.body.appendChild(box);
+    if (hold) { note.focus(); }
+  }
+  function counted(answer) {
+    checking = answer.toCheck.slice();
+    if (!checkButton && checking.length) { checkButton = control('deck-check', '', checkNext); }
+    if (checkButton) {
+      checkButton.textContent = 'Check fixes (' + checking.length + ')';
+      checkButton.hidden = !checking.length;
+    }
+  }
+  function problem() {
+    if (box) { return; }
+    var found = { lesson: lesson, slide: current + 1, title: titleOf(current), said: saying() };
+    openBox('Problem on slide ' + found.slide + (found.said ? ', at "' + found.said + '"' : ''), [
+      { text: 'Save', act: function (note) { found.note = note; return post('/problem', found).then(counted); } },
+      { text: 'Cancel', act: function () { /* nothing kept */ } }
+    ], true);
+  }
+  // The slide a fixed problem is on: the one with its title, as slides may have moved since, or else its number.
+  function slideOf(fixed) {
+    for (var i = 0; i < slides.length; i++) { if (titleOf(i) === fixed.title) { return i; } }
+    return Math.min(slides.length, fixed.slide) - 1;
+  }
+  function checkNext() {
+    if (!checking.length) { closeBox(); return; }
+    var fixed = checking[0];
+    show(slideOf(fixed), true);
+    var answered = function (answer) { counted(answer); checkNext(); };
+    openBox('Slide ' + fixed.slide + ': ' + (fixed.note || 'no note') + ' Fixed: ' + fixed.fix, [
+      { text: 'Accept', stays: true, act: function () { return post('/problem/accept', fixed).then(answered); } },
+      { text: 'Still wrong', stays: true, act: function (note) {
+        return post('/problem/again', Object.assign({ again: note }, fixed)).then(answered);
+      } },
+      { text: 'Later', act: function () { /* checked another time */ } }
+    ], false);
+  }
   if (lesson && window.fetch && window.AbortController) {
     var asking = new AbortController();
     setTimeout(function () { asking.abort(); }, 1000);
     fetch(REVIEW + '/ping', { signal: asking.signal }).then(function (answer) {
       if (!answer.ok) { return; }
+      review = true;
       control('deck-edit', 'Edit voice', function () {
         window.open(REVIEW + '/lesson/' + encodeURIComponent(lesson), 'voice-review');
       });
-    }).catch(function () { /* not running here: no button */ });
+      control('deck-problem', 'Problem', problem);
+      post('/problems', { lesson: lesson }).then(counted).catch(function () { /* no list: nothing to check */ });
+    }).catch(function () { /* not running here: no buttons */ });
   }
   window.addEventListener('resize', fit);
   fit();

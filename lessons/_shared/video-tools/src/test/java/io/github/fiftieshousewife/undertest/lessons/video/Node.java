@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.lessons.video;
 
 import java.io.File;
+import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.Arrays;
@@ -16,6 +17,17 @@ public final class Node {
     public static boolean installed() {
         return Arrays.stream(System.getenv().getOrDefault("PATH", "").split(File.pathSeparator))
                 .anyMatch(folder -> Files.isExecutable(Path.of(folder, "node")));
+    }
+
+    /** Runs one of the tests' scripts on the deck's own script, deck.js, and returns what it printed. */
+    public static String onTheDeck(final String script) {
+        try {
+            final Path test = Path.of(Node.class.getResource(script).toURI());
+            return run(test.getParent(), test.toString(), Path.of("../slides/deck.js").toAbsolutePath().normalize()
+                    .toString());
+        } catch (URISyntaxException e) {
+            throw new IllegalStateException(e);
+        }
     }
 
     /** Runs Node with these arguments in the folder, and returns what it printed. */

@@ -58,6 +58,7 @@ below in step when adding a record.
 | [The voice is made the same way every time, and each clip says who made it](0051-the-voice-is-made-the-same-way-every-time-and-each-clip-says-who-made-it.md) | accepted |
 | [Each lesson shows its own people, from a cast of fifty](0043-each-lesson-shows-its-own-people-from-a-cast-of-fifty.md) | accepted; updated by [0046](0046-people-are-handed-out-along-the-series.md) |
 | [People are handed out along the series, so neighbours differ and no two lessons show the same set](0046-people-are-handed-out-along-the-series.md) | accepted |
+| [Problems found reviewing a deck are kept in one list, and checked once fixed](0058-problems-found-reviewing-a-deck-are-kept-in-one-list-and-checked-once-fixed.md) | accepted |
 
 ## Using the lessons in a company
 

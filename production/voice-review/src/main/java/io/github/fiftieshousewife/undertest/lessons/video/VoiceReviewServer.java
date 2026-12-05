@@ -14,9 +14,10 @@ import tools.jackson.databind.node.ObjectNode;
 
 /*
  * The voice review's web server, on this machine only: the page, the review set's and a lesson's lines, the words of a
- * sentence with their sounds, a clip voiced to try, the answers saved, and the clips themselves from the review's
- * folder. Every answer allows a published deck (https) to ask whether the review runs here, Chrome's private network
- * check included, and is never cached. An error in a POST goes to the page as {"error": ...}, and serving goes on.
+ * sentence with their sounds, a clip voiced to try, the answers saved, the problems a deck in review mode finds, and
+ * the clips themselves from the review's folder. Every answer allows a published deck (https) to ask whether the
+ * review runs here, Chrome's private network check included, and is never cached. An error in a POST goes to the
+ * page as {"error": ...}, and serving goes on.
  */
 final class VoiceReviewServer implements HttpHandler {
 

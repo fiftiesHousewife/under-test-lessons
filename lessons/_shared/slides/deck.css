@@ -39,8 +39,27 @@ body.show-notes .deck-listen, body.show-notes .deck-pause { display: none; }
   position: fixed; right: 16px; top: 8px; padding: 4px 14px; font: 14px var(--font); color: var(--grey);
   background: transparent; border: 1px solid var(--grey); border-radius: 14px; cursor: pointer;
 }
-body.show-notes .deck-edit { display: none; }
-.deck-move:hover, .deck-listen:hover, .deck-pause:hover, .deck-edit:hover { color: inherit; border-color: currentColor; }
+/* Review mode, where the voice review runs on this machine: Problem and Check fixes beside Edit voice, and the box a
+   note is typed in. */
+.deck-problem, .deck-check {
+  position: fixed; top: 8px; padding: 4px 14px; font: 14px var(--font); color: var(--grey);
+  background: transparent; border: 1px solid var(--grey); border-radius: 14px; cursor: pointer;
+}
+.deck-problem { right: 120px; }
+.deck-check { right: 210px; }
+.deck-check[hidden] { display: none; }
+.deck-review-box {
+  position: fixed; left: 50%; bottom: 48px; transform: translateX(-50%); width: min(720px, 90vw); padding: 12px 16px;
+  font: 16px var(--font); color: var(--text); background: var(--background); border: 1px solid var(--accent);
+  border-radius: 8px;
+}
+.deck-review-box p { margin: 0 0 8px; }
+.deck-review-box textarea { width: 100%; height: 4.5em; font: inherit; box-sizing: border-box; margin-bottom: 8px; }
+.deck-review-box button { font: 14px var(--font); margin-right: 8px; padding: 4px 14px; cursor: pointer; }
+.deck-review-message:empty { display: none; }
+body.show-notes .deck-edit, body.show-notes .deck-problem, body.show-notes .deck-check { display: none; }
+.deck-move:hover, .deck-listen:hover, .deck-pause:hover, .deck-edit:hover, .deck-problem:hover,
+.deck-check:hover { color: inherit; border-color: currentColor; }
 .deck-back { right: calc(50% + 40px); }
 .deck-next { left: calc(50% + 40px); }
 /* The published series' links: where this lesson sits on the left, the lessons around it on the right. */
@@ -54,7 +73,8 @@ body.show-notes .series-place, body.show-notes .series-links { display: none; }
   html, body.deck { overflow: visible; }
   .deck-slide { display: block; position: static; width: 1920px; height: 1080px; page-break-after: always; break-after: page; }
   .deck .slide { position: static; transform: none; }
-  .notes, .deck-counter, .deck-listen, .deck-pause, .deck-move, .deck-edit, .series-place, .series-links { display: none !important; }
+  .notes, .deck-counter, .deck-listen, .deck-pause, .deck-move, .deck-edit, .deck-problem, .deck-check, .deck-review-box,
+  .series-place, .series-links { display: none !important; }
 }
 
 /* Scene slides: what the video shows at each step, as text: narration and callouts beside the code. */

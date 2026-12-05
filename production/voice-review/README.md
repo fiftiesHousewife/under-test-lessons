@@ -50,6 +50,21 @@ Nothing reaches the decks until they are voiced again (`./gradlew :production:de
 changed narration is checked as usual (`./gradlew :lessons:video-tools:checkLessonDecks`), so a batch of changes is
 reviewed, then voiced once.
 
+## Review a deck, and mark its problems
+
+While the review runs, every deck opened on this machine, from its file or from the published site, is in review
+mode: beside **Edit voice** it shows **Problem**. Watch the deck as a viewer would ([decision](../../docs/decisions/0058-problems-found-reviewing-a-deck-are-kept-in-one-list-and-checked-once-fixed.md)).
+
+| To | Do |
+|---|---|
+| Mark a problem | **Problem**, or **X**: the deck pauses; type what is wrong, or nothing, then **Enter** (Shift+Enter for a new line). **Esc** keeps nothing. The deck plays on |
+| Check what has been fixed | **Check fixes (n)**, where this lesson has some: it plays each fixed problem's slide and says what was wrong and what changed. **Accept** deletes it; **Still wrong** opens it again with what you type; **Later** stops checking |
+
+Each problem is kept in [review/problems.md](../../review/problems.md), under "Open", with the lesson, the slide's
+number and title, the sentence the voice was saying, and the note. To fix them, ask for "the problems in
+review/problems.md", for one lesson or all; each fix moves its problem to "Fixed, to check" with a `Fix:` line saying
+what changed, and decks are rebuilt, and revoiced where narration changed, before checking.
+
 ## The review set
 
 `./gradlew :production:voice-review:buildVoiceReviewSet` builds it into `build/voice-review`, from

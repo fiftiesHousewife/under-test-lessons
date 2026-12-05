@@ -25,6 +25,7 @@ the words the lessons themselves use.
 | **code panel** | A piece of a file shown on a deck's slide, with its line numbers and a label saying what it is. | snippet |
 | **callout** | A short boxed sentence after a result, saying what it means. | caption |
 | **voice clip** | One short sound file of narration read aloud: one per slide of a deck. Each is named by what it says, so a clip is made once and kept until its words change. | audio file, sound bite |
+| **review mode** | A deck opened where the voice review runs on the same machine: it shows Problem, to keep a problem with its slide in `review/problems.md`, and Check fixes, to play the slides whose problems were fixed. | debug mode, edit mode |
 | **kept output** | What a live run printed, saved as text in `media/<id>.outputs/` so the deck can show it and the checks can hold the README to it. | log, snapshot |
 | **live run** | A command a scene runs, whose real output the deck plays from its cast. | demo |
 | **look** | The stylesheet and picture set that slides and decks share. | theme (except for the files in `themes/`), skin |

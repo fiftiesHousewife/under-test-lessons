@@ -126,6 +126,12 @@ class VoiceReviewServerTest {
                 () -> assertThat(post("/results", "")).isEqualTo("{}"));
     }
 
+    @Test
+    void keepsAProblemADeckFindsInTheReposList() throws IOException, InterruptedException {
+        post("/problem", "{\"lesson\": \"demo\", \"slide\": 2, \"title\": \"Hi\", \"note\": \"Slow.\"}");
+        assertThat(files.problems()).content().contains("### demo, slide 2: Hi\nNote: Slow.\n");
+    }
+
     private HttpResponse<String> get(final String path) throws IOException, InterruptedException {
         return send(HttpRequest.newBuilder(uri(path)).GET());
     }

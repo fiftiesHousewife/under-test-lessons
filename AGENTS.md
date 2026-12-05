@@ -19,7 +19,7 @@ lives in that repo; link to it by full URL.
 | [`lessons/`](lessons/README.md) | One folder per lesson; [the catalogue](lessons/CATALOGUE.md) is the plan |
 | `lessons/_shared/` | Slide styles, themes and pictures, `junit-in-your-build.gradle.kts` (the JUnit set-up decks show for copying), and `video-tools`: the checks of scene files, slides and narration, keeping live runs' output and their casts, the black-and-white picture set, slide pictures and decks, and publishing the decks, which run anywhere, inside a company included |
 | `production/deck-voice/` | The deck's voice: reads narration aloud into each deck's clips (Python, the Kokoro voice, ffmpeg); run only on the machine that voices the decks, never inside a company; the build works without this folder |
-| [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration; Java, with one small Python helper, `voice_helper.py`, to reach the Kokoro voice; production only, like deck-voice |
+| [`production/voice-review/`](production/voice-review/README.md) | The voice review: a page to hear what the voice says and change its emphasis, pauses and words by clicking, saved to the pronunciation list and the narration, and the decks' review mode, whose Problem button keeps problems in [`review/problems.md`](review/problems.md); Java, with one small Python helper, `voice_helper.py`, to reach the Kokoro voice; production only, like deck-voice |
 | [`docs/decisions/`](docs/decisions/README.md) | This repo's decisions, in MADR form |
 | [`plan/lessons-backlog.yaml`](plan/lessons-backlog.yaml), [`docs/BACKLOG.md`](docs/BACKLOG.md) | Work in hand: the backlog file, loaded into GitHub issues, and the page generated from them |
 | [`docs/using-inside-a-company.md`](docs/using-inside-a-company.md) | Repository manager, own container images, proxies, licences |
@@ -49,6 +49,7 @@ Every step belongs to one of three groups ([decision](docs/decisions/0026-what-r
 | Voice a deck | `./gradlew :production:deck-voice:buildLessonDeckVoice -Plesson=<id>` | Production |
 | Set up the voice | `./gradlew :production:deck-voice:setUpLessonVoice` | Production |
 | Hear and fix what the voice says, by clicking | `./gradlew :production:voice-review:reviewVoice`, then http://localhost:8765/ ([how](production/voice-review/README.md)) | Production |
+| Review a deck and mark its problems: while the voice review runs, a deck shows Problem (or X), kept in [`review/problems.md`](review/problems.md); fixed ones are checked with Check fixes ([how](production/voice-review/README.md#review-a-deck-and-mark-its-problems)) | `reviewVoice` running, then open any deck | Production |
 | Sync the backlog into issues and `docs/BACKLOG.md` | The Backlog sync workflow, after a push that changes `plan/lessons-backlog.yaml` (or run it by hand in Actions) | Maintainer |
 | Install external skills | `python3 tools/install-skills.py` | Maintainer |
 

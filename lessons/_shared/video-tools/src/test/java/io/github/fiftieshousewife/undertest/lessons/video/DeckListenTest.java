@@ -2,8 +2,6 @@ package io.github.fiftieshousewife.undertest.lessons.video;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
-import java.net.URISyntaxException;
-import java.nio.file.Path;
 import org.junit.jupiter.api.Assumptions;
 import org.junit.jupiter.api.Test;
 
@@ -14,12 +12,9 @@ import org.junit.jupiter.api.Test;
 class DeckListenTest {
 
     @Test
-    void keepsPlayingEverySlideAfterTheFirstClick() throws URISyntaxException {
+    void keepsPlayingEverySlideAfterTheFirstClick() {
         Assumptions.assumeTrue(Node.installed(), "needs Node");
-        final Path test = Path.of(DeckListenTest.class.getResource("/deck-listen.test.js").toURI());
-        final Path deck = Path.of("../slides/deck.js").toAbsolutePath().normalize();
-
-        final String report = Node.run(test.getParent(), test.toString(), deck.toString());
+        final String report = Node.onTheDeck("/deck-listen.test.js");
 
         assertThat(report).doesNotContain("FAIL").contains("ok   the third slide plays after the second");
     }
