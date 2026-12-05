@@ -49,6 +49,8 @@ bin/
 apm_modules/
 .claude/skills/grilling/
 .claude/skills/architecture-decision-records/
+.claude/skills/grill-with-docs/
+.claude/skills/domain-modeling/
 .agents/skills/
 
 ### Research working notes (reports are promoted into docs/ when useful) ###
