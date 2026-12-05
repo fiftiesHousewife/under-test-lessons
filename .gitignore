@@ -52,6 +52,11 @@ apm_modules/
 .claude/skills/grill-with-docs/
 .claude/skills/domain-modeling/
 .agents/skills/
+# This repo's own skills, linked from .github/skills/ by tools/install-skills.py (no trailing slash: a link is a file)
+.claude/skills/make-a-lesson-deck
+.claude/skills/work-on-an-item
+.claude/skills/write-a-technique-lesson
+.claude/skills/write-lesson-slides-and-narration
 
 ### Research working notes (reports are promoted into docs/ when useful) ###
 research_notes/

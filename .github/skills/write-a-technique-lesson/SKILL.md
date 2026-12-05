@@ -27,7 +27,7 @@ and what not to use; never contradict it.
 ## 2. The example (`lessons/<id>/example/`)
 
 ```
-build.gradle.kts                                   plugins { id("io.github.fiftieshousewife.java-conventions") }
+build.gradle.kts                                   plugins { alias(libs.plugins.java.conventions) }
 src/main/java/io/github/fiftieshousewife/undertest/techniques/<package>/
     <Interface>.java                               what both versions implement
     today/Todays<Thing>.java                       today's code   (class comment starts "TODAY: ...")
@@ -59,6 +59,11 @@ tasks.jacocoTestCoverageVerification {
   compare lines rather than files, describe exceptions as `Type: message` (see the recorded-responses lesson).
 - **Names on screen:** no `io.github...` in code shown; give classes distinct names (`TodaysLoan`, `FixedLoan`) so no
   fully qualified names are needed; avoid fields with the same name as a method (PMD).
+- **Code shown as it really is stays out of the style checks**
+  ([decision](../../../docs/decisions/0048-code-a-lesson-shows-as-it-really-is-is-left-out-of-the-style-checks.md)):
+  `today/` and `legacy/` are left out of Checkstyle and PMD already; a weak test is left out if it is named
+  `*WeakTest.java`, and any other weak test or old class must be added by name to `underTest.codeStyleExcludes` in
+  `gradle.properties`. Never suppress a finding on a line the deck shows; everything else meets the full checks.
 - **Repeatable:** no real clock, randomness only where the lesson needs it, no network beyond `localhost`, no sleeps.
 - **Check both versions:** run `./gradlew :lessons:<id>:test -Pcode=today -Dorg.gradle.logging.level=quiet` and read
   the output as viewers will see it; then `./gradlew :lessons:<id>:check`, which runs PMD and Checkstyle too.
@@ -70,8 +75,13 @@ In this order: title; one bold line saying what the technique does; a paragraph 
 code, the weak test and the strong test; **Exercise** (below); **Present it** (the deck and its source); **When to use it**;
 **On older Java** (for each library that needs another version, the last one built for Java 8 and for Java 11, read
 from Maven Central, and where the `javax` names apply; [decision](../../../docs/decisions/0028-examples-build-on-current-java-and-say-what-to-use-on-older-java.md),
-and `./gradlew check` requires the section); **Find out more** (primary sources, and the toolkit's technique rule). Add the lesson to `lessons/README.md`, the
-catalogue (both tables, status "built") and the README's group table.
+and `./gradlew check` requires the section); **Find out more** (primary sources, and the toolkit's technique rule). Then list the lesson everywhere the series is
+listed, as the last lesson added was:
+- [the catalogue](../../../lessons/CATALOGUE.md): its row in its stage's table, the techniques table (status
+  "built"), the designs table, and the Plan, renumbered;
+- [the lessons index](../../../lessons/README.md): its row, and its stage's text if that names techniques or tools;
+- the root README: its row in its stage's table, and the lessons badge, which the lesson checks hold to the real
+  count.
 
 The lesson's `lesson.yaml` ([its schema](../../../schema/lesson.schema.json)) gives its id, title, the toolkit
 techniques it teaches, its level, the lessons it builds on, and `problems:`, the problems it solves as a reader would
@@ -89,8 +99,10 @@ Every lesson has one exercise whose answer the build checks
 ([decision](../../../docs/decisions/0029-every-lesson-has-a-checked-exercise.md)).
 [Mutation testing](../../../lessons/mutation-testing/README.md) is the worked example.
 
-- **One step the lesson didn't take**, starting from today's code, small enough to do in a few minutes: one more test
-  that catches a bug the strong tests leave alone, one more case for a table, one more rule for a check.
+- **A bug of its own** ([decision](../../../docs/decisions/0054-each-exercise-finds-a-bug-of-its-own.md)): a second,
+  narrower fault in today's code that the deck never mentions, found with the lesson's technique, small enough to do
+  in a few minutes. Not the lesson's bug again: only a reader who uses the technique should find it. Plant it so the
+  deck's strong tests pass over it.
 - **The answer** lives in an `answer` package beside `fixed` (for a test, `src/test/java/.../answer/`, named
   `*AnswerTest`). `./gradlew check` runs it like any other test, so it must pass on the fixed code.
 - **`-Pcode=answer`** runs it the way the exercise asks: the lesson's switch chooses today's code (or today's tests)
@@ -108,6 +120,9 @@ Every lesson has one exercise whose answer the build checks
 
 1. Write the story with [write-lesson-slides-and-narration](../write-lesson-slides-and-narration/SKILL.md): the slides
    file (`Picture:` on every slide, `Include: how-we-build` when the build changes) and one narration item per scene.
+   Where the lesson contrasts two tests of one system, draw its test map, `media/<id>.map`, and show each test's view
+   with `Diagram:`
+   ([how](../write-lesson-slides-and-narration/SKILL.md#test-maps)).
 2. Get the line numbers to show: `grep -n "" <file> | sed -n '10,40p'`.
 3. Write the scene file, `lessons/<id>/media/<id>.scenes`, by hand, copying a model one: one `## Scene N: title`
    heading a scene, then its `note`, `show`, `run_live` and `callout` lines
@@ -122,8 +137,9 @@ Every lesson has one exercise whose answer the build checks
 - [ ] `./gradlew check` passes (PMD and Checkstyle included); every README command was run.
 - [ ] Each live run's output fits one screen, 36 rows with its command (`checkLessonDecks` checks it).
 - [ ] The README's On older Java section names the last Java 8 and Java 11 versions of the lesson's libraries.
-- [ ] The exercise: an `answer` package run by `-Pcode=answer` and by `check`; the README's Exercise section, whose
+- [ ] The exercise finds a bug of its own: an `answer` package run by `-Pcode=answer` and by `check`; the README's Exercise section, whose
   answer command's output is kept; one point and one sentence on the deck's last slide.
-- [ ] Deck rebuilt, voiced and committed; lesson listed in `lessons/README.md`, the catalogue and the README.
+- [ ] Deck rebuilt, voiced and committed; lesson listed in the catalogue's tables and Plan, `lessons/README.md`, and
+  the README's table and badge; `lesson.yaml` has its `problems:`, and `search-examples.txt` its two questions.
 - [ ] No account names, personal paths or package names on screen; every slide and narration item checked against
   the glossary's words, its "Don't say" table and its rules for the voice.

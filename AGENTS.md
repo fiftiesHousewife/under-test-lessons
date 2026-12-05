@@ -75,8 +75,9 @@ worked with [work-on-an-item](.github/skills/work-on-an-item/SKILL.md).
 
 External skills are declared in [`apm.yml`](apm.yml), pinned, and installed by `python3 tools/install-skills.py`: with
 APM (the Agent Package Manager) it runs `apm install`; without it, it fetches each pinned folder with git over HTTPS,
-from GitHub or from a company's mirror (`SKILLS_GIT_BASE`). Claude Code runs it at the start of a session when a skill
-is missing; with other assistants, run it once after cloning.
+from GitHub or from a company's mirror (`SKILLS_GIT_BASE`). It also links this repo's own skills from `.github/skills/`
+into `.claude/skills/`, since Claude Code reads only the latter (GitHub Copilot reads `.github/skills/` itself). Claude
+Code runs it at the start of every session; with other assistants, run it once after cloning.
 
 ## Code standards (enforced by `./gradlew check`)
 | Standard | Enforced by |

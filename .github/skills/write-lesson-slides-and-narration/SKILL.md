@@ -58,12 +58,15 @@ a newcomer follows a concrete problem, and an abstract slide before it makes lit
 6. **The after run, live.**
 
 **Closing slides** (`## closing:` headings):
-1. **When to use it:** which phase of the programme (for example, in discovery, to judge how far existing tests can be
-   trusted), what to do next (for example, strengthen the tests until the tool is satisfied), and how it fits pull
-   requests.
+1. **When to use it:** when in work on old code it helps, in the words of its stage's question
+   ([the stages](../../../docs/decisions/0053-lessons-are-grouped-into-ten-stages-each-asking-one-question.md): for
+   example, "before anyone trusts the tests we have now"), what to do next (for example, strengthen the tests until
+   the tool is satisfied), and how it fits pull requests.
 2. **Where it came from:** the idea's origin and the tool's history.
 3. **Find out more:** URLs only on screen, drawn as links and never spoken: the tool's site, its build plugin, key
-   papers, this lesson's repo, the toolkit. Check each URL works.
+   papers, and this lesson's folder (`{lessons-repo}/tree/main/lessons/<id>`); never the toolkit, which lessons don't
+   promote ([decision](../../../docs/decisions/0034-lessons-teach-established-external-frameworks.md)). Its last point
+   names the exercise. Check each URL works.
 
 ## The slides file
 

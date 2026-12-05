@@ -100,9 +100,9 @@ the closing slides after them.
 - **Look:** `lessons/_shared/slides/slides.css`, then `deck.css` for decks. A user stylesheet,
   `-PlessonSlideCss=<path>`, is applied after them, so an organisation can restyle every slide (fonts, colours, layout)
   without touching the slides. Redefining the colour variables recolours the pictures too.
-- **Pictures:** `Picture: <name>` on a slide places `lessons/_shared/slides/pictures/<name>.svg` beside the points.
-  Pictures are flat cartoon SVGs coloured by CSS classes (`teal`, `pink`, `yellow`, `green`, `red`, `ink`, `paper`,
-  `grey`, `line`), so they follow the stylesheet. Add a picture when no existing one fits; keep the same style.
+- **Pictures:** `Picture: <name>` on a slide places the picture of that name beside the points, from the picture set
+  in use (`lessonPictures` in `gradle.properties`: the black-and-white ink set, `pictures/ink/`, by default). Add a
+  picture name only when no existing one fits.
 - **Test maps:** `Diagram: <view name>` on a slide draws that view of the lesson's test map, `media/<id>.map`, in place
   of a picture, below the points; decks with a map also get `lessons/_shared/slides/maps.css`. How to write a map is
   in [write-lesson-slides-and-narration](../write-lesson-slides-and-narration/SKILL.md#test-maps).
@@ -112,10 +112,15 @@ the closing slides after them.
   pictures in line and hatching, using the shared hatching and wobble in `pictures/defs.svg`). Pass one as
   `-PlessonSlideCss`.
 - **Picture sets:** `-PlessonPictures=<folder>` uses pictures from that folder by name before the shared ones.
-  `pictures/ink/`, the default, is generated: each picture is a hand-drawn figure from `slides/figures/` (Open Peeps,
-  public domain), one of five people who can stand for the kind of slide, and each deck shows its own people, chosen from
-  its lesson's id (`Cast`). Adding a picture name to the colour set? Map it to a figure and its words
-  in the video tools' `Roles` (package `pictures`) and rerun `./gradlew :lessons:video-tools:composePictures`.
+  `pictures/` holds the colour set: flat cartoon SVGs coloured by CSS classes (`teal`, `pink`, `ink`, `paper` and the
+  rest), so they follow the stylesheet. `pictures/ink/`, the default, is generated from it: each picture is a
+  hand-drawn figure from `slides/figures/` (Open Peeps, public domain) with its words in a speech bubble, drawn as
+  each of the people who can stand for that kind of slide, from a cast of fifty. The people are handed out in turn
+  along the series, so neighbouring lessons show different people and no two lessons the same set
+  ([decision](../../../docs/decisions/0046-people-are-handed-out-along-the-series.md)); a lesson's people therefore
+  depend on its place in the catalogue, and adding or moving a lesson can change the people of the lessons after it,
+  whose decks are rebuilt with it. Adding a picture name? Map it to a figure and its words in the video tools'
+  `Roles` (package `pictures`) and rerun `./gradlew :lessons:video-tools:composePictures`.
 
 What goes on the slides is in [write-lesson-slides-and-narration](../write-lesson-slides-and-narration/SKILL.md).
 

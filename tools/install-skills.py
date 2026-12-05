@@ -1,4 +1,5 @@
-"""Installs the AI assistant skills that apm.yml declares, pinned, into .claude/skills/, so a fresh clone has them.
+"""Installs the AI assistant skills that apm.yml declares, pinned, into .claude/skills/, so a fresh clone has them, and
+links this repo's own skills, in .github/skills/, in beside them, so Claude Code finds those too.
 
     python3 tools/install-skills.py              install every skill
     python3 tools/install-skills.py --if-missing install only if a skill is missing (the Claude Code start hook)
@@ -7,6 +8,10 @@
 With APM (the Agent Package Manager) installed, this runs `apm install`. Without it, each skill folder is fetched with
 git over HTTPS at the tag or commit apm.yml pins, from https://github.com, or from a company's own mirror of GitHub
 named by the SKILLS_GIT_BASE environment variable (for example https://git.example.com/github-mirror).
+
+GitHub Copilot reads .github/skills/ itself; Claude Code reads only .claude/skills/. Each of this repo's own skills is
+linked there on every run, or copied where the system can't make a link (Windows without developer mode), so a copy
+is refreshed on the next run.
 """
 import os
 import re
@@ -59,10 +64,30 @@ def fetch(pin, target):
         shutil.copytree(os.path.join(work, path), destination)
 
 
+def link_own(target):
+    """Links each of this repo's own skills, .github/skills/<name>/, into target/<name>; returns their names."""
+    source = os.path.join(ROOT, ".github", "skills")
+    names = sorted(n for n in os.listdir(source) if os.path.isfile(os.path.join(source, n, "SKILL.md")))
+    os.makedirs(target, exist_ok=True)
+    for skill in names:
+        destination = os.path.join(target, skill)
+        if os.path.islink(destination) or os.path.isfile(destination):
+            os.remove(destination)
+        else:
+            shutil.rmtree(destination, ignore_errors=True)
+        try:
+            relative = os.path.relpath(os.path.realpath(os.path.join(source, skill)), os.path.realpath(target))
+            os.symlink(relative, destination, target_is_directory=True)
+        except OSError:
+            shutil.copytree(os.path.join(source, skill), destination)
+    return names
+
+
 def main(args):
     with open(os.path.join(ROOT, "apm.yml"), encoding="utf-8") as f:
         declared = pins(f.read())
     target = args[args.index("--target") + 1] if "--target" in args else os.path.join(ROOT, ".claude", "skills")
+    own = link_own(target)
     missing = [p for p in declared if not os.path.isfile(os.path.join(target, name(p), "SKILL.md"))]
     if "--if-missing" in args and not missing:
         return
@@ -73,7 +98,7 @@ def main(args):
     for pin in declared:
         fetch(pin, target)
     print(f"{len(declared)} skills installed into {os.path.relpath(target, ROOT)}: "
-          + ", ".join(name(p) for p in declared))
+          + ", ".join(name(p) for p in declared) + "; this repo's own linked: " + ", ".join(own))
 
 
 if __name__ == "__main__":
