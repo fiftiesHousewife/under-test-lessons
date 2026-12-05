@@ -70,6 +70,7 @@ worked with [work-on-an-item](.github/skills/work-on-an-item/SKILL.md).
 | [make-a-lesson-deck](.github/skills/make-a-lesson-deck/SKILL.md) | Write a lesson's scenes, keep its live runs, check, build and voice its deck |
 | [work-on-an-item](.github/skills/work-on-an-item/SKILL.md) | Pick up an item from the backlog and finish it |
 | grilling (installed by APM) | Interview a person about a decision. In Claude Code, ask one question at a time with the AskUserQuestion tool |
+| grill-with-docs, with domain-modeling (installed by APM) | Grill a decision against the repo's docs, then record it. Records go in [`docs/decisions/`](docs/decisions/README.md), in MADR form, numbered on from the last, with a line in its index; never `docs/adr/`. New words go in [GLOSSARY.md](GLOSSARY.md), never a glossary of the skill's own |
 | architecture-decision-records (installed by APM) | The mechanics of writing a MADR record in [`docs/decisions/`](docs/decisions/README.md) |
 
 External skills are declared in [`apm.yml`](apm.yml), pinned, and installed by `python3 tools/install-skills.py`: with
