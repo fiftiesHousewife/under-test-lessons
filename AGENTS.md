@@ -90,7 +90,11 @@ Code runs it at the start of every session; with other assistants, run it once a
 | Time comes from an injected `java.time.Clock`, never `now()` or `currentTimeMillis()` | forbidden-APIs check |
 | No unsafe, deprecated, internal or non-portable JDK APIs, and no reflection tricks | forbidden-APIs bundled signatures |
 | Methods short and simple: cyclomatic complexity 10 or less, cognitive complexity 15 or less, 50 lines or fewer | Checkstyle and PMD |
-| No copy-pasted code (75 tokens or more) | PMD's copy-paste detector (`cpdCheck`) |
+| No copy-pasted code (50 tokens or more), within a project or between projects; a lesson that keeps its own copy of a helper other lessons have, so it reads alone, sets `underTest { copiesAcrossProjects = false }` | PMD's copy-paste detector (`cpdCheck`, `cpdAcrossProjects`) |
+| No package cycles: a source set's packages never import each other in a cycle | `checkPackageCycles` |
+| A regular expression is a constant `Pattern`: no `String.replaceAll`, `replaceFirst` or `matches` | forbidden-APIs check |
+| No unused code; types imported, never written in full; static fields, then instance fields, then constructors, then methods | PMD and Checkstyle |
+| A comment says more than its code: a Javadoc first sentence, `@param` tag or `//` comment that only repeats a name fails, and Javadoc is never required | PMD |
 | No bug patterns or security bugs | SpotBugs with FindSecBugs |
 | Dependencies kept current (pre-releases ignored) | Ben Manes versions plugin: `./gradlew dependencyUpdates`; checked in CI, failing if `quality.failOnStaleDependencies=true` |
 | Local variables `final` where not reassigned; braces always; no star imports | Checkstyle |

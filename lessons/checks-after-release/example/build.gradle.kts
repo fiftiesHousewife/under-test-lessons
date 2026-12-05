@@ -87,3 +87,9 @@ tasks.jacocoTestReport {
     executionData.setFrom(coverageOfBoth)
     dependsOn(afterReleaseCheck)
 }
+
+// Each lesson's code reads on its own, so this one keeps its own copy of the small helper that answers in JSON, which
+// other lessons have too: it is left out of the copy-paste check across projects, and still checked within itself.
+underTest {
+    copiesAcrossProjects = false
+}
