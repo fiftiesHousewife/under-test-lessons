@@ -402,40 +402,40 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
   8  20 Mar  Car insurance              -340  balance   2030
   9  Interest earned this month: 20
  10  Closing balance: 2030</pre></figure></main><aside class="notes">Look at the approved statement. After the rent, the balance is exactly zero, and the printer charges an overdraft fee. The bank had forgotten that quirk. Now the test pins it down.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/c51bd401b275db67.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tidier rewrite</h1><div class="rule"></div><ul class="scene-points"><li class="point">A tidier rewrite of the printer</li><li class="point">Longer names, and one helper for each line</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 15      @Override
- 16      public String print(final String holder, final List&lt;Transaction&gt; transactions) {
- 17          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + holder + &quot;\n&quot;);
- 18          int balance = 0;
-<mark> 19          for (final Transaction transaction : transactions) {</mark>
-<mark> 20              balance += transaction.amount();</mark>
-<mark> 21              line(out, transaction, balance);</mark>
- 22              if (balance &lt; 0 &amp;&amp; transaction.amount() &lt; 0) {
- 23                  balance -= OVERDRAFT_FEE;
- 24                  line(out, new Transaction(transaction.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE), balance);
- 25              }
- 26          }
- 27          if (balance &gt; INTEREST_THRESHOLD) {
- 28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));
- 29          }
- 30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();
- 31      }</pre></figure></main><aside class="notes">Now a tidier rewrite of the printer. The names are longer, and each line prints through one small helper. It reads better, and the weak test would still pass.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/1a8ac4d9e8fe66f9.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rewrite's fee rule</h1><div class="rule"></div><ul class="scene-points"><li class="point">Its fee rule says below zero now</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 15      @Override
- 16      public String print(final String holder, final List&lt;Transaction&gt; transactions) {
- 17          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + holder + &quot;\n&quot;);
- 18          int balance = 0;
- 19          for (final Transaction transaction : transactions) {
- 20              balance += transaction.amount();
- 21              line(out, transaction, balance);
-<mark> 22              if (balance &lt; 0 &amp;&amp; transaction.amount() &lt; 0) {</mark>
- 23                  balance -= OVERDRAFT_FEE;
- 24                  line(out, new Transaction(transaction.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE), balance);
- 25              }
- 26          }
- 27          if (balance &gt; INTEREST_THRESHOLD) {
- 28              out.append(String.format(&quot;Interest earned this month: %d%n&quot;, balance / 100));
- 29          }
- 30          return out.append(String.format(&quot;Closing balance: %d%n&quot;, balance)).toString();
- 31      }</pre></figure></main><aside class="notes">The fee rule has changed, though. It now says below zero, not zero or below. So a payment that leaves exactly zero no longer charges the fee.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/c63ff629199f2de2.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tidier rewrite</h1><div class="rule"></div><ul class="scene-points"><li class="point">A tidier rewrite of the printer</li><li class="point">Longer names, and one helper for each line</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 16      @Override
+ 17      public String print(final String holder, final List&lt;Transaction&gt; transactions) {
+ 18          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + holder + &quot;\n&quot;);
+ 19          int balance = 0;
+<mark> 20          for (final Transaction transaction : transactions) {</mark>
+<mark> 21              balance += transaction.amount();</mark>
+<mark> 22              line(out, transaction, balance);</mark>
+ 23              if (balance &lt; 0 &amp;&amp; transaction.amount() &lt; 0) {
+ 24                  balance -= OVERDRAFT_FEE;
+ 25                  line(out, new Transaction(transaction.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE), balance);
+ 26              }
+ 27          }
+ 28          if (balance &gt; INTEREST_THRESHOLD) {
+ 29              out.append(String.format(Locale.ROOT, &quot;Interest earned this month: %d%n&quot;, balance / 100));
+ 30          }
+ 31          return out.append(String.format(Locale.ROOT, &quot;Closing balance: %d%n&quot;, balance)).toString();
+ 32      }</pre></figure></main><aside class="notes">Now a tidier rewrite of the printer. The names are longer, and each line prints through one small helper. It reads better, and the weak test would still pass.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/1a8ac4d9e8fe66f9.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The rewrite's fee rule</h1><div class="rule"></div><ul class="scene-points"><li class="point">Its fee rule says below zero now</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>the tidier rewrite</figcaption><pre> 16      @Override
+ 17      public String print(final String holder, final List&lt;Transaction&gt; transactions) {
+ 18          final StringBuilder out = new StringBuilder(&quot;Statement for &quot; + holder + &quot;\n&quot;);
+ 19          int balance = 0;
+ 20          for (final Transaction transaction : transactions) {
+ 21              balance += transaction.amount();
+ 22              line(out, transaction, balance);
+<mark> 23              if (balance &lt; 0 &amp;&amp; transaction.amount() &lt; 0) {</mark>
+ 24                  balance -= OVERDRAFT_FEE;
+ 25                  line(out, new Transaction(transaction.date(), &quot;Overdraft fee&quot;, -OVERDRAFT_FEE), balance);
+ 26              }
+ 27          }
+ 28          if (balance &gt; INTEREST_THRESHOLD) {
+ 29              out.append(String.format(Locale.ROOT, &quot;Interest earned this month: %d%n&quot;, balance / 100));
+ 30          }
+ 31          return out.append(String.format(Locale.ROOT, &quot;Closing balance: %d%n&quot;, balance)).toString();
+ 32      }</pre></figure></main><aside class="notes">The fee rule has changed, though. It now says below zero, not zero or below. So a payment that leaves exactly zero no longer charges the fee.</aside><audio class="voice" preload="none" src="characterisation-tests.deck-voice/c63ff629199f2de2.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The characterisation test fails</h1><div class="rule"></div><ul class="scene-points"><li class="point">The same tests, run against the rewrite</li></ul><p class="callout">The fee at zero has gone. Fix or bug? A question for the Application Owner.</p></section><figure class="code" style="--code-size: 12px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 160, "height": 23, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:characterisation-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:characterisation-tests:test -Pcode=today\r\n"]
 [5.159, "o", "RefactoredStatementTest > chargesNoFeeAtExactlyZeroUnlikeTheLegacyPrinter() \u001b[32mPASSED\u001b[0m\r\n"]

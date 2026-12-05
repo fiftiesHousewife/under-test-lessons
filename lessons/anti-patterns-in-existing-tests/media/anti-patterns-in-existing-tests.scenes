@@ -56,15 +56,15 @@ show AntiPatternRules 28 61 "the anti-pattern rules" --zoom 59-61
 
 ## Scene 12: reading the old tests
 note "ArchUnit reads the old tests' compiled classes. *No test runs.*"
-show AntiPatternChecksTest 23 45 "the checks" --zoom 23-27
+show AntiPatternChecksTest 24 47 "the checks" --zoom 24-28
 
 ## Scene 13: the list
 note "The first test writes *the list* of findings, for triage. An old finding never fails it."
-show AntiPatternChecksTest 23 45 "the checks" --zoom 30-37
+show AntiPatternChecksTest 24 47 "the checks" --zoom 31-39
 
 ## Scene 14: the ratchet
 note "The second test is *the ratchet*: it compares the findings with the register."
-show AntiPatternChecksTest 23 45 "the checks" --zoom 41-44
+show AntiPatternChecksTest 24 47 "the checks" --zoom 43-46
 
 ## Scene 15: today, no register yet
 note "Run the checks over the old tests, with no register yet:"

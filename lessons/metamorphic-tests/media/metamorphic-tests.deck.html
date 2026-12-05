@@ -413,90 +413,93 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 34          }</mark>
 <mark> 35          return baskets;</mark>
  36      }</pre></figure></main><aside class="notes">The loop makes every mix of up to 4 of each: 3,125 baskets, from the empty one upwards. There are no random numbers, so every run checks the same baskets, and a failure always names the same one.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/84e38896154478ed.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>One more item</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first metamorphic test</li><li class="point">Each basket, then the same basket with one more item</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the metamorphic tests</figcaption><pre> 18      @Test
- 19      void oneMoreItemNeverCostsLess() {
- 20          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
-<mark> 21          for (final Basket basket : Baskets.every()) {</mark>
-<mark> 22              for (final Line item : Baskets.ONE_OF_EACH) {</mark>
-<mark> 23                  final int before = pricing.totalYen(basket);</mark>
-<mark> 24                  final int after = pricing.totalYen(basket.plus(item));</mark>
- 25                  if (after &lt; before) {
- 26                      broken.add(&quot;%s: ¥%,d, with one more %s: ¥%,d&quot;
- 27                              .formatted(Baskets.describe(basket), before, item.product(), after));
- 28                  }
- 29              }
- 30          }
- 31          assertThat(Baskets.first(broken)).as(&quot;one more item cost less %,d times, the first&quot;, broken.size()).isEmpty();
- 32      }
- 33  
- 34      @Test
- 35      void theOrderOfTheLinesNeverChangesTheTotal() {
- 36          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
- 37          for (final Basket basket : Baskets.every()) {
- 38              final int asListed = pricing.totalYen(basket);
- 39              final int reversed = pricing.totalYen(Baskets.reversed(basket));
- 40              if (reversed != asListed) {
- 41                  broken.add(&quot;%s: ¥%,d, reversed: ¥%,d&quot;.formatted(Baskets.describe(basket), asListed, reversed));
- 42              }
- 43          }
- 44          assertThat(Baskets.first(broken)).as(&quot;reversing changed the total %,d times&quot;, broken.size()).isEmpty();
- 45      }</pre></figure></main><aside class="notes">And these are the metamorphic tests: one relation each, and no expected totals at all. The first goes through every basket. For each of the 5 products, it prices the basket, then the same basket with one more of that product.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/d44647ab66118965.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Never cheaper</h1><div class="rule"></div><ul class="scene-points"><li class="point">No expected totals</li><li class="point">The bigger basket must never cost less</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the metamorphic tests</figcaption><pre> 18      @Test
- 19      void oneMoreItemNeverCostsLess() {
- 20          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
- 21          for (final Basket basket : Baskets.every()) {
- 22              for (final Line item : Baskets.ONE_OF_EACH) {
- 23                  final int before = pricing.totalYen(basket);
- 24                  final int after = pricing.totalYen(basket.plus(item));
-<mark> 25                  if (after &lt; before) {</mark>
-<mark> 26                      broken.add(&quot;%s: ¥%,d, with one more %s: ¥%,d&quot;</mark>
-<mark> 27                              .formatted(Baskets.describe(basket), before, item.product(), after));</mark>
-<mark> 28                  }</mark>
- 29              }
- 30          }
-<mark> 31          assertThat(Baskets.first(broken)).as(&quot;one more item cost less %,d times, the first&quot;, broken.size()).isEmpty();</mark>
- 32      }
- 33  
- 34      @Test
- 35      void theOrderOfTheLinesNeverChangesTheTotal() {
- 36          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
- 37          for (final Basket basket : Baskets.every()) {
- 38              final int asListed = pricing.totalYen(basket);
- 39              final int reversed = pricing.totalYen(Baskets.reversed(basket));
- 40              if (reversed != asListed) {
- 41                  broken.add(&quot;%s: ¥%,d, reversed: ¥%,d&quot;.formatted(Baskets.describe(basket), asListed, reversed));
- 42              }
- 43          }
- 44          assertThat(Baskets.first(broken)).as(&quot;reversing changed the total %,d times&quot;, broken.size()).isEmpty();
- 45      }</pre></figure></main><aside class="notes">If the bigger basket ever costs less, the test records it. At the end, the list of broken baskets must be empty. When it isn't, the failure shows the first basket, and says how many broke the relation.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/d2d2a318f7cea9e1.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The order of the lines</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second</li><li class="point">The same basket, its lines reversed, must cost the same</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the metamorphic tests</figcaption><pre> 18      @Test
- 19      void oneMoreItemNeverCostsLess() {
- 20          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
- 21          for (final Basket basket : Baskets.every()) {
- 22              for (final Line item : Baskets.ONE_OF_EACH) {
- 23                  final int before = pricing.totalYen(basket);
- 24                  final int after = pricing.totalYen(basket.plus(item));
- 25                  if (after &lt; before) {
- 26                      broken.add(&quot;%s: ¥%,d, with one more %s: ¥%,d&quot;
- 27                              .formatted(Baskets.describe(basket), before, item.product(), after));
- 28                  }
- 29              }
- 30          }
- 31          assertThat(Baskets.first(broken)).as(&quot;one more item cost less %,d times, the first&quot;, broken.size()).isEmpty();
- 32      }
- 33  
- 34      @Test
- 35      void theOrderOfTheLinesNeverChangesTheTotal() {
- 36          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
-<mark> 37          for (final Basket basket : Baskets.every()) {</mark>
-<mark> 38              final int asListed = pricing.totalYen(basket);</mark>
-<mark> 39              final int reversed = pricing.totalYen(Baskets.reversed(basket));</mark>
-<mark> 40              if (reversed != asListed) {</mark>
-<mark> 41                  broken.add(&quot;%s: ¥%,d, reversed: ¥%,d&quot;.formatted(Baskets.describe(basket), asListed, reversed));</mark>
-<mark> 42              }</mark>
-<mark> 43          }</mark>
-<mark> 44          assertThat(Baskets.first(broken)).as(&quot;reversing changed the total %,d times&quot;, broken.size()).isEmpty();</mark>
- 45      }</pre></figure></main><aside class="notes">The second test prices every basket as listed, and again with its lines reversed. The two totals must be the same. It fails the same way, on the first basket that breaks its relation.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/193bb9d67e1a5045.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>One more item</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first metamorphic test</li><li class="point">Each basket, then the same basket with one more item</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the metamorphic tests</figcaption><pre> 19      @Test
+ 20      void oneMoreItemNeverCostsLess() {
+ 21          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
+<mark> 22          for (final Basket basket : Baskets.every()) {</mark>
+<mark> 23              for (final Line item : Baskets.ONE_OF_EACH) {</mark>
+<mark> 24                  final int before = pricing.totalYen(basket);</mark>
+<mark> 25                  final int after = pricing.totalYen(basket.plus(item));</mark>
+ 26                  if (after &lt; before) {
+ 27                      broken.add(String.format(Locale.ROOT, &quot;%s: ¥%,d, with one more %s: ¥%,d&quot;,
+ 28                              Baskets.describe(basket), before, item.product(), after));
+ 29                  }
+ 30              }
+ 31          }
+ 32          assertThat(Baskets.first(broken)).as(&quot;one more item cost less %,d times, the first&quot;, broken.size()).isEmpty();
+ 33      }
+ 34  
+ 35      @Test
+ 36      void theOrderOfTheLinesNeverChangesTheTotal() {
+ 37          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
+ 38          for (final Basket basket : Baskets.every()) {
+ 39              final int asListed = pricing.totalYen(basket);
+ 40              final int reversed = pricing.totalYen(Baskets.reversed(basket));
+ 41              if (reversed != asListed) {
+ 42                  broken.add(String.format(Locale.ROOT, &quot;%s: ¥%,d, reversed: ¥%,d&quot;,
+ 43                          Baskets.describe(basket), asListed, reversed));
+ 44              }
+ 45          }
+ 46          assertThat(Baskets.first(broken)).as(&quot;reversing changed the total %,d times&quot;, broken.size()).isEmpty();
+ 47      }</pre></figure></main><aside class="notes">And these are the metamorphic tests: one relation each, and no expected totals at all. The first goes through every basket. For each of the 5 products, it prices the basket, then the same basket with one more of that product.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/d44647ab66118965.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Never cheaper</h1><div class="rule"></div><ul class="scene-points"><li class="point">No expected totals</li><li class="point">The bigger basket must never cost less</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the metamorphic tests</figcaption><pre> 19      @Test
+ 20      void oneMoreItemNeverCostsLess() {
+ 21          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
+ 22          for (final Basket basket : Baskets.every()) {
+ 23              for (final Line item : Baskets.ONE_OF_EACH) {
+ 24                  final int before = pricing.totalYen(basket);
+ 25                  final int after = pricing.totalYen(basket.plus(item));
+<mark> 26                  if (after &lt; before) {</mark>
+<mark> 27                      broken.add(String.format(Locale.ROOT, &quot;%s: ¥%,d, with one more %s: ¥%,d&quot;,</mark>
+<mark> 28                              Baskets.describe(basket), before, item.product(), after));</mark>
+<mark> 29                  }</mark>
+ 30              }
+ 31          }
+<mark> 32          assertThat(Baskets.first(broken)).as(&quot;one more item cost less %,d times, the first&quot;, broken.size()).isEmpty();</mark>
+ 33      }
+ 34  
+ 35      @Test
+ 36      void theOrderOfTheLinesNeverChangesTheTotal() {
+ 37          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
+ 38          for (final Basket basket : Baskets.every()) {
+ 39              final int asListed = pricing.totalYen(basket);
+ 40              final int reversed = pricing.totalYen(Baskets.reversed(basket));
+ 41              if (reversed != asListed) {
+ 42                  broken.add(String.format(Locale.ROOT, &quot;%s: ¥%,d, reversed: ¥%,d&quot;,
+ 43                          Baskets.describe(basket), asListed, reversed));
+ 44              }
+ 45          }
+ 46          assertThat(Baskets.first(broken)).as(&quot;reversing changed the total %,d times&quot;, broken.size()).isEmpty();
+ 47      }</pre></figure></main><aside class="notes">If the bigger basket ever costs less, the test records it. At the end, the list of broken baskets must be empty. When it isn't, the failure shows the first basket, and says how many broke the relation.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/d2d2a318f7cea9e1.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The order of the lines</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second</li><li class="point">The same basket, its lines reversed, must cost the same</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the metamorphic tests</figcaption><pre> 19      @Test
+ 20      void oneMoreItemNeverCostsLess() {
+ 21          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
+ 22          for (final Basket basket : Baskets.every()) {
+ 23              for (final Line item : Baskets.ONE_OF_EACH) {
+ 24                  final int before = pricing.totalYen(basket);
+ 25                  final int after = pricing.totalYen(basket.plus(item));
+ 26                  if (after &lt; before) {
+ 27                      broken.add(String.format(Locale.ROOT, &quot;%s: ¥%,d, with one more %s: ¥%,d&quot;,
+ 28                              Baskets.describe(basket), before, item.product(), after));
+ 29                  }
+ 30              }
+ 31          }
+ 32          assertThat(Baskets.first(broken)).as(&quot;one more item cost less %,d times, the first&quot;, broken.size()).isEmpty();
+ 33      }
+ 34  
+ 35      @Test
+ 36      void theOrderOfTheLinesNeverChangesTheTotal() {
+ 37          final List&lt;String&gt; broken = new ArrayList&lt;&gt;();
+<mark> 38          for (final Basket basket : Baskets.every()) {</mark>
+<mark> 39              final int asListed = pricing.totalYen(basket);</mark>
+<mark> 40              final int reversed = pricing.totalYen(Baskets.reversed(basket));</mark>
+<mark> 41              if (reversed != asListed) {</mark>
+<mark> 42                  broken.add(String.format(Locale.ROOT, &quot;%s: ¥%,d, reversed: ¥%,d&quot;,</mark>
+<mark> 43                          Baskets.describe(basket), asListed, reversed));</mark>
+<mark> 44              }</mark>
+<mark> 45          }</mark>
+<mark> 46          assertThat(Baskets.first(broken)).as(&quot;reversing changed the total %,d times&quot;, broken.size()).isEmpty();</mark>
+ 47      }</pre></figure></main><aside class="notes">The second test prices every basket as listed, and again with its lines reversed. The two totals must be the same. It fails the same way, on the first basket that breaks its relation.</aside><audio class="voice" preload="none" src="metamorphic-tests.deck-voice/193bb9d67e1a5045.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today's pricing</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests on today's pricing</li></ul><p class="callout">The example tests pass. Three bags of rice cost 8,940 yen; add green tea, and the basket costs 8,176.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 82, "height": 11, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:metamorphic-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:metamorphic-tests:test -Pcode=today\r\n"]
 [7.634, "o", "BasketRelationsTest > theOrderOfTheLinesNeverChangesTheTotal() \u001b[32mPASSED\u001b[0m\r\n"]

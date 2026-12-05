@@ -9,6 +9,7 @@ import java.net.InetAddress;
 import java.net.InetSocketAddress;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import java.util.UUID;
 
 /**
@@ -46,9 +47,11 @@ public final class PostageServer implements AutoCloseable {
         final int grams = Integer.parseInt(exchange.getRequestURI().getQuery().replace("grams=", ""));
         try {
             final int pence = postage.pence(grams);
-            send(exchange, 200, "{\"quote\":\"%s\",\"grams\":%d,\"pence\":%d}".formatted(quote, grams, pence));
+            send(exchange, 200, String.format(Locale.ROOT, "{\"quote\":\"%s\",\"grams\":%d,\"pence\":%d}",
+                    quote, grams, pence));
         } catch (IllegalArgumentException refused) {
-            send(exchange, 400, "{\"quote\":\"%s\",\"error\":\"%s\"}".formatted(quote, refused.getMessage()));
+            send(exchange, 400, String.format(Locale.ROOT, "{\"quote\":\"%s\",\"error\":\"%s\"}",
+                    quote, refused.getMessage()));
         }
     }
 

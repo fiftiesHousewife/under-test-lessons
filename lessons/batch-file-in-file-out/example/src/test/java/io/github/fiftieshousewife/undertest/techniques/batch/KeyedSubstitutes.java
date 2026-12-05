@@ -3,6 +3,7 @@ package io.github.fiftieshousewife.undertest.techniques.batch;
 import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.security.GeneralSecurityException;
+import java.util.Locale;
 import javax.crypto.Mac;
 import javax.crypto.spec.SecretKeySpec;
 
@@ -29,7 +30,7 @@ final class KeyedSubstitutes {
     /* A substitute for an account number, such as TEST-3f9a2c1b7e04: always the same one for the same number. */
     String account(final String account) {
         final byte[] keyed = mac.doFinal(account.getBytes(StandardCharsets.UTF_8));
-        return "TEST-%012x".formatted(ByteBuffer.wrap(keyed).getLong() >>> UNUSED_BITS);
+        return String.format(Locale.ROOT, "TEST-%012x", ByteBuffer.wrap(keyed).getLong() >>> UNUSED_BITS);
     }
 
     /* The line with the account number in the given field (counting from 0) replaced by its substitute. */

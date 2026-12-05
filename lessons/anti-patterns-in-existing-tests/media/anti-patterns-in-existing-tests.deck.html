@@ -488,75 +488,78 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 59      public static long mockFields(final JavaClass testClass) {</mark>
 <mark> 60          return testClass.getFields().stream().filter(field -&gt; field.isAnnotatedWith(Mock.class)).count();</mark>
 <mark> 61      }</mark></pre></figure></main><aside class="notes">At the bottom, the mock rule counts the fields marked with Mockito's mock annotation. The checkout's old test class has five of them, so each of its tests counts as mocking everything. A class that makes its mocks by calling Mockito's mock method gets past this rule. The exercise at the end closes that gap.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/1aa575efa44d9fe3.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Reading the old tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">ArchUnit reads the old tests' compiled classes</li><li class="point">No test runs</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre><mark> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()</mark>
-<mark> 24              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));</mark>
-<mark> 25  </mark>
-<mark> 26      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);</mark>
-<mark> 27      private final Register register = Registers.chosenByTheBuild();</mark>
- 28  
- 29      @Test
- 30      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {
- 31          final long tests = findings.stream().map(Finding::test).distinct().count();
- 32          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
- 33          lines.add(String.format(&quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,
- 34                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));
- 35          lines.addAll(register.report(findings));
- 36          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);
- 37          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());
- 38      }
- 39  
- 40      @Test
- 41      void refusesAnyAntiPatternTheRegisterDoesNotHold() {
- 42          assertAll(
- 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
- 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
- 45      }</pre></figure></main><aside class="notes">Next, two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks out every test among them. No test runs. Then the rules turn those tests into findings. And the test reads in the register the build names.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/f6ac92fe6aaef8a0.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The list</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test writes the list of findings, for triage</li><li class="point">An old finding never fails it</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()
- 24              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));
- 25  
- 26      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);
- 27      private final Register register = Registers.chosenByTheBuild();
- 28  
- 29      @Test
-<mark> 30      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {</mark>
-<mark> 31          final long tests = findings.stream().map(Finding::test).distinct().count();</mark>
-<mark> 32          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();</mark>
-<mark> 33          lines.add(String.format(&quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,</mark>
-<mark> 34                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));</mark>
-<mark> 35          lines.addAll(register.report(findings));</mark>
-<mark> 36          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);</mark>
-<mark> 37          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());</mark>
- 38      }
- 39  
- 40      @Test
- 41      void refusesAnyAntiPatternTheRegisterDoesNotHold() {
- 42          assertAll(
- 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
- 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
- 45      }</pre></figure></main><aside class="notes">The first test lists every finding, with its test, file and line, and writes them to a report for triage. Its one check is that each rule found at least one test. So it never fails on an old anti-pattern.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/73ee041304447071.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The ratchet</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second test is the ratchet</li><li class="point">It compares the findings with the register</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre> 23      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()
- 24              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));
- 25  
- 26      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);
- 27      private final Register register = Registers.chosenByTheBuild();
- 28  
- 29      @Test
- 30      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {
- 31          final long tests = findings.stream().map(Finding::test).distinct().count();
- 32          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
- 33          lines.add(String.format(&quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,
- 34                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));
- 35          lines.addAll(register.report(findings));
- 36          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);
- 37          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());
- 38      }
- 39  
- 40      @Test
-<mark> 41      void refusesAnyAntiPatternTheRegisterDoesNotHold() {</mark>
-<mark> 42          assertAll(</mark>
-<mark> 43                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),</mark>
-<mark> 44                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());</mark>
- 45      }</pre></figure></main><aside class="notes">The second test is the ratchet, which turns one way only. It compares the findings with the register. It fails on any finding missing from the register. And it fails on any row whose finding has gone, so the register stays true.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/d41f33a33ba67e71.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Reading the old tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">ArchUnit reads the old tests' compiled classes</li><li class="point">No test runs</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre><mark> 24      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()</mark>
+<mark> 25              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));</mark>
+<mark> 26  </mark>
+<mark> 27      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);</mark>
+<mark> 28      private final Register register = Registers.chosenByTheBuild();</mark>
+ 29  
+ 30      @Test
+ 31      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {
+ 32          final long tests = findings.stream().map(Finding::test).distinct().count();
+ 33          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
+ 34          lines.add(String.format(Locale.ROOT,
+ 35                  &quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,
+ 36                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));
+ 37          lines.addAll(register.report(findings));
+ 38          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);
+ 39          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());
+ 40      }
+ 41  
+ 42      @Test
+ 43      void refusesAnyAntiPatternTheRegisterDoesNotHold() {
+ 44          assertAll(
+ 45                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
+ 46                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
+ 47      }</pre></figure></main><aside class="notes">Next, two tests use the rules. At the top, ArchUnit imports the compiled classes of the old shop's tests, and picks out every test among them. No test runs. Then the rules turn those tests into findings. And the test reads in the register the build names.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/f6ac92fe6aaef8a0.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The list</h1><div class="rule"></div><ul class="scene-points"><li class="point">The first test writes the list of findings, for triage</li><li class="point">An old finding never fails it</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre> 24      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()
+ 25              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));
+ 26  
+ 27      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);
+ 28      private final Register register = Registers.chosenByTheBuild();
+ 29  
+ 30      @Test
+<mark> 31      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {</mark>
+<mark> 32          final long tests = findings.stream().map(Finding::test).distinct().count();</mark>
+<mark> 33          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();</mark>
+<mark> 34          lines.add(String.format(Locale.ROOT,</mark>
+<mark> 35                  &quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,</mark>
+<mark> 36                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));</mark>
+<mark> 37          lines.addAll(register.report(findings));</mark>
+<mark> 38          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);</mark>
+<mark> 39          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());</mark>
+ 40      }
+ 41  
+ 42      @Test
+ 43      void refusesAnyAntiPatternTheRegisterDoesNotHold() {
+ 44          assertAll(
+ 45                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),
+ 46                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());
+ 47      }</pre></figure></main><aside class="notes">The first test lists every finding, with its test, file and line, and writes them to a report for triage. Its one check is that each rule found at least one test. So it never fails on an old anti-pattern.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/73ee041304447071.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The ratchet</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second test is the ratchet</li><li class="point">It compares the findings with the register</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the checks</figcaption><pre> 24      private static final List&lt;JavaMethod&gt; TESTS = AntiPatternRules.tests(new ClassFileImporter()
+ 25              .importPackages(AntiPatternChecksTest.class.getPackageName() + &quot;.oldshop&quot;));
+ 26  
+ 27      private final List&lt;Finding&gt; findings = AntiPatternRules.findings(TESTS, AntiPatternRules.RULES);
+ 28      private final Register register = Registers.chosenByTheBuild();
+ 29  
+ 30      @Test
+ 31      void listsEachAntiPatternWithItsTestFileAndLine() throws IOException {
+ 32          final long tests = findings.stream().map(Finding::test).distinct().count();
+ 33          final List&lt;String&gt; lines = new ArrayList&lt;&gt;();
+ 34          lines.add(String.format(Locale.ROOT,
+ 35                  &quot;The old shop's tests: %d anti-patterns in %d of %d tests, %d of them in the register.&quot;,
+ 36                  findings.size(), tests, TESTS.size(), findings.size() - register.unrecorded(findings).size()));
+ 37          lines.addAll(register.report(findings));
+ 38          Files.write(Path.of(System.getProperty(&quot;antiPatterns.report&quot;)), lines);
+ 39          assertThat(findings).extracting(Finding::kind).as(&quot;kinds found&quot;).containsAll(AntiPatternRules.RULES.keySet());
+ 40      }
+ 41  
+ 42      @Test
+<mark> 43      void refusesAnyAntiPatternTheRegisterDoesNotHold() {</mark>
+<mark> 44          assertAll(</mark>
+<mark> 45                  () -&gt; assertThat(register.unrecorded(findings).size()).as(&quot;anti-patterns not in the register&quot;).isZero(),</mark>
+<mark> 46                  () -&gt; assertThat(register.fixed(findings)).as(&quot;register rows no longer found&quot;).isEmpty());</mark>
+ 47      }</pre></figure></main><aside class="notes">The second test is the ratchet, which turns one way only. It compares the findings with the register. It fails on any finding missing from the register. And it fails on any row whose finding has gone, so the register stays true.</aside><audio class="voice" preload="none" src="anti-patterns-in-existing-tests.deck-voice/d41f33a33ba67e71.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Today, no register yet</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the checks over the old tests, with no register yet</li></ul><p class="callout">9 anti-patterns in 8 of 13 tests, each with its file and line. None is written down yet.</p></section><figure class="code" style="--code-size: 15px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 116, "height": 23, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:anti-patterns-in-existing-tests:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:anti-patterns-in-existing-tests:test -Pcode=today\r\n"]
 [6.362, "o", "AntiPatternChecksTest > refusesAnyAntiPatternTheRegisterDoesNotHold() \u001b[31mFAILED\u001b[0m\r\n"]

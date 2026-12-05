@@ -58,11 +58,11 @@ callout "After the rent the balance is exactly 0, and a fee is charged: a quirk,
 
 ## Scene 13: the tidier rewrite
 note "A tidier rewrite of the printer: longer names, and one helper for each line."
-show RefactoredStatement 15 31 "the tidier rewrite" --zoom 19-21
+show RefactoredStatement 16 32 "the tidier rewrite" --zoom 20-22
 
 ## Scene 14: the rewrite's fee rule
 note "Its fee rule says *below* zero now."
-show RefactoredStatement 15 31 "the tidier rewrite" --zoom 22
+show RefactoredStatement 16 32 "the tidier rewrite" --zoom 23
 
 ## Scene 15: the characterisation test fails
 note "The same tests, run against the rewrite:"

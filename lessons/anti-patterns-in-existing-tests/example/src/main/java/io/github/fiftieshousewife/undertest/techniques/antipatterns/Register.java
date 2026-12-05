@@ -3,6 +3,7 @@ package io.github.fiftieshousewife.undertest.techniques.antipatterns;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -50,8 +51,9 @@ public final class Register {
     /** The findings as a table: each one's kind, test, file and line, and its decision, or that it has none yet. */
     public List<String> report(final List<Finding> findings) {
         final List<String> lines = new ArrayList<>();
-        lines.add(String.format("  %-18s %-48s %-24s %s", "kind", "test", "where", "decision"));
-        findings.forEach(finding -> lines.add(String.format("  %-18s %-48s %-24s %s", finding.kind(), finding.test(),
+        lines.add(String.format(Locale.ROOT, "  %-18s %-48s %-24s %s", "kind", "test", "where", "decision"));
+        findings.forEach(finding -> lines.add(String.format(Locale.ROOT, "  %-18s %-48s %-24s %s",
+                finding.kind(), finding.test(),
                 finding.where(), decisions.getOrDefault(key(finding.kind(), finding.test()), NOT_RECORDED))));
         return lines;
     }

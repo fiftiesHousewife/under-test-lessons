@@ -362,92 +362,94 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 14          assertThat(Rewrites.current().pence(grams)).isEqualTo(pence);</mark>
  15      }
  16  }</pre></figure></main><aside class="notes">Each run checks the rewrite's price against the one written beside the weight. None of them tries a weight between 451 and 500 grams.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/65c1945946df808e.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>One row for each band</h1><div class="rule"></div><ul class="scene-points"><li class="point">A differential test</li><li class="point">One row for each band of the post office's price list</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the differential test</figcaption><pre><mark> 22      @CsvSource(textBlock = &quot;&quot;&quot;</mark>
-<mark> 23              up to 100 g,         1,  100</mark>
-<mark> 24              up to 250 g,       101,  250</mark>
-<mark> 25              up to 500 g,       251,  500</mark>
- 26              up to 1 kg,        501, 1000
- 27              up to 1.5 kg,     1001, 1500
- 28              up to 2 kg,       1501, 2000
- 29              up to 2.5 kg,     2001, 2500
- 30              up to 3 kg,       2501, 3000
- 31              up to 3.5 kg,     3001, 3500
- 32              up to 4 kg,       3501, 4000
- 33              up to 4.5 kg,     4001, 4500
- 34              up to 5 kg,       4501, 5000
- 35              &quot;&quot;&quot;)
- 36      void rewriteAgreesOnEveryWeightInTheBand(final String band, final int lightest, final int heaviest) {
- 37          assertThat(disagreements(lightest, heaviest)).as(&quot;weights &quot; + band + &quot; where the rewrite disagrees&quot;).isEmpty();</pre></figure></main><aside class="notes">The differential test needs nothing beyond JUnit. It's a parameterised test, which JUnit runs once for each row of a table. Here, there's one row for each band of the post office's price list, from 1 gram to 5 kilograms. Each row gives the band's lightest and heaviest weight.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/2348c0a2e9397427.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>No weight where they disagree</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each row checks that its band holds no weight where the two calculators disagree</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the differential test</figcaption><pre> 22      @CsvSource(textBlock = &quot;&quot;&quot;
- 23              up to 100 g,         1,  100
- 24              up to 250 g,       101,  250
-<mark> 25              up to 500 g,       251,  500</mark>
- 26              up to 1 kg,        501, 1000
- 27              up to 1.5 kg,     1001, 1500
- 28              up to 2 kg,       1501, 2000
- 29              up to 2.5 kg,     2001, 2500
- 30              up to 3 kg,       2501, 3000
- 31              up to 3.5 kg,     3001, 3500
- 32              up to 4 kg,       3501, 4000
- 33              up to 4.5 kg,     4001, 4500
- 34              up to 5 kg,       4501, 5000
- 35              &quot;&quot;&quot;)
-<mark> 36      void rewriteAgreesOnEveryWeightInTheBand(final String band, final int lightest, final int heaviest) {</mark>
-<mark> 37          assertThat(disagreements(lightest, heaviest)).as(&quot;weights &quot; + band + &quot; where the rewrite disagrees&quot;).isEmpty();</mark></pre></figure></main><aside class="notes">Each run checks that its band has no weights where the two calculators disagree. The list of disagreements must be empty.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/a8c57fac80244389.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Every weight, asked of both</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every weight in the band, asked of both calculators</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>every weight in the band, asked of both</figcaption><pre> 41      private List&lt;String&gt; disagreements(final int lightest, final int heaviest) {
-<mark> 42          return IntStream.rangeClosed(lightest, heaviest)</mark>
- 43                  .filter(grams -&gt; differs(grams) &amp;&amp; (grams == lightest || !differs(grams - 1)))
- 44                  .mapToObj(from -&gt; &quot;%d g to %d g: old %dp, new %dp&quot;.formatted(
- 45                          from, lastOfRun(from, heaviest), legacy.pence(from), rewrite.pence(from)))
- 46                  .toList();
- 47      }
- 48  
- 49      private int lastOfRun(final int from, final int heaviest) {
- 50          int to = from;
- 51          while (to &lt; heaviest &amp;&amp; differs(to + 1)) {
- 52              to++;
- 53          }
- 54          return to;
- 55      }
- 56  
-<mark> 57      private boolean differs(final int grams) {</mark>
-<mark> 58          return legacy.pence(grams) != rewrite.pence(grams);</mark>
- 59      }</pre></figure></main><aside class="notes">Next, the loop asks both calculators about every gram in the band. There are no expected prices to write: the old calculator is the reference.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/2a86b2bc9abed500.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Each stretch listed once</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each stretch where they differ is listed once, with both prices</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>every weight in the band, asked of both</figcaption><pre> 41      private List&lt;String&gt; disagreements(final int lightest, final int heaviest) {
- 42          return IntStream.rangeClosed(lightest, heaviest)
-<mark> 43                  .filter(grams -&gt; differs(grams) &amp;&amp; (grams == lightest || !differs(grams - 1)))</mark>
-<mark> 44                  .mapToObj(from -&gt; &quot;%d g to %d g: old %dp, new %dp&quot;.formatted(</mark>
-<mark> 45                          from, lastOfRun(from, heaviest), legacy.pence(from), rewrite.pence(from)))</mark>
- 46                  .toList();
- 47      }
- 48  
- 49      private int lastOfRun(final int from, final int heaviest) {
- 50          int to = from;
- 51          while (to &lt; heaviest &amp;&amp; differs(to + 1)) {
- 52              to++;
- 53          }
- 54          return to;
- 55      }
- 56  
- 57      private boolean differs(final int grams) {
- 58          return legacy.pence(grams) != rewrite.pence(grams);
- 59      }</pre></figure></main><aside class="notes">The test keeps only the first weight of each stretch where the prices differ. It reports the stretch as one line, with the old price and the new. So 50 wrong weights read as one cause.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/fd95a644049981bb.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>One row for each band</h1><div class="rule"></div><ul class="scene-points"><li class="point">A differential test</li><li class="point">One row for each band of the post office's price list</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the differential test</figcaption><pre><mark> 23      @CsvSource(textBlock = &quot;&quot;&quot;</mark>
+<mark> 24              up to 100 g,         1,  100</mark>
+<mark> 25              up to 250 g,       101,  250</mark>
+<mark> 26              up to 500 g,       251,  500</mark>
+ 27              up to 1 kg,        501, 1000
+ 28              up to 1.5 kg,     1001, 1500
+ 29              up to 2 kg,       1501, 2000
+ 30              up to 2.5 kg,     2001, 2500
+ 31              up to 3 kg,       2501, 3000
+ 32              up to 3.5 kg,     3001, 3500
+ 33              up to 4 kg,       3501, 4000
+ 34              up to 4.5 kg,     4001, 4500
+ 35              up to 5 kg,       4501, 5000
+ 36              &quot;&quot;&quot;)
+ 37      void rewriteAgreesOnEveryWeightInTheBand(final String band, final int lightest, final int heaviest) {
+ 38          assertThat(disagreements(lightest, heaviest)).as(&quot;weights &quot; + band + &quot; where the rewrite disagrees&quot;).isEmpty();</pre></figure></main><aside class="notes">The differential test needs nothing beyond JUnit. It's a parameterised test, which JUnit runs once for each row of a table. Here, there's one row for each band of the post office's price list, from 1 gram to 5 kilograms. Each row gives the band's lightest and heaviest weight.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/2348c0a2e9397427.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>No weight where they disagree</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each row checks that its band holds no weight where the two calculators disagree</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the differential test</figcaption><pre> 23      @CsvSource(textBlock = &quot;&quot;&quot;
+ 24              up to 100 g,         1,  100
+ 25              up to 250 g,       101,  250
+<mark> 26              up to 500 g,       251,  500</mark>
+ 27              up to 1 kg,        501, 1000
+ 28              up to 1.5 kg,     1001, 1500
+ 29              up to 2 kg,       1501, 2000
+ 30              up to 2.5 kg,     2001, 2500
+ 31              up to 3 kg,       2501, 3000
+ 32              up to 3.5 kg,     3001, 3500
+ 33              up to 4 kg,       3501, 4000
+ 34              up to 4.5 kg,     4001, 4500
+ 35              up to 5 kg,       4501, 5000
+ 36              &quot;&quot;&quot;)
+<mark> 37      void rewriteAgreesOnEveryWeightInTheBand(final String band, final int lightest, final int heaviest) {</mark>
+<mark> 38          assertThat(disagreements(lightest, heaviest)).as(&quot;weights &quot; + band + &quot; where the rewrite disagrees&quot;).isEmpty();</mark></pre></figure></main><aside class="notes">Each run checks that its band has no weights where the two calculators disagree. The list of disagreements must be empty.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/a8c57fac80244389.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Every weight, asked of both</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every weight in the band, asked of both calculators</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>every weight in the band, asked of both</figcaption><pre> 42      private List&lt;String&gt; disagreements(final int lightest, final int heaviest) {
+<mark> 43          return IntStream.rangeClosed(lightest, heaviest)</mark>
+ 44                  .filter(grams -&gt; differs(grams) &amp;&amp; (grams == lightest || !differs(grams - 1)))
+ 45                  .mapToObj(from -&gt; String.format(Locale.ROOT, &quot;%d g to %d g: old %dp, new %dp&quot;,
+ 46                          from, lastOfRun(from, heaviest), legacy.pence(from), rewrite.pence(from)))
+ 47                  .toList();
+ 48      }
+ 49  
+ 50      private int lastOfRun(final int from, final int heaviest) {
+ 51          int to = from;
+ 52          while (to &lt; heaviest &amp;&amp; differs(to + 1)) {
+ 53              to++;
+ 54          }
+ 55          return to;
+ 56      }
+ 57  
+<mark> 58      private boolean differs(final int grams) {</mark>
+<mark> 59          return legacy.pence(grams) != rewrite.pence(grams);</mark>
+ 60      }</pre></figure></main><aside class="notes">Next, the loop asks both calculators about every gram in the band. There are no expected prices to write: the old calculator is the reference.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/2a86b2bc9abed500.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Each stretch listed once</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each stretch where they differ is listed once, with both prices</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>every weight in the band, asked of both</figcaption><pre> 42      private List&lt;String&gt; disagreements(final int lightest, final int heaviest) {
+ 43          return IntStream.rangeClosed(lightest, heaviest)
+<mark> 44                  .filter(grams -&gt; differs(grams) &amp;&amp; (grams == lightest || !differs(grams - 1)))</mark>
+<mark> 45                  .mapToObj(from -&gt; String.format(Locale.ROOT, &quot;%d g to %d g: old %dp, new %dp&quot;,</mark>
+<mark> 46                          from, lastOfRun(from, heaviest), legacy.pence(from), rewrite.pence(from)))</mark>
+ 47                  .toList();
+ 48      }
+ 49  
+ 50      private int lastOfRun(final int from, final int heaviest) {
+ 51          int to = from;
+ 52          while (to &lt; heaviest &amp;&amp; differs(to + 1)) {
+ 53              to++;
+ 54          }
+ 55          return to;
+ 56      }
+ 57  
+ 58      private boolean differs(final int grams) {
+ 59          return legacy.pence(grams) != rewrite.pence(grams);
+ 60      }</pre></figure></main><aside class="notes">The test keeps only the first weight of each stretch where the prices differ. It reports the stretch as one line, with the old price and the new. So 50 wrong weights read as one cause.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/fd95a644049981bb.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Requests saved from traffic</h1><div class="rule"></div><ul class="scene-points"><li class="point">For a whole service</li><li class="point">Requests saved from the old service's traffic, with nothing about a customer in them</li></ul></section><figure class="code" style="--code-size: 17px"><figcaption>the saved requests</figcaption><pre>  1  # Requests saved from the old postage service's traffic: weights only, nothing about a customer.
 <mark>  2  GET /postage?grams=50</mark>
 <mark>  3  GET /postage?grams=480</mark>
 <mark>  4  GET /postage?grams=750</mark>
 <mark>  5  GET /postage?grams=2300</mark>
 <mark>  6  GET /postage?grams=6000</mark></pre></figure></main><aside class="notes">A differential test works for a whole service too. Rather than every weight, we replay requests saved from the old service's traffic. Here are five of them, in a file beside the tests. They hold weights only, nothing about a customer. One is for 480 grams. And one is for 6 kilograms, which the service refuses.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/c2632d124ba394a9.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Each build as a running service</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each build runs as a small web service</li><li class="point">Every quote it gives gets a new id</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>one running build</figcaption><pre> 44      private void quote(final HttpExchange exchange) throws IOException {
-<mark> 45          final String quote = UUID.randomUUID().toString();</mark>
- 46          final int grams = Integer.parseInt(exchange.getRequestURI().getQuery().replace(&quot;grams=&quot;, &quot;&quot;));
- 47          try {
-<mark> 48              final int pence = postage.pence(grams);</mark>
-<mark> 49              send(exchange, 200, &quot;{\&quot;quote\&quot;:\&quot;%s\&quot;,\&quot;grams\&quot;:%d,\&quot;pence\&quot;:%d}&quot;.formatted(quote, grams, pence));</mark>
-<mark> 50          } catch (IllegalArgumentException refused) {</mark>
-<mark> 51              send(exchange, 400, &quot;{\&quot;quote\&quot;:\&quot;%s\&quot;,\&quot;error\&quot;:\&quot;%s\&quot;}&quot;.formatted(quote, refused.getMessage()));</mark>
- 52          }
- 53      }</pre></figure></main><aside class="notes">Each build runs as a small web server, the one built into Java. It prices the parcel with its own calculator, and answers with a quote. Every quote gets a new random id. So two runs of the same build never give quite the same answer. A weight it refuses gets a 400, which means a bad request, with the reason.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/70a3a24c8192738a.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Each build as a running service</h1><div class="rule"></div><ul class="scene-points"><li class="point">Each build runs as a small web service</li><li class="point">Every quote it gives gets a new id</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>one running build</figcaption><pre> 45      private void quote(final HttpExchange exchange) throws IOException {
+<mark> 46          final String quote = UUID.randomUUID().toString();</mark>
+ 47          final int grams = Integer.parseInt(exchange.getRequestURI().getQuery().replace(&quot;grams=&quot;, &quot;&quot;));
+ 48          try {
+<mark> 49              final int pence = postage.pence(grams);</mark>
+<mark> 50              send(exchange, 200, String.format(Locale.ROOT, &quot;{\&quot;quote\&quot;:\&quot;%s\&quot;,\&quot;grams\&quot;:%d,\&quot;pence\&quot;:%d}&quot;,</mark>
+<mark> 51                      quote, grams, pence));</mark>
+<mark> 52          } catch (IllegalArgumentException refused) {</mark>
+<mark> 53              send(exchange, 400, String.format(Locale.ROOT, &quot;{\&quot;quote\&quot;:\&quot;%s\&quot;,\&quot;error\&quot;:\&quot;%s\&quot;}&quot;,</mark>
+<mark> 54                      quote, refused.getMessage()));</mark>
+ 55          }
+ 56      }</pre></figure></main><aside class="notes">Each build runs as a small web server, the one built into Java. It prices the parcel with its own calculator, and answers with a quote. Every quote gets a new random id. So two runs of the same build never give quite the same answer. A weight it refuses gets a 400, which means a bad request, with the reason.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/70a3a24c8192738a.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>Replaying against one build</h1><div class="rule"></div><ul class="scene-points"><li class="point">The replay starts one build on a free port, and sends it every saved request</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay</figcaption><pre> 36      /* Starts this build on a free port, sends it every saved request, and stops it: one answer per request. */
  37      static List&lt;Map&lt;String, String&gt;&gt; against(final Postage build, final List&lt;String&gt; requests)
  38              throws IOException, InterruptedException {
@@ -459,65 +461,65 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  44              return answers;
  45          }
  46      }</pre></figure></main><aside class="notes">The replay starts one build on a free port, inside the test. It sends that build every saved request, keeps each answer, and stops the build. Nothing goes to the real service.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/95b28bd17d690506.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The old build twice, then the rewrite</h1><div class="rule"></div><ul class="scene-points"><li class="point">The test replays the requests against the old build twice, then against the rewrite</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay test</figcaption><pre> 24      @Test
- 25      void rewriteAnswersEverySavedRequestAsTheOldBuildDoes() throws IOException, InterruptedException {
-<mark> 26          final List&lt;String&gt; requests = Replay.savedRequests();</mark>
-<mark> 27          final List&lt;Map&lt;String, String&gt;&gt; old = Replay.against(new LegacyPostage(), requests);</mark>
-<mark> 28          final List&lt;Map&lt;String, String&gt;&gt; oldAgain = Replay.against(new LegacyPostage(), requests);</mark>
-<mark> 29          final List&lt;Map&lt;String, String&gt;&gt; rewrite = Replay.against(Rewrites.current(), requests);</mark>
- 30  
- 31          final Set&lt;String&gt; noise = fieldsThatDiffer(old, oldAgain);
- 32          assertAll(
- 33                  () -&gt; assertThat(noise).as(&quot;fields that differ between two runs of the old build&quot;)
- 34                          .containsExactly(&quot;quote&quot;),
- 35                  () -&gt; assertThat(realDifferences(old, rewrite, noise)).as(&quot;saved requests answered differently&quot;)
- 36                          .isEmpty());
- 37      }</pre></figure></main><aside class="notes">The test replays the saved requests three times. Twice against the old build, and once against the rewrite.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/03f2aea7e0dd177c.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Noise between two old runs</h1><div class="rule"></div><ul class="scene-points"><li class="point">Whatever differs between the two old runs is noise</li><li class="point">Here, only the quote id</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay test</figcaption><pre> 24      @Test
- 25      void rewriteAnswersEverySavedRequestAsTheOldBuildDoes() throws IOException, InterruptedException {
- 26          final List&lt;String&gt; requests = Replay.savedRequests();
- 27          final List&lt;Map&lt;String, String&gt;&gt; old = Replay.against(new LegacyPostage(), requests);
- 28          final List&lt;Map&lt;String, String&gt;&gt; oldAgain = Replay.against(new LegacyPostage(), requests);
- 29          final List&lt;Map&lt;String, String&gt;&gt; rewrite = Replay.against(Rewrites.current(), requests);
- 30  
-<mark> 31          final Set&lt;String&gt; noise = fieldsThatDiffer(old, oldAgain);</mark>
-<mark> 32          assertAll(</mark>
-<mark> 33                  () -&gt; assertThat(noise).as(&quot;fields that differ between two runs of the old build&quot;)</mark>
-<mark> 34                          .containsExactly(&quot;quote&quot;),</mark>
- 35                  () -&gt; assertThat(realDifferences(old, rewrite, noise)).as(&quot;saved requests answered differently&quot;)
- 36                          .isEmpty());
- 37      }</pre></figure></main><aside class="notes">Every answer has a new quote id. So comparing the answers as they are would report every request as different. That's why the old build runs twice. Any field that differs between its two runs is noise. Here, that's only the quote id, and the test checks it.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/8d982874fbb59056.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>No real difference</h1><div class="rule"></div><ul class="scene-points"><li class="point">Once the noise is left out, no saved request may get a different answer from the rewrite</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay test</figcaption><pre> 24      @Test
- 25      void rewriteAnswersEverySavedRequestAsTheOldBuildDoes() throws IOException, InterruptedException {
- 26          final List&lt;String&gt; requests = Replay.savedRequests();
- 27          final List&lt;Map&lt;String, String&gt;&gt; old = Replay.against(new LegacyPostage(), requests);
- 28          final List&lt;Map&lt;String, String&gt;&gt; oldAgain = Replay.against(new LegacyPostage(), requests);
- 29          final List&lt;Map&lt;String, String&gt;&gt; rewrite = Replay.against(Rewrites.current(), requests);
- 30  
-<mark> 31          final Set&lt;String&gt; noise = fieldsThatDiffer(old, oldAgain);</mark>
- 32          assertAll(
- 33                  () -&gt; assertThat(noise).as(&quot;fields that differ between two runs of the old build&quot;)
- 34                          .containsExactly(&quot;quote&quot;),
-<mark> 35                  () -&gt; assertThat(realDifferences(old, rewrite, noise)).as(&quot;saved requests answered differently&quot;)</mark>
-<mark> 36                          .isEmpty());</mark>
- 37      }</pre></figure></main><aside class="notes">Then the test checks that no saved request gets a different answer from the rewrite, once the noise is left out.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/22947d4c77ae64f2.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What counts as real</h1><div class="rule"></div><ul class="scene-points"><li class="point">For each request</li><li class="point">The fields that differ, less the noise</li><li class="point">Whatever is left is real</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>real differences</figcaption><pre> 47      /* One line for each request whose answers differ in more than noise. */
- 48      private static List&lt;String&gt; realDifferences(final List&lt;Map&lt;String, String&gt;&gt; old,
- 49              final List&lt;Map&lt;String, String&gt;&gt; rewrite, final Set&lt;String&gt; noise) {
- 50          return IntStream.range(0, old.size())
- 51                  .mapToObj(index -&gt; realDifference(old.get(index), rewrite.get(index), noise))
- 52                  .filter(line -&gt; !line.isEmpty())
- 53                  .toList();
- 54      }
- 55  
- 56      /* The request, and the old and new value of each field that differs; empty when only noise differs. */
- 57      private static String realDifference(final Map&lt;String, String&gt; was, final Map&lt;String, String&gt; now,
- 58              final Set&lt;String&gt; noise) {
-<mark> 59          final Set&lt;String&gt; fields = differingFields(was, now);</mark>
-<mark> 60          fields.removeAll(noise);</mark>
-<mark> 61          return fields.isEmpty() ? &quot;&quot; : &quot;%s: old %s, new %s&quot;.formatted(</mark>
-<mark> 62                  was.get(Replay.REQUEST), valuesOf(was, fields), valuesOf(now, fields));</mark>
- 63      }</pre></figure></main><aside class="notes">For each request, the test lists the fields where the old and new answers differ. It takes the noise out of that list. Whatever is left is a real difference, reported with the request and both values.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/d141f37308c227fd.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The old build twice, then the rewrite</h1><div class="rule"></div><ul class="scene-points"><li class="point">The test replays the requests against the old build twice, then against the rewrite</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay test</figcaption><pre> 25      @Test
+ 26      void rewriteAnswersEverySavedRequestAsTheOldBuildDoes() throws IOException, InterruptedException {
+<mark> 27          final List&lt;String&gt; requests = Replay.savedRequests();</mark>
+<mark> 28          final List&lt;Map&lt;String, String&gt;&gt; old = Replay.against(new LegacyPostage(), requests);</mark>
+<mark> 29          final List&lt;Map&lt;String, String&gt;&gt; oldAgain = Replay.against(new LegacyPostage(), requests);</mark>
+<mark> 30          final List&lt;Map&lt;String, String&gt;&gt; rewrite = Replay.against(Rewrites.current(), requests);</mark>
+ 31  
+ 32          final Set&lt;String&gt; noise = fieldsThatDiffer(old, oldAgain);
+ 33          assertAll(
+ 34                  () -&gt; assertThat(noise).as(&quot;fields that differ between two runs of the old build&quot;)
+ 35                          .containsExactly(&quot;quote&quot;),
+ 36                  () -&gt; assertThat(realDifferences(old, rewrite, noise)).as(&quot;saved requests answered differently&quot;)
+ 37                          .isEmpty());
+ 38      }</pre></figure></main><aside class="notes">The test replays the saved requests three times. Twice against the old build, and once against the rewrite.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/03f2aea7e0dd177c.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Noise between two old runs</h1><div class="rule"></div><ul class="scene-points"><li class="point">Whatever differs between the two old runs is noise</li><li class="point">Here, only the quote id</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay test</figcaption><pre> 25      @Test
+ 26      void rewriteAnswersEverySavedRequestAsTheOldBuildDoes() throws IOException, InterruptedException {
+ 27          final List&lt;String&gt; requests = Replay.savedRequests();
+ 28          final List&lt;Map&lt;String, String&gt;&gt; old = Replay.against(new LegacyPostage(), requests);
+ 29          final List&lt;Map&lt;String, String&gt;&gt; oldAgain = Replay.against(new LegacyPostage(), requests);
+ 30          final List&lt;Map&lt;String, String&gt;&gt; rewrite = Replay.against(Rewrites.current(), requests);
+ 31  
+<mark> 32          final Set&lt;String&gt; noise = fieldsThatDiffer(old, oldAgain);</mark>
+<mark> 33          assertAll(</mark>
+<mark> 34                  () -&gt; assertThat(noise).as(&quot;fields that differ between two runs of the old build&quot;)</mark>
+<mark> 35                          .containsExactly(&quot;quote&quot;),</mark>
+ 36                  () -&gt; assertThat(realDifferences(old, rewrite, noise)).as(&quot;saved requests answered differently&quot;)
+ 37                          .isEmpty());
+ 38      }</pre></figure></main><aside class="notes">Every answer has a new quote id. So comparing the answers as they are would report every request as different. That's why the old build runs twice. Any field that differs between its two runs is noise. Here, that's only the quote id, and the test checks it.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/8d982874fbb59056.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>No real difference</h1><div class="rule"></div><ul class="scene-points"><li class="point">Once the noise is left out, no saved request may get a different answer from the rewrite</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the replay test</figcaption><pre> 25      @Test
+ 26      void rewriteAnswersEverySavedRequestAsTheOldBuildDoes() throws IOException, InterruptedException {
+ 27          final List&lt;String&gt; requests = Replay.savedRequests();
+ 28          final List&lt;Map&lt;String, String&gt;&gt; old = Replay.against(new LegacyPostage(), requests);
+ 29          final List&lt;Map&lt;String, String&gt;&gt; oldAgain = Replay.against(new LegacyPostage(), requests);
+ 30          final List&lt;Map&lt;String, String&gt;&gt; rewrite = Replay.against(Rewrites.current(), requests);
+ 31  
+<mark> 32          final Set&lt;String&gt; noise = fieldsThatDiffer(old, oldAgain);</mark>
+ 33          assertAll(
+ 34                  () -&gt; assertThat(noise).as(&quot;fields that differ between two runs of the old build&quot;)
+ 35                          .containsExactly(&quot;quote&quot;),
+<mark> 36                  () -&gt; assertThat(realDifferences(old, rewrite, noise)).as(&quot;saved requests answered differently&quot;)</mark>
+<mark> 37                          .isEmpty());</mark>
+ 38      }</pre></figure></main><aside class="notes">Then the test checks that no saved request gets a different answer from the rewrite, once the noise is left out.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/22947d4c77ae64f2.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What counts as real</h1><div class="rule"></div><ul class="scene-points"><li class="point">For each request</li><li class="point">The fields that differ, less the noise</li><li class="point">Whatever is left is real</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>real differences</figcaption><pre> 48      /* One line for each request whose answers differ in more than noise. */
+ 49      private static List&lt;String&gt; realDifferences(final List&lt;Map&lt;String, String&gt;&gt; old,
+ 50              final List&lt;Map&lt;String, String&gt;&gt; rewrite, final Set&lt;String&gt; noise) {
+ 51          return IntStream.range(0, old.size())
+ 52                  .mapToObj(index -&gt; realDifference(old.get(index), rewrite.get(index), noise))
+ 53                  .filter(line -&gt; !line.isEmpty())
+ 54                  .toList();
+ 55      }
+ 56  
+ 57      /* The request, and the old and new value of each field that differs; empty when only noise differs. */
+ 58      private static String realDifference(final Map&lt;String, String&gt; was, final Map&lt;String, String&gt; now,
+ 59              final Set&lt;String&gt; noise) {
+<mark> 60          final Set&lt;String&gt; fields = differingFields(was, now);</mark>
+<mark> 61          fields.removeAll(noise);</mark>
+<mark> 62          return fields.isEmpty() ? &quot;&quot; : String.format(Locale.ROOT, &quot;%s: old %s, new %s&quot;,</mark>
+<mark> 63                  was.get(Replay.REQUEST), valuesOf(was, fields), valuesOf(now, fields));</mark>
+ 64      }</pre></figure></main><aside class="notes">For each request, the test lists the fields where the old and new answers differ. It takes the noise out of that list. Whatever is left is a real difference, reported with the request and both values.</aside><audio class="voice" preload="none" src="differential-testing.deck-voice/d141f37308c227fd.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The comparison finds a gap</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests against the rewrite as it is today</li></ul><p class="callout">Every example passes. The comparison finds 50 weights, 451 g to 500 g, where the rewrite charges more. The replay finds the saved request for 480 g.</p></section><figure class="code" style="--code-size: 18px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 98, "height": 27, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:differential-testing:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:differential-testing:test -Pcode=today\r\n"]
 [11.085, "o", "OldAndNewAgreeTest > rewriteAgreesOnEveryWeightInTheBand(String, int, int) > up to 100 g \u001b[32mPASSED\u001b[0m\r\n"]

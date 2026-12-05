@@ -8,6 +8,7 @@ import io.github.fiftieshousewife.undertest.techniques.metamorphic.Baskets;
 import io.github.fiftieshousewife.undertest.techniques.metamorphic.Pricings;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -35,8 +36,8 @@ class SplitLineAnswerTest {
             if (basket.lines().get(place).quantity() > 1) {
                 final int split = pricing.totalYen(Baskets.splitAt(basket, place));
                 if (split != asOneLine) {
-                    broken.add("%s: ¥%,d, with a line split: ¥%,d"
-                            .formatted(Baskets.describe(basket), asOneLine, split));
+                    broken.add(String.format(Locale.ROOT, "%s: ¥%,d, with a line split: ¥%,d",
+                            Baskets.describe(basket), asOneLine, split));
                 }
             }
         }

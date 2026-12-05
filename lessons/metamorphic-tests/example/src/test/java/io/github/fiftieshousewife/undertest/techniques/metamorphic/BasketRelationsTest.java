@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import org.junit.jupiter.api.Test;
 
 /*
@@ -23,8 +24,8 @@ class BasketRelationsTest {
                 final int before = pricing.totalYen(basket);
                 final int after = pricing.totalYen(basket.plus(item));
                 if (after < before) {
-                    broken.add("%s: ¥%,d, with one more %s: ¥%,d"
-                            .formatted(Baskets.describe(basket), before, item.product(), after));
+                    broken.add(String.format(Locale.ROOT, "%s: ¥%,d, with one more %s: ¥%,d",
+                            Baskets.describe(basket), before, item.product(), after));
                 }
             }
         }
@@ -38,7 +39,8 @@ class BasketRelationsTest {
             final int asListed = pricing.totalYen(basket);
             final int reversed = pricing.totalYen(Baskets.reversed(basket));
             if (reversed != asListed) {
-                broken.add("%s: ¥%,d, reversed: ¥%,d".formatted(Baskets.describe(basket), asListed, reversed));
+                broken.add(String.format(Locale.ROOT, "%s: ¥%,d, reversed: ¥%,d",
+                        Baskets.describe(basket), asListed, reversed));
             }
         }
         assertThat(Baskets.first(broken)).as("reversing changed the total %,d times", broken.size()).isEmpty();

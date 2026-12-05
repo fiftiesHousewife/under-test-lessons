@@ -44,7 +44,7 @@ show TestDataHasNothingPersonalTest 15 21 "the guard" --zoom 19-20
 
 ## Scene 10: the shapes of personal numbers
 note "What it looks for: the shapes of personal numbers."
-show PersonalDataDetector 33 47 "the shapes of personal numbers" --zoom 35-45
+show PersonalDataDetector 34 48 "the shapes of personal numbers" --zoom 36-46
 
 ## Scene 11: the tests fail on today's test data
 note "Run the tests on today's test data:"

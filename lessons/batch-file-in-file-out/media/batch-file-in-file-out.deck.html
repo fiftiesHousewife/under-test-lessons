@@ -464,22 +464,22 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 60                          .containsExactlyElementsOf(expected.payments()),</mark>
 <mark> 61                  () -&gt; assertThat(actual.closing()).as(&quot;closing line&quot;).isEqualTo(expected.closing()));</mark>
  62      }</pre></figure></main><aside class="notes">The checks compare three things, field by field: the header, the payment records in order, and the closing line. Each check has a name, so a failure says which one is wrong.</aside><audio class="voice" preload="none" src="batch-file-in-file-out.deck-voice/c1e9a6cf67a7a626.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Masking a day of real data</h1><div class="rule"></div><ul class="scene-points"><li class="point">A day of real payments, each account number swapped for a keyed substitute</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>keyed substitutes</figcaption><pre> 18      private static final String ALGORITHM = &quot;HmacSHA256&quot;;
- 19      private static final String TEST_KEY = &quot;lessons: a fixed test key, kept apart from any real key&quot;;
- 20      private static final int UNUSED_BITS = 16;
- 21  
- 22      private final Mac mac;
- 23  
- 24      KeyedSubstitutes() throws GeneralSecurityException {
-<mark> 25          mac = Mac.getInstance(ALGORITHM);</mark>
-<mark> 26          mac.init(new SecretKeySpec(TEST_KEY.getBytes(StandardCharsets.UTF_8), ALGORITHM));</mark>
- 27      }
- 28  
- 29      /* A substitute for an account number, such as TEST-3f9a2c1b7e04: always the same one for the same number. */
- 30      String account(final String account) {
-<mark> 31          final byte[] keyed = mac.doFinal(account.getBytes(StandardCharsets.UTF_8));</mark>
-<mark> 32          return &quot;TEST-%012x&quot;.formatted(ByteBuffer.wrap(keyed).getLong() &gt;&gt;&gt; UNUSED_BITS);</mark>
- 33      }</pre><figcaption>the day's payments, masked</figcaption><pre><mark>  1  TEST-959fa6dcb90d,1250</mark>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Masking a day of real data</h1><div class="rule"></div><ul class="scene-points"><li class="point">A day of real payments, each account number swapped for a keyed substitute</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>keyed substitutes</figcaption><pre> 19      private static final String ALGORITHM = &quot;HmacSHA256&quot;;
+ 20      private static final String TEST_KEY = &quot;lessons: a fixed test key, kept apart from any real key&quot;;
+ 21      private static final int UNUSED_BITS = 16;
+ 22  
+ 23      private final Mac mac;
+ 24  
+ 25      KeyedSubstitutes() throws GeneralSecurityException {
+<mark> 26          mac = Mac.getInstance(ALGORITHM);</mark>
+<mark> 27          mac.init(new SecretKeySpec(TEST_KEY.getBytes(StandardCharsets.UTF_8), ALGORITHM));</mark>
+ 28      }
+ 29  
+ 30      /* A substitute for an account number, such as TEST-3f9a2c1b7e04: always the same one for the same number. */
+ 31      String account(final String account) {
+<mark> 32          final byte[] keyed = mac.doFinal(account.getBytes(StandardCharsets.UTF_8));</mark>
+<mark> 33          return String.format(Locale.ROOT, &quot;TEST-%012x&quot;, ByteBuffer.wrap(keyed).getLong() &gt;&gt;&gt; UNUSED_BITS);</mark>
+ 34      }</pre><figcaption>the day's payments, masked</figcaption><pre><mark>  1  TEST-959fa6dcb90d,1250</mark>
   2  TEST-6ac197632c71,899
 <mark>  3  TEST-959fa6dcb90d,4200</mark>
   4  TEST-270e6cd92100,10000

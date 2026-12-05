@@ -6,6 +6,7 @@ import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -56,7 +57,8 @@ public final class PersonalDataDetector {
         for (final CapturedFile file : capture.files()) {
             for (int row = 0; row < file.rows().size(); row++) {
                 for (final Map.Entry<String, String> field : file.rows().get(row).entrySet()) {
-                    final String where = "%s row %d, %s: ".formatted(file.name(), row + 1, field.getKey());
+                    final String where = String.format(Locale.ROOT, "%s row %d, %s: ",
+                            file.name(), row + 1, field.getKey());
                     looksPersonal(field.getValue()).forEach(kind -> findings.add(where + kind));
                 }
             }

@@ -35,19 +35,19 @@ show RewriteExamplesTest 8 16 "the rewrite's own tests" --zoom 14
 
 ## Scene 8: one row for each band
 note "A *differential* test: one row for each band of the post office's price list."
-show OldAndNewAgreeTest 22 37 "the differential test" --zoom 22-25
+show OldAndNewAgreeTest 23 38 "the differential test" --zoom 23-26
 
 ## Scene 9: no weight where they disagree
 note "Each row checks that its band holds no weight where the two calculators disagree."
-show OldAndNewAgreeTest 22 37 "the differential test" --mark 25 --zoom 36-37
+show OldAndNewAgreeTest 23 38 "the differential test" --mark 26 --zoom 37-38
 
 ## Scene 10: every weight, asked of both
 note "Every weight in the band, asked of both calculators."
-show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 42,57-58
+show OldAndNewAgreeTest 42 60 "every weight in the band, asked of both" --zoom 43,58-59
 
 ## Scene 11: each stretch listed once
 note "Each stretch where they differ is listed once, with both prices."
-show OldAndNewAgreeTest 41 59 "every weight in the band, asked of both" --zoom 43-45
+show OldAndNewAgreeTest 42 60 "every weight in the band, asked of both" --zoom 44-46
 
 ## Scene 12: requests saved from traffic
 note "For a whole service: requests *saved* from the old service's traffic, with nothing about a customer in them."
@@ -55,7 +55,7 @@ show lessons/differential-testing/example/src/test/resources/saved-requests.http
 
 ## Scene 13: each build as a running service
 note "Each build runs as a small web service. Every quote it gives gets a *new id*."
-show PostageServer 44 53 "one running build" --zoom 45,48-51
+show PostageServer 45 56 "one running build" --zoom 46,49-54
 
 ## Scene 14: replaying against one build
 note "The replay starts one build on a free port, and sends it every saved request."
@@ -63,19 +63,19 @@ show Replay 36 46 "the replay" --zoom 39-43
 
 ## Scene 15: the old build twice, then the rewrite
 note "The test replays the requests against the *old* build twice, then against the rewrite."
-show SavedRequestsAgreeTest 24 37 "the replay test" --zoom 26-29
+show SavedRequestsAgreeTest 25 38 "the replay test" --zoom 27-30
 
 ## Scene 16: noise between two old runs
 note "Whatever differs between the two old runs is *noise*: here, only the quote id."
-show SavedRequestsAgreeTest 24 37 "the replay test" --zoom 31-34
+show SavedRequestsAgreeTest 25 38 "the replay test" --zoom 32-35
 
 ## Scene 17: no real difference
 note "Once the noise is left out, no saved request may get a different answer from the rewrite."
-show SavedRequestsAgreeTest 24 37 "the replay test" --mark 31 --zoom 35-36
+show SavedRequestsAgreeTest 25 38 "the replay test" --mark 32 --zoom 36-37
 
 ## Scene 18: what counts as real
 note "For each request: the fields that differ, less the noise. Whatever is left is real."
-show SavedRequestsAgreeTest 47 63 "real differences" --zoom 59-62
+show SavedRequestsAgreeTest 48 64 "real differences" --zoom 60-63
 
 ## Scene 19: the comparison finds a gap
 note "Run the tests against the rewrite as it is today:"

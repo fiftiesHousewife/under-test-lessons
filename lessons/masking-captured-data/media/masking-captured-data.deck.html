@@ -379,21 +379,21 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 19          assertThat(guard.findings(TestData.masked(&quot;capture&quot;))).as(&quot;personal data left in the test data&quot;)</mark>
 <mark> 20                  .isEmpty();</mark>
  21      }</pre></figure></main><aside class="notes">Then the guard scans every field of the masked day, including fields with no rule. It expects no findings at all. When there are some, each one says the file, the row and the field.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/3e93fa129a74f239.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The shapes of personal numbers</h1><div class="rule"></div><ul class="scene-points"><li class="point">What it looks for</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the shapes of personal numbers</figcaption><pre> 33      private static Map&lt;String, Pattern&gt; personalNumbers() {
- 34          final Map&lt;String, Pattern&gt; shapes = new LinkedHashMap&lt;&gt;();
-<mark> 35          shapes.put(&quot;a card or account number&quot;, Pattern.compile(&quot;(?&lt;!\\d)\\d{8,19}(?!\\d)&quot;));</mark>
-<mark> 36          shapes.put(&quot;an IBAN&quot;, Pattern.compile(&quot;\\b[A-Z]{2}\\d{2}[A-Z0-9]{11,30}\\b&quot;));</mark>
-<mark> 37          shapes.put(&quot;a sort code&quot;, Pattern.compile(&quot;(?&lt;!\\d)\\d{2}-\\d{2}-\\d{2}(?![\\d-])&quot;));</mark>
-<mark> 38          shapes.put(&quot;a phone number&quot;,</mark>
-<mark> 39                  Pattern.compile(&quot;(?&lt;![\\w+])(?:\\+44 ?|0)\\d{2,4}[ -]?\\d{3,4}[ -]?\\d{3,4}(?!\\d)&quot;));</mark>
-<mark> 40          shapes.put(&quot;a US phone number&quot;, Pattern.compile(&quot;(?&lt;![\\w+(])(?:\\+1 )?\\(?\\d{3}\\)? ?\\d{3}-\\d{4}(?!\\d)&quot;));</mark>
-<mark> 41          shapes.put(&quot;a Social Security number&quot;, Pattern.compile(&quot;(?&lt;![\\d-])\\d{3}-\\d{2}-\\d{4}(?![\\d-])&quot;));</mark>
-<mark> 42          shapes.put(&quot;a ZIP code&quot;, Pattern.compile(&quot;(?&lt;![\\d-])\\d{5}-\\d{4}(?![\\d-])&quot;));</mark>
-<mark> 43          shapes.put(&quot;a postcode&quot;, Pattern.compile(&quot;\\b[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}\\b&quot;));</mark>
-<mark> 44          shapes.put(&quot;a National Insurance number&quot;,</mark>
-<mark> 45                  Pattern.compile(&quot;\\b[A-CEGHJ-PR-TW-Z]{2} ?\\d{2} ?\\d{2} ?\\d{2} ?[A-D]\\b&quot;));</mark>
- 46          return shapes;
- 47      }</pre></figure></main><aside class="notes">Below are the shapes of personal numbers it looks for: card and account numbers, sort codes, phone numbers, Social Security and National Insurance numbers, ZIP codes and postcodes. It looks for email addresses and the customers' names as well.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/c0b78a4d4111ed57.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The shapes of personal numbers</h1><div class="rule"></div><ul class="scene-points"><li class="point">What it looks for</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the shapes of personal numbers</figcaption><pre> 34      private static Map&lt;String, Pattern&gt; personalNumbers() {
+ 35          final Map&lt;String, Pattern&gt; shapes = new LinkedHashMap&lt;&gt;();
+<mark> 36          shapes.put(&quot;a card or account number&quot;, Pattern.compile(&quot;(?&lt;!\\d)\\d{8,19}(?!\\d)&quot;));</mark>
+<mark> 37          shapes.put(&quot;an IBAN&quot;, Pattern.compile(&quot;\\b[A-Z]{2}\\d{2}[A-Z0-9]{11,30}\\b&quot;));</mark>
+<mark> 38          shapes.put(&quot;a sort code&quot;, Pattern.compile(&quot;(?&lt;!\\d)\\d{2}-\\d{2}-\\d{2}(?![\\d-])&quot;));</mark>
+<mark> 39          shapes.put(&quot;a phone number&quot;,</mark>
+<mark> 40                  Pattern.compile(&quot;(?&lt;![\\w+])(?:\\+44 ?|0)\\d{2,4}[ -]?\\d{3,4}[ -]?\\d{3,4}(?!\\d)&quot;));</mark>
+<mark> 41          shapes.put(&quot;a US phone number&quot;, Pattern.compile(&quot;(?&lt;![\\w+(])(?:\\+1 )?\\(?\\d{3}\\)? ?\\d{3}-\\d{4}(?!\\d)&quot;));</mark>
+<mark> 42          shapes.put(&quot;a Social Security number&quot;, Pattern.compile(&quot;(?&lt;![\\d-])\\d{3}-\\d{2}-\\d{4}(?![\\d-])&quot;));</mark>
+<mark> 43          shapes.put(&quot;a ZIP code&quot;, Pattern.compile(&quot;(?&lt;![\\d-])\\d{5}-\\d{4}(?![\\d-])&quot;));</mark>
+<mark> 44          shapes.put(&quot;a postcode&quot;, Pattern.compile(&quot;\\b[A-Z]{1,2}\\d[A-Z\\d]? ?\\d[A-Z]{2}\\b&quot;));</mark>
+<mark> 45          shapes.put(&quot;a National Insurance number&quot;,</mark>
+<mark> 46                  Pattern.compile(&quot;\\b[A-CEGHJ-PR-TW-Z]{2} ?\\d{2} ?\\d{2} ?\\d{2} ?[A-D]\\b&quot;));</mark>
+ 47          return shapes;
+ 48      }</pre></figure></main><aside class="notes">Below are the shapes of personal numbers it looks for: card and account numbers, sort codes, phone numbers, Social Security and National Insurance numbers, ZIP codes and postcodes. It looks for email addresses and the customers' names as well.</aside><audio class="voice" preload="none" src="masking-captured-data.deck-voice/c0b78a4d4111ed57.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The tests fail on today's test data</h1><div class="rule"></div><ul class="scene-points"><li class="point">Run the tests on today's test data</li></ul><p class="callout">Fixed text merges every customer and account, so both reports' tests fail. And the notes still hold an email and a name.</p></section><figure class="code" style="--code-size: 22px"><div class="live-run cast"><script type="application/x-asciicast">{"version": 2, "width": 83, "height": 28, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:masking-captured-data:test -Pcode=today"}
 [0.0, "o", "$ ./gradlew :lessons:masking-captured-data:test -Pcode=today\r\n"]
 [6.95, "o", "DayReportTest > countsEachCustomersOrders() \u001b[31mFAILED\u001b[0m\r\n"]

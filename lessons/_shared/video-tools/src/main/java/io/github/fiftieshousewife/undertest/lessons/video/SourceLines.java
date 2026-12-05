@@ -2,6 +2,7 @@ package io.github.fiftieshousewife.undertest.lessons.video;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.regex.Pattern;
 
 /* Picks lines of a source file for a {@code show} panel, each prefixed with its line number. */
@@ -13,7 +14,7 @@ final class SourceLines {
     }
 
     static String numbered(final int number, final String line) {
-        return "%3d  %s".formatted(number, line);
+        return String.format(Locale.ROOT, "%3d  %s", number, line);
     }
 
     /* Lines {@code from} to {@code to}, counting from 1. */

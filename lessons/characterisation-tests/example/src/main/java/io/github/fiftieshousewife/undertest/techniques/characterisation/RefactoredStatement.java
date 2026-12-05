@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.techniques.characterisation;
 
 import java.util.List;
+import java.util.Locale;
 
 /**
  * A tidier rewrite of {@link LegacyStatement}, as someone might write it while cleaning up. It reads better, but one
@@ -25,13 +26,13 @@ public class RefactoredStatement implements Statement {
             }
         }
         if (balance > INTEREST_THRESHOLD) {
-            out.append(String.format("Interest earned this month: %d%n", balance / 100));
+            out.append(String.format(Locale.ROOT, "Interest earned this month: %d%n", balance / 100));
         }
-        return out.append(String.format("Closing balance: %d%n", balance)).toString();
+        return out.append(String.format(Locale.ROOT, "Closing balance: %d%n", balance)).toString();
     }
 
     private static void line(final StringBuilder out, final Transaction transaction, final int balance) {
-        out.append(String.format("%s  %-24s %6d  balance %6d%n", transaction.date(), transaction.description(),
-                transaction.amount(), balance));
+        out.append(String.format(Locale.ROOT, "%s  %-24s %6d  balance %6d%n",
+                transaction.date(), transaction.description(), transaction.amount(), balance));
     }
 }

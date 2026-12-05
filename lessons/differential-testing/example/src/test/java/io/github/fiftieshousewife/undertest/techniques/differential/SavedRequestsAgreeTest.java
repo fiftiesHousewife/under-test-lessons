@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import io.github.fiftieshousewife.undertest.techniques.differential.legacy.LegacyPostage;
 import java.io.IOException;
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Set;
@@ -58,7 +59,7 @@ class SavedRequestsAgreeTest {
             final Set<String> noise) {
         final Set<String> fields = differingFields(was, now);
         fields.removeAll(noise);
-        return fields.isEmpty() ? "" : "%s: old %s, new %s".formatted(
+        return fields.isEmpty() ? "" : String.format(Locale.ROOT, "%s: old %s, new %s",
                 was.get(Replay.REQUEST), valuesOf(was, fields), valuesOf(now, fields));
     }
 

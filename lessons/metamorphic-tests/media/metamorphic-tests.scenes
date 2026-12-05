@@ -39,15 +39,15 @@ show Baskets 12 36 "every basket" --zoom 25-35
 
 ## Scene 9: one more item
 note "The first *metamorphic* test: each basket, then the same basket with one more item."
-show BasketRelationsTest 18 45 "the metamorphic tests" --zoom 21-24
+show BasketRelationsTest 19 47 "the metamorphic tests" --zoom 22-25
 
 ## Scene 10: never cheaper
 note "No expected totals: the bigger basket must never cost less."
-show BasketRelationsTest 18 45 "the metamorphic tests" --zoom 25-28,31
+show BasketRelationsTest 19 47 "the metamorphic tests" --zoom 26-29,32
 
 ## Scene 11: the order of the lines
 note "The second: the same basket, its lines reversed, must cost the same."
-show BasketRelationsTest 18 45 "the metamorphic tests" --zoom 37-44
+show BasketRelationsTest 19 47 "the metamorphic tests" --zoom 38-46
 
 ## Scene 12: today's pricing
 note "Run the tests on today's pricing:"

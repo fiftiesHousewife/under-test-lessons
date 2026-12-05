@@ -4,6 +4,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 
 import io.github.fiftieshousewife.undertest.techniques.differential.legacy.LegacyPostage;
 import java.util.List;
+import java.util.Locale;
 import java.util.stream.IntStream;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
@@ -41,7 +42,7 @@ class OldAndNewAgreeTest {
     private List<String> disagreements(final int lightest, final int heaviest) {
         return IntStream.rangeClosed(lightest, heaviest)
                 .filter(grams -> differs(grams) && (grams == lightest || !differs(grams - 1)))
-                .mapToObj(from -> "%d g to %d g: old %dp, new %dp".formatted(
+                .mapToObj(from -> String.format(Locale.ROOT, "%d g to %d g: old %dp, new %dp",
                         from, lastOfRun(from, heaviest), legacy.pence(from), rewrite.pence(from)))
                 .toList();
     }

@@ -2,6 +2,7 @@ package io.github.fiftieshousewife.undertest.lessons.video;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.Optional;
 
 /*
@@ -21,7 +22,7 @@ final class Casts {
 
     /* The lesson's live run with this number, from 1, as text to put in its deck, where it was kept as a cast. */
     static Optional<String> of(final Media media, final int run) {
-        final Path cast = media.file(".outputs").resolve("%02d.cast".formatted(run));
+        final Path cast = media.file(".outputs").resolve(String.format(Locale.ROOT, "%02d.cast", run));
         return Files.isRegularFile(cast) ? Optional.of(SlideHtml.read(cast)) : Optional.empty();
     }
 }
