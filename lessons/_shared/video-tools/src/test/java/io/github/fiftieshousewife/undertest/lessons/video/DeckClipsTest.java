@@ -134,4 +134,14 @@ class DeckClipsTest {
                 .putInt((int) Math.round(seconds * 1000));
         return out.array();
     }
+
+    @Test
+    void readsTheLengthOfAClipWhoseHeaderUses64BitTimes() throws IOException {
+        final ByteBuffer wide = ByteBuffer.allocate(8 + 40);
+        wide.putInt(8 + 40).put("moov".getBytes(StandardCharsets.US_ASCII)).putInt(40)
+                .put("mvhd".getBytes(StandardCharsets.US_ASCII)).put((byte) 1).put(new byte[3]).putLong(0).putLong(0)
+                .putInt(1000).putLong(4500);
+
+        assertThat(ClipLength.mp4(Files.write(clips.resolve("wide.m4a"), wide.array()))).isCloseTo(4.5, within(1e-9));
+    }
 }

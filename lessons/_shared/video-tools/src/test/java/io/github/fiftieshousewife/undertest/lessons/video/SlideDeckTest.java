@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.lessons.video;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 import java.io.IOException;
@@ -76,5 +77,20 @@ class SlideDeckTest {
                 () -> assertThat(deck).doesNotContain("<li class=\"point\">The code under test</li>"),
                 () -> assertThat(media.resolve("demo.deck.pdf")).exists(),
                 () -> assertThat(Media.lessons(root, "demo")).hasSize(1));
+    }
+
+    @Test
+    void writesADeckWithoutItsPdfUnlessAskedAndRefusesAnythingElse() throws IOException {
+        final Path media = writeALesson();
+
+        LessonDecks.main("deck", root.toString(), "demo", "nopdf");
+
+        assertAll(
+                () -> assertThat(media.resolve("demo.deck.html")).exists(),
+                () -> assertThat(media.resolve("demo.deck.pdf")).doesNotExist(),
+                () -> assertThatThrownBy(() -> LessonDecks.main("deck", root.toString()))
+                        .hasMessageContaining("usage"),
+                () -> assertThatThrownBy(() -> LessonDecks.main("draw", root.toString(), "demo"))
+                        .hasMessageContaining("usage"));
     }
 }

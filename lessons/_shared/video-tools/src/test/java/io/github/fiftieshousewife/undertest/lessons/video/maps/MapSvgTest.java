@@ -3,6 +3,8 @@ package io.github.fiftieshousewife.undertest.lessons.video.maps;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
+import java.util.ArrayList;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class MapSvgTest {
@@ -53,5 +55,16 @@ class MapSvgTest {
                         new Point(600, 0))),
                 () -> assertThat(line.split("M")).hasSize(3),
                 () -> assertThat(Jitter.of("a", "b").next()).isBetween(0.0, 1.0));
+    }
+
+    @Test
+    void drawsACallThatIsNotRightwardsFromTheBottomOfOneBoxToTheTopOfTheOther() {
+        final List<String> lines = new ArrayList<>(MapFiles.SHOP_LINES);
+        lines.add(lines.indexOf("arrow handler -> clock") + 1, "arrow tables -> handler");
+        final TestMap within = MapReader.read(lines);
+        final String svg = MapSvg.draw(within, within.view("The whole service").orElseThrow());
+        final String plain = MapSvg.draw(map, map.view("The whole service").orElseThrow());
+
+        assertThat(svg.split("class=\"map-ink\" d=", -1)).hasSize(plain.split("class=\"map-ink\" d=", -1).length + 1);
     }
 }

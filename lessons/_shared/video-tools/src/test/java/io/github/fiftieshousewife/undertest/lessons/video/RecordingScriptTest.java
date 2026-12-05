@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.lessons.video;
 
 import static org.assertj.core.api.Assertions.assertThat;
+import static org.assertj.core.api.Assertions.assertThatThrownBy;
 import static org.junit.jupiter.api.Assertions.assertAll;
 
 import java.io.IOException;
@@ -69,5 +70,17 @@ class RecordingScriptTest {
 
         assertThat(Pronunciation.hints(used)).containsExactly("rewrite: say it as <i>/ɹˈiːɹaɪt/</i>",
                 "the record: say it as <i>the /ɹˈɛkɔːd/</i>");
+    }
+
+    @Test
+    void writesALessonsScriptUnderItsNameAndNeedsTheName() {
+        RecordingScript.main(root.toString(), "demo", "all");
+        final Path page = root.resolve("build/recording-scripts/demo.html");
+
+        assertAll(
+                () -> assertThat(page).content().contains("<b>1. Hello</b>", "<b>2. Bye</b>"),
+                () -> assertThatThrownBy(() -> RecordingScript.main(root.toString())).hasMessageContaining("usage"),
+                () -> assertThatThrownBy(() -> RecordingScript.main(root.toString(), " "))
+                        .hasMessageContaining("usage"));
     }
 }

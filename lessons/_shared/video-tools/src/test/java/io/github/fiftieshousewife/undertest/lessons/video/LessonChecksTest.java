@@ -57,4 +57,14 @@ class LessonChecksTest {
                         "no {lessons-repo} link on the closing slides"),
                 () -> assertThat(Pauses.spokenSeconds("One two three [pause 1s]")).isBetween(2.1, 2.2));
     }
+
+    @Test
+    void onlyAShowWithTwoLineNumbersIsMeasuredAgainstItsFile() throws IOException {
+        final Path scenes = media().resolve("demo.scenes");
+        Files.writeString(scenes, "## Scene 1: the thing\nshow Thing\nshow Thing /class/\nshow Thing 1 \"label\"\n"
+                + "show Thing 1 9\n");
+
+        assertThat(LessonChecks.shows(root(), scenes)).extracting(Problem::message)
+                .containsExactly("show Thing asks for lines up to 9, but Thing.java has 2");
+    }
 }
