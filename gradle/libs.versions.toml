@@ -2,7 +2,7 @@
 
 [versions]
 # The shared code-quality standards every project applies, through build-logic's lesson plugin.
-java-conventions = "0.7.1"
+java-conventions = "0.8.1"
 jetcheck = "0.3.0"
 jazzer = "0.30.0"
 approvaltests = "32.1.0"

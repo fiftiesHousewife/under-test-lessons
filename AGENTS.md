@@ -84,6 +84,7 @@ Code runs it at the start of every session; with other assistants, run it once a
 | Standard | Enforced by |
 |---|---|
 | Line coverage at least 80% per project (raise it with `quality.minLineCoverage`) | JaCoCo coverage verification |
+| No method with more than two paths no test runs (`underTest.maxUntestedPaths`) | JaCoCo coverage verification |
 | No more than **three parameters** for any method or constructor. Use a Lombok `@Builder` instead | Checkstyle `ParameterNumber`, PMD `ExcessiveParameterList` |
 | No record with more than three components. Use a Lombok `@Builder` class instead of a large record | Checkstyle `RecordComponentNumber` |
 | A test with more than one assertion wraps them in `assertAll(...)` | PMD rule `MultipleAssertionsMustUseAssertAll` |
@@ -96,7 +97,7 @@ Code runs it at the start of every session; with other assistants, run it once a
 | A regular expression is a constant `Pattern`: no `String.replaceAll`, `replaceFirst` or `matches` | forbidden-APIs check |
 | No unused code; types imported, never written in full; static fields, then instance fields, then constructors, then methods | PMD and Checkstyle |
 | A comment says more than its code: a Javadoc first sentence, `@param` tag or `//` comment that only repeats a name fails, and Javadoc is never required | PMD |
-| No bug patterns or security bugs | SpotBugs with FindSecBugs |
+| No bug patterns or security bugs | SpotBugs with FindSecBugs, and Error Prone in the compiler |
 | Dependencies kept current (pre-releases ignored) | Ben Manes versions plugin: `./gradlew dependencyUpdates`; checked in CI, failing if `quality.failOnStaleDependencies=true` |
 | Local variables `final` where not reassigned; braces always; no star imports | Checkstyle |
 | Versions only in [`gradle/libs.versions.toml`](gradle/libs.versions.toml) | Review |
