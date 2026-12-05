@@ -28,6 +28,9 @@ the words the lessons themselves use.
 | **look** | The stylesheet and picture set that slides and decks share. | theme (except for the files in `themes/`), skin |
 | **test map** | A lesson's drawing of its system, `media/<id>.map`: the parts and the calls between them, and for each test a frame around what it treats as its subject, stand-ins dashed. A slide shows one view with `Diagram:`. | architecture diagram, flow chart |
 | **picture set** | A folder of SVG pictures, found by name; the ink set is drawn for black and white. | icon set |
+| **journey** | The route a team takes through old code, from stopping leaks to proving it right, which orders the series. | map, path, roadmap |
+| **stage** | One step of the journey, named for what the team does ("Pin it down") and asking one question, worded the same everywhere. Every lesson belongs to one. | part, phase, section |
+| **voice ledger** | The file beside a deck's voice clips, `voices.txt`, saying who or what made each clip: the machine voice and its versions, or a person. | log, manifest |
 | **container tests** | Tests that need a container runtime (as in the toolkit's glossary). No lesson has any: a lesson starts a real service inside the test, such as embedded PostgreSQL, and fails loudly if it can't start. Where a team has container tests, they are kept apart, by a tag or a source set, and fail where the runtime is missing rather than skip. | integration tests (in prose) |
 
 ## Testing terms

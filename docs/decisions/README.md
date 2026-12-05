@@ -12,8 +12,10 @@ below in step when adding a record.
 | [One technique per lesson, shown as today and fixed with one switch](0001-one-technique-per-lesson-shown-as-today-and-fixed-with-one-switch.md) | accepted |
 | [Each lesson names the toolkit techniques it teaches, and the build checks both repos agree](0007-each-lesson-names-the-toolkit-techniques-it-teaches-and-the-build-checks-both-repos-agree.md) | accepted |
 | [Lesson work and decisions moved over from the toolkit are planned here](0008-lesson-work-and-decisions-moved-over-from-the-toolkit-are-planned-here.md) | accepted |
-| [Build rules are copied into build-logic as convention plugins](0009-build-rules-are-copied-into-build-logic-as-convention-plugins.md) | accepted |
-| [Lesson code meets the toolkit's full quality checks](0010-lesson-code-meets-the-toolkits-full-quality-checks.md) | accepted |
+| [Build rules are copied into build-logic as convention plugins](0009-build-rules-are-copied-into-build-logic-as-convention-plugins.md) | superseded by [0047](0047-lessons-apply-the-published-java-conventions-plugin.md) |
+| [Lessons apply the published java-conventions plugin](0047-lessons-apply-the-published-java-conventions-plugin.md) | accepted |
+| [Lesson code meets the toolkit's full quality checks](0010-lesson-code-meets-the-toolkits-full-quality-checks.md) | accepted; updated by [0048](0048-code-a-lesson-shows-as-it-really-is-is-left-out-of-the-style-checks.md) |
+| [Code a lesson shows as it really is is left out of the style checks](0048-code-a-lesson-shows-as-it-really-is-is-left-out-of-the-style-checks.md) | accepted |
 | [Container tests skip without a container runtime, and must run in CI](0016-container-tests-skip-without-a-container-runtime-and-must-run-in-ci.md) | superseded by [0044](0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md) |
 | [The lessons cover Java, for now](0019-the-lessons-cover-java-for-now.md) | accepted |
 | [Lesson work is tracked in GitHub issues, loaded from a backlog file](0022-lesson-work-is-tracked-in-github-issues-loaded-from-a-backlog-file.md) | accepted |
@@ -25,6 +27,7 @@ below in step when adding a record.
 | [Decks play live runs from casts, not recorded video](0035-decks-play-live-runs-from-casts-not-recorded-video.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 | [Tools are Java Gradle tasks, and Python only serves the voice](0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md) | accepted |
 | [Lessons are levelled by their technique, not their library](0037-lessons-are-levelled-by-their-technique.md) | accepted |
+| [Lessons are grouped into ten stages, each asking one question](0053-lessons-are-grouped-into-ten-stages-each-asking-one-question.md) | accepted |
 | [Examples use several currencies, and spoken amounts are words](0038-examples-use-several-currencies-and-spoken-amounts-are-words.md) | accepted |
 | [Lessons start real services inside the test, and fail loudly](0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md) | accepted |
 
@@ -48,6 +51,8 @@ below in step when adding a record.
 | [Slides set up, scenes show, and bullets hold no code](0040-slides-set-up-scenes-show-and-bullets-hold-no-code.md) | accepted |
 | [Lessons are decks with their voice, and the videos are removed](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) | accepted |
 | [Test maps are generated from a text file, and drawn to look hand-drawn](0042-test-maps-are-generated-from-a-text-file.md) | accepted |
+| [Language rules live in the glossary, and the checks apply the don't-say list](0052-language-rules-live-in-the-glossary-and-the-checks-apply-the-dont-say-list.md) | accepted |
+| [The voice is made the same way every time, and each clip says who made it](0051-the-voice-is-made-the-same-way-every-time-and-each-clip-says-who-made-it.md) | accepted |
 | [Each lesson shows its own people, from a cast of fifty](0043-each-lesson-shows-its-own-people-from-a-cast-of-fifty.md) | accepted; updated by [0046](0046-people-are-handed-out-along-the-series.md) |
 | [People are handed out along the series, so neighbours differ and no two lessons show the same set](0046-people-are-handed-out-along-the-series.md) | accepted |
 
@@ -62,6 +67,8 @@ below in step when adding a record.
 | [Companies receive finished videos and never run the voice](0025-companies-receive-finished-videos-and-never-run-the-voice.md) | superseded by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 | [What runs inside a company is kept apart from what voices the decks](0026-what-runs-inside-a-company-is-kept-apart-from-what-makes-videos.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 | [Inside a company, a person records the voice](0027-inside-a-company-a-person-records-the-voice.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
+| [Every inside step works on Windows, and CI proves it](0049-every-inside-step-works-on-windows-and-ci-proves-it.md) | accepted |
+| [A lesson's tools come from Maven Central, or the technique gets no lesson](0050-a-lessons-tools-come-from-maven-central-or-the-technique-gets-no-lesson.md) | accepted |
 
 ## Finding lessons
 

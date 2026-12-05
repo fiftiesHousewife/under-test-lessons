@@ -6,7 +6,8 @@ group: How lessons are built
 
 # Lesson code meets the toolkit's full quality checks
 
-**Decided by:** Lessons maintainers · **Status:** accepted
+**Decided by:** Lessons maintainers · **Status:** accepted · **Updated by:**
+[Code a lesson shows as it really is is left out of the style checks](0048-code-a-lesson-shows-as-it-really-is-is-left-out-of-the-style-checks.md): today's code, old code and weak tests are left out of Checkstyle and PMD, not only coverage
 
 ## Context and Problem Statement
 

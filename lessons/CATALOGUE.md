@@ -52,7 +52,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Outside-in HTTP tests](outside-in-http-tests/README.md): a running service tested through its API only | REST Assured, JDK HTTP server | Java only | built |
 | [Black-box tests of a whole application](black-box-tests/README.md): the order service started as it ships, driven through its API, on real PostgreSQL started by the test, with only the warehouse stood in for | WireMock, REST Assured, embedded PostgreSQL | Java only | built |
 | [Batch file-in, file-out](batch-file-in-file-out/README.md): a Spring Batch job run on synthetic input and a masked day of real data, its output compared record by record | spring-batch-test, Datafaker, JUnit temporary folders | Java only | built |
-| Recording current behaviour from real traffic: [Keploy](https://keploy.io/) records a small Spring Boot service's API calls and its MySQL and HTTP calls, then replays them as tests with its own stand-ins | Keploy (native, no admin rights), WireMock to compare | Keploy binary | later: after the toolkit's Keploy trial |
+| Recording current behaviour from real traffic: [Keploy](https://keploy.io/) records a small Spring Boot service's API calls and its MySQL and HTTP calls, then replays them as tests with its own stand-ins | Keploy (native, no admin rights), WireMock to compare | Keploy binary | dropped: Keploy is a native program, not on Maven Central |
 | Server-rendered pages: JSP and JSF pages checked through the browser | HtmlUnit, Playwright using the installed Chrome (never its own browser download) | Browser | last: needs other tools |
 
 ## Dig deeper
@@ -192,7 +192,7 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 | ai-written-tests | None: the mutation testing lesson already teaches judging tests, whoever writes them | dropped |
 | stand-in-commands | Testing shell scripts from JUnit, with stand-in commands | later |
 | server-rendered-ui-tests | Server-rendered pages | last |
-| traffic-record-and-replay | Recording current behaviour from real traffic (planned) | later: after the toolkit's Keploy trial |
+| traffic-record-and-replay | None: Keploy is a native program, not on Maven Central | dropped |
 | machine-state-checks | None: its tools check a machine, and aren't on Maven Central | dropped |
 | post-release-checks | [Checks after release](checks-after-release/README.md) | built |
 

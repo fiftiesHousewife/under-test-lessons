@@ -1,12 +1,13 @@
 ---
-status: accepted
+status: superseded by 0047
 decision-makers: Lessons maintainers
 group: How lessons are built
 ---
 
 # Build rules are copied into build-logic as convention plugins
 
-**Decided by:** Lessons maintainers · **Status:** accepted
+**Decided by:** Lessons maintainers · **Status:** superseded by
+[Lessons apply the published java-conventions plugin](0047-lessons-apply-the-published-java-conventions-plugin.md)
 
 ## Context and Problem Statement
 
