@@ -345,7 +345,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 30              address = startedHere.address();</mark>
  31          }
  32      }</pre></figure></main><aside class="notes">Each check needs to know where the release is. The release's address comes from the task. With no address, as in this lesson, it starts the chosen release here, from the settings file that release shipped with.</aside><audio class="voice" preload="none" src="checks-after-release.deck-voice/ebfd144162ae6709.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Only reading, with time limits</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every request reads only, and gets two seconds to connect and two to answer</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the release</figcaption><pre> 34      /** Every check's requests: to the release, reading only, and given two seconds to connect and to answer. */
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>Only reading, with time limits</h1><div class="rule"></div><ul class="scene-points"><li class="point">Every request reads only, and gets five seconds to connect and five to answer</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the release</figcaption><pre> 34      /** Every check's requests: to the release, reading only, and given five seconds to connect and to answer. */
  35      public RequestSpecification requests() {
  36          return requestsTo(address);
  37      }
@@ -353,9 +353,9 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  39      static RequestSpecification requestsTo(final String address) {
 <mark> 40          return new RequestSpecBuilder().setBaseUri(address).addFilter(new ReadOnly())</mark>
 <mark> 41                  .setConfig(RestAssuredConfig.config().httpClient(HttpClientConfig.httpClientConfig()</mark>
-<mark> 42                          .connectTimeout(TWO_SECONDS).readTimeout(TWO_SECONDS)))</mark>
+<mark> 42                          .connectTimeout(FIVE_SECONDS).readTimeout(FIVE_SECONDS)))</mark>
  43                  .build();
- 44      }</pre></figure></main><aside class="notes">Every check's requests go to that address. A filter lets through only requests that read. And each request gets two seconds to connect, and two to answer, so a release that hangs fails quickly.</aside><audio class="voice" preload="none" src="checks-after-release.deck-voice/133e2eb677bb31f0.m4a"></audio></section>
+ 44      }</pre></figure></main><aside class="notes">Every check's requests go to that address. A filter lets through only requests that read. And each request gets five seconds to connect, and five to answer, so a release that hangs fails quickly.</aside><audio class="voice" preload="none" src="checks-after-release.deck-voice/7adff99a1f6d46e3.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>A request that writes is never sent</h1><div class="rule"></div><ul class="scene-points"><li class="point">A filter refuses any request that would write, before it leaves</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>only reading</figcaption><pre> 10  /* Lets only requests that read through, so the checks can run against production: they never write. */
  11  final class ReadOnly implements Filter {
  12  

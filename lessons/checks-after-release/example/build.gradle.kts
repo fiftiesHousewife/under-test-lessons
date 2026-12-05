@@ -41,7 +41,8 @@ val afterReleaseCheck = tasks.register<Test>("afterReleaseCheck") {
     if (code == "today") {
         filter { excludeTestsMatching("*.answer.*") }
     }
-    shouldRunAfter(tasks.test)
+    // After every project's tests, not beside them: a check's answer is timed, and a busy build could slow it.
+    mustRunAfter(rootProject.subprojects.map { other -> other.tasks.withType<Test>().matching { it.name == "test" } })
     outputs.upToDateWhen { false }
     testLogging {
         quiet {

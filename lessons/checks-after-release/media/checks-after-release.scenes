@@ -46,7 +46,7 @@ note "Each check gets the release's address, or starts the chosen release here, 
 show lessons/checks-after-release/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/Release.java 24 32 "the release" --zoom 26-30
 
 ## Scene 11: only reading, with time limits
-note "Every request reads only, and gets two seconds to connect and two to answer."
+note "Every request reads only, and gets five seconds to connect and five to answer."
 show lessons/checks-after-release/example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/Release.java 34 44 "the release" --zoom 40-42
 
 ## Scene 12: a request that writes is never sent

@@ -34,7 +34,7 @@ against a real release, give its address: `-PreleaseUrl=https://shop.example.com
 - [`ShopChecksTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/ShopChecksTest.java)
   is the "after": what a customer sees, from teas that are always for sale.
 - [`Release`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/Release.java) points
-  every check at the release, and gives each request two seconds;
+  every check at the release, and gives each request five seconds;
   [`ReadOnly`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/ReadOnly.java)
   refuses any request that would write, before it is sent, which
   [`ReadOnlyTest`](example/src/test/java/io/github/fiftieshousewife/undertest/techniques/afterrelease/ReadOnlyTest.java)

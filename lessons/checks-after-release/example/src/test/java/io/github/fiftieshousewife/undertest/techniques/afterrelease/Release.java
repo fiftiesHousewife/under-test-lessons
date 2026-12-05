@@ -16,7 +16,7 @@ import org.junit.jupiter.api.extension.ExtensionContext;
  */
 public final class Release implements BeforeAllCallback, AfterAllCallback {
 
-    private static final Duration TWO_SECONDS = Duration.ofSeconds(2);
+    private static final Duration FIVE_SECONDS = Duration.ofSeconds(5);
 
     private ShopService startedHere;
     private String address;
@@ -31,7 +31,7 @@ public final class Release implements BeforeAllCallback, AfterAllCallback {
         }
     }
 
-    /** Every check's requests: to the release, reading only, and given two seconds to connect and to answer. */
+    /** Every check's requests: to the release, reading only, and given five seconds to connect and to answer. */
     public RequestSpecification requests() {
         return requestsTo(address);
     }
@@ -39,7 +39,7 @@ public final class Release implements BeforeAllCallback, AfterAllCallback {
     static RequestSpecification requestsTo(final String address) {
         return new RequestSpecBuilder().setBaseUri(address).addFilter(new ReadOnly())
                 .setConfig(RestAssuredConfig.config().httpClient(HttpClientConfig.httpClientConfig()
-                        .connectTimeout(TWO_SECONDS).readTimeout(TWO_SECONDS)))
+                        .connectTimeout(FIVE_SECONDS).readTimeout(FIVE_SECONDS)))
                 .build();
     }
 

@@ -25,7 +25,7 @@ their own narration, in [checks-after-release.slides.md](checks-after-release.sl
 10. Each check needs to know where the release is. The release's address comes from the task. With no address, as in
    this lesson, it starts the chosen release here, from the settings file that release shipped with.
 11. Every check's requests go to that address. A filter lets through only requests that read. And each request gets
-    two seconds to connect, and two to answer, so a release that hangs fails quickly.
+    five seconds to connect, and five to answer, so a release that hangs fails quickly.
 12. The filter checks the method of each request. Anything but a read, such as posting an order, is refused before
     it's sent. So the checks can't place an order in production, even by mistake.
 13. Now the checks after release. The first asks for Earl Grey, a tea that is always for sale. It expects a 200, and
