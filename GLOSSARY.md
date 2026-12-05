@@ -15,6 +15,8 @@ the words the lessons themselves use.
 | **the fix** | The example code after the change the lesson teaches. The default, so the build passes. | fixed version, solution |
 | **weak test** | A test that looks reasonable and passes, but would miss the bug the lesson shows. | bad test |
 | **strong test** | The test the technique produces, which finds the bug. | good test |
+| **exercise** | The task at the end of a lesson: find a second bug of its own in today's code, with the lesson's technique. Its answer, chosen with `-Pcode=answer`, is checked by the build. | homework, challenge, kata |
+| **branding folder** | A company's own folder of look, pictures, logo, header and footer, and opening and closing slides, which every deck takes when `lessonBranding` names it. | theme pack, skin |
 | **scene** | One step of a lesson's example, shown on one slide of its deck, marked `## Scene N: title` in its scene file, with one narration item. | shot, clip |
 | **narration** | The words a deck's voice says over its scenes, one item per scene, in `media/<id>.narration.md`. | script, voiceover text |
 | **scene file** | `media/<id>.scenes`: each scene's heading, then one line for each thing its slide shows (a note, a code panel, a live run, a callout). | script, tape |

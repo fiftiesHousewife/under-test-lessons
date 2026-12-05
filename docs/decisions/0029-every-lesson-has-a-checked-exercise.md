@@ -6,7 +6,8 @@ group: How lessons are built
 
 # Every lesson has an exercise whose answer the build checks
 
-**Decided by:** Lessons maintainers · **Status:** accepted
+**Decided by:** Lessons maintainers · **Status:** accepted · **Updated by:**
+[Each exercise finds a bug of its own](0054-each-exercise-finds-a-bug-of-its-own.md)
 
 ## Context and Problem Statement
 

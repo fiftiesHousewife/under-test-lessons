@@ -21,13 +21,16 @@ below in step when adding a record.
 | [Lesson work is tracked in GitHub issues, loaded from a backlog file](0022-lesson-work-is-tracked-in-github-issues-loaded-from-a-backlog-file.md) | accepted |
 | [The old command-line programs lesson may use forbidden APIs in its today code](0023-the-old-command-line-programs-lesson-may-use-forbidden-apis-in-its-today-code.md) | accepted |
 | [Examples build on current Java, and each README says what to use on older Java](0028-examples-build-on-current-java-and-say-what-to-use-on-older-java.md) | accepted |
-| [Every lesson has an exercise whose answer the build checks](0029-every-lesson-has-a-checked-exercise.md) | accepted |
+| [Every lesson has an exercise whose answer the build checks](0029-every-lesson-has-a-checked-exercise.md) | accepted; updated by [0054](0054-each-exercise-finds-a-bug-of-its-own.md) |
+| [Each exercise finds a bug of its own](0054-each-exercise-finds-a-bug-of-its-own.md) | accepted |
 | [A lesson that teaches a step of the toolkit's journey names that step's skill](0033-a-lesson-that-teaches-a-step-of-the-journey-names-that-steps-skill.md) | superseded |
 | [Lessons teach established external frameworks](0034-lessons-teach-established-external-frameworks.md) | accepted |
 | [Decks play live runs from casts, not recorded video](0035-decks-play-live-runs-from-casts-not-recorded-video.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 | [Tools are Java Gradle tasks, and Python only serves the voice](0036-tools-are-java-gradle-tasks-and-python-only-serves-the-voice.md) | accepted |
 | [Lessons are levelled by their technique, not their library](0037-lessons-are-levelled-by-their-technique.md) | accepted |
 | [Lessons are grouped into ten stages, each asking one question](0053-lessons-are-grouped-into-ten-stages-each-asking-one-question.md) | accepted |
+| [The shop's rules are the same in every lesson](0056-the-shops-rules-are-the-same-in-every-lesson.md) | accepted |
+| [Example data uses names reserved never to reach anyone](0057-example-data-uses-names-reserved-never-to-reach-anyone.md) | accepted |
 | [Examples use several currencies, and spoken amounts are words](0038-examples-use-several-currencies-and-spoken-amounts-are-words.md) | accepted |
 | [Lessons start real services inside the test, and fail loudly](0044-lessons-start-real-services-inside-the-test-and-fail-loudly.md) | accepted |
 
@@ -69,6 +72,7 @@ below in step when adding a record.
 | [Inside a company, a person records the voice](0027-inside-a-company-a-person-records-the-voice.md) | accepted; updated by [0041](0041-lessons-are-decks-with-their-voice-and-the-videos-are-removed.md) |
 | [Every inside step works on Windows, and CI proves it](0049-every-inside-step-works-on-windows-and-ci-proves-it.md) | accepted |
 | [A lesson's tools come from Maven Central, or the technique gets no lesson](0050-a-lessons-tools-come-from-maven-central-or-the-technique-gets-no-lesson.md) | accepted |
+| [A company brands every deck from one folder](0055-a-company-brands-every-deck-from-one-folder.md) | accepted |
 
 ## Finding lessons
 
