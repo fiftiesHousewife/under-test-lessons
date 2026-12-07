@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.UncheckedIOException;
 import java.nio.charset.StandardCharsets;
+import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -49,6 +50,6 @@ public final class PriceList {
 
     /** Every product, by code. */
     public List<Product> all() {
-        return products.values().stream().sorted((a, b) -> a.sku().compareTo(b.sku())).toList();
+        return products.values().stream().sorted(Comparator.comparing(Product::sku)).toList();
     }
 }

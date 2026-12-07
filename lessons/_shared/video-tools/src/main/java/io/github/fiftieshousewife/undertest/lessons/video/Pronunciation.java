@@ -31,10 +31,10 @@ final class Pronunciation {
 
     private Pronunciation(final Map<String, String> spoken) {
         this.spoken = spoken;
-        this.words = spoken.isEmpty() ? null : Pattern.compile("(?<![\\w])(?:" + spoken.keySet().stream()
+        this.words = spoken.isEmpty() ? null : Pattern.compile("(?<!\\w)(?:" + spoken.keySet().stream()
                 .sorted(Comparator.comparingInt(String::length).reversed())
                 .map(Pattern::quote)
-                .collect(Collectors.joining("|")) + ")(?![\\w])");
+                .collect(Collectors.joining("|")) + ")(?!\\w)");
     }
 
     /* Reads the pronunciation file, or returns one that changes nothing if there is no file. */

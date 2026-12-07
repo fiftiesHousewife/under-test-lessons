@@ -1,6 +1,7 @@
 package io.github.fiftieshousewife.undertest.lessons.video.capture;
 
 import java.io.IOException;
+import java.io.Serial;
 import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -34,6 +35,7 @@ final class LessonCapture {
     /* Why a live command's output can't be kept. */
     static final class Refused extends IllegalStateException {
 
+        @Serial
         private static final long serialVersionUID = 1L;
 
         Refused(final String message) {

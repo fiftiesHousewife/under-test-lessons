@@ -312,19 +312,19 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark>  4  price-list=prices.csv</mark>
   5  free-delivery-from=5000
   6  delivery-pence=395</pre></figure></main><aside class="notes">Now the code under test, today's release. Its settings file names the price list. It still names prices dot csv. But this release renamed the file to price list dot csv.</aside><audio class="voice" preload="none" src="checks-after-release.deck-voice/a53996fcd4bf136b.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A missing price list</h1><div class="rule"></div><ul class="scene-points"><li class="point">A price list that isn't there leaves the shop with no teas, and only a warning in the log</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>reading the price list</figcaption><pre> 27      /** The price list in the file named, on the class path. */
- 28      public static PriceList read(final String file) {
-<mark> 29          try (InputStream in = PriceList.class.getResourceAsStream(&quot;/&quot; + file)) {</mark>
-<mark> 30              if (in == null) {</mark>
-<mark> 31                  log.warn(&quot;No price list called {}: the shop has none&quot;, file.replace('\r', ' ').replace('\n', ' '));</mark>
-<mark> 32                  return new PriceList(List.of());</mark>
-<mark> 33              }</mark>
- 34              return new PriceList(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
- 35                      .filter(line -&gt; !line.isBlank()).map(PriceList::product).toList());
- 36          } catch (IOException e) {
- 37              throw new UncheckedIOException(e);
- 38          }
- 39      }</pre></figure></main><aside class="notes">Here's how the shop reads its price list. It looks for the file the settings name. When the file isn't there, it writes a warning to the log. Then it carries on with no teas at all.</aside><audio class="voice" preload="none" src="checks-after-release.deck-voice/7a9e234929706957.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>A missing price list</h1><div class="rule"></div><ul class="scene-points"><li class="point">A price list that isn't there leaves the shop with no teas, and only a warning in the log</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>reading the price list</figcaption><pre> 28      /** The price list in the file named, on the class path. */
+ 29      public static PriceList read(final String file) {
+<mark> 30          try (InputStream in = PriceList.class.getResourceAsStream(&quot;/&quot; + file)) {</mark>
+<mark> 31              if (in == null) {</mark>
+<mark> 32                  log.warn(&quot;No price list called {}: the shop has none&quot;, file.replace('\r', ' ').replace('\n', ' '));</mark>
+<mark> 33                  return new PriceList(List.of());</mark>
+<mark> 34              }</mark>
+ 35              return new PriceList(new String(in.readAllBytes(), StandardCharsets.UTF_8).lines()
+ 36                      .filter(line -&gt; !line.isBlank()).map(PriceList::product).toList());
+ 37          } catch (IOException e) {
+ 38              throw new UncheckedIOException(e);
+ 39          }
+ 40      }</pre></figure></main><aside class="notes">Here's how the shop reads its price list. It looks for the file the settings name. When the file isn't there, it writes a warning to the log. Then it carries on with no teas at all.</aside><audio class="voice" preload="none" src="checks-after-release.deck-voice/7a9e234929706957.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The build's tests</h1><div class="rule"></div><ul class="scene-points"><li class="point">The build's tests start the shop with the build's settings, and check Earl Grey's name and price</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>the build's tests</figcaption><pre> 11  class ShopServiceTest {
  12  
 <mark> 13      private final ShopService shop = ShopService.start(new ShopSettings(&quot;price-list.csv&quot;, 5000, 395));</mark>

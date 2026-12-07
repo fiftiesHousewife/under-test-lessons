@@ -31,7 +31,7 @@ show lessons/checks-after-release/example/src/main/resources/release/today/shop.
 
 ## Scene 7: a missing price list
 note "A price list that isn't there leaves the shop with no teas, and only a warning in the log."
-show PriceList 27 39 "reading the price list" --zoom 29-33
+show PriceList 28 40 "reading the price list" --zoom 30-34
 
 ## Scene 8: the build's tests
 note "The build's tests start the shop with the *build's* settings, and check Earl Grey's name and price."
