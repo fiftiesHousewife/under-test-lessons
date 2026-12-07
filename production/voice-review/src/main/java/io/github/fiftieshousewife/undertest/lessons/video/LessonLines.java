@@ -24,7 +24,7 @@ import tools.jackson.databind.node.ObjectNode;
 final class LessonLines {
 
     private static final Pattern TRAILING_STOPS = Pattern.compile("[. ]+$");
-    private static final Pattern PAUSE = Pattern.compile("\\[pause \\d+m?s\\]\\s*", Pattern.UNICODE_CHARACTER_CLASS);
+    private static final Pattern PAUSE = Pattern.compile("\\[pause \\d+m?s]\\s*", Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern SENTENCE_END = Pattern.compile("(?<=[.?!])\\s+(?=[A-Z0-9\"])",
             Pattern.UNICODE_CHARACTER_CLASS);
     private static final Pattern SLIDE_HEADING = Pattern.compile("^## ", Pattern.MULTILINE);

@@ -16,7 +16,7 @@ import java.util.regex.Pattern;
 final class CatalogueGroups {
 
     static final Pattern HEADING = Pattern.compile("## (.+)", Pattern.UNIX_LINES);
-    static final Pattern ROW = Pattern.compile("\\| \\[([^]]+)]\\(([a-z0-9-]+)/README\\.md\\)");
+    static final Pattern ROW = Pattern.compile("\\| \\[([^\\]]+)]\\(([a-z0-9-]+)/README\\.md\\)");
     private static final Pattern SAID = Pattern.compile("\\*\\*[^*]+[?:]\\*\\*");
 
     private final List<Draft> groups = new ArrayList<>();

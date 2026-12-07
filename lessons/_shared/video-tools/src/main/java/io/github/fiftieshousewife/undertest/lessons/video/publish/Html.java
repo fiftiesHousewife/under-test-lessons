@@ -9,7 +9,7 @@ import java.util.regex.Pattern;
  */
 final class Html {
 
-    private static final Pattern LINK = Pattern.compile("\\[([^]]+)]\\(([^)]+)\\)");
+    private static final Pattern LINK = Pattern.compile("\\[([^\\]]+)]\\(([^)]+)\\)");
     private static final Pattern BOLD = Pattern.compile("\\*\\*([^*]+)\\*\\*");
     private static final Pattern ITALIC = Pattern.compile("(?<![\\w*])\\*([^*]+)\\*(?![\\w*])",
             Pattern.UNICODE_CHARACTER_CLASS);

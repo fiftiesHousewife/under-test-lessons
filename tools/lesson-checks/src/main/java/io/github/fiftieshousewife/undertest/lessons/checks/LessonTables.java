@@ -22,7 +22,7 @@ final class LessonTables {
     static final String INDEX_PAGE = "lessons/README.md";
     static final String INDEX_HEADING = "## All lessons";
 
-    private static final Pattern LESSON_LINK = Pattern.compile("\\]\\(([a-z0-9-]+)/README\\.md\\)");
+    private static final Pattern LESSON_LINK = Pattern.compile("]\\(([a-z0-9-]+)/README\\.md\\)");
     private static final Pattern DIVIDER = Pattern.compile("^\\|[-|\\s]+\\|$");
 
     private LessonTables() {
