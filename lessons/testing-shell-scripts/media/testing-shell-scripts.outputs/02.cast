@@ -1,0 +1,7 @@
+{"version": 2, "width": 80, "height": 8, "env": {"TERM": "xterm-256color"}, "title": "./gradlew :lessons:testing-shell-scripts:test"}
+[0.0, "o", "$ ./gradlew :lessons:testing-shell-scripts:test\r\n"]
+[5.579, "o", "ArchiveOrdersTest > aWorkingUploadArchivesTheOrdersAndTidiesUp() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.589, "o", "ArchiveOrdersTest > aFailedUploadKeepsTheOrdersAndEndsInAnError() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.599, "o", "ArchiveOrdersWeakTest > uploadsTheDaysOrders() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.709, "o", "ArchiveNameAnswerTest > theArchiveIsNamedForTheDayItHolds() \u001b[32mPASSED\u001b[0m\r\n"]
+[5.814, "o", "\u001b[1mAll 4 tests passed.\u001b[0m\r\n"]

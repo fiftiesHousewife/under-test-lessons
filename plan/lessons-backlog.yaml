@@ -578,6 +578,7 @@ items:
       - "Its README, slides, narration and script are written and its deck is voiced"
       - "Its facts are checked at their sources, named in its slides file"
     notes: "One lesson for script testing, with no tool beyond JUnit: the test runs the script, puts stand-in commands on its PATH, and checks what it writes and how it ends. Not bats, which isn't on Maven Central."
+    status: "done"
   - key: "lesson-checking-what-batch-scripts-write"
     type: "deliverable"
     title: "Lesson: checking what batch scripts write"

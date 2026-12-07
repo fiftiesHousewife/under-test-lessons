@@ -1,0 +1,63 @@
+# The scenes of the testing-shell-scripts deck, in order. Each "## Scene N: title" is one slide, spoken with item N of
+# testing-shell-scripts.narration.md. Each line under a heading puts one thing on the slide:
+#   note "<text>"         a line of text
+#   show <file> ...       a code panel: <from> <to> or /pattern/, then a label; --mark and --zoom mark lines
+#   run_live "<command>"  a live run, played from its cast in testing-shell-scripts.outputs/
+#   callout "<text>"      a boxed sentence saying what a result means
+
+## Scene 1: the script under test, its upload
+note "The script under test: today's nightly archive. It compresses the orders, then uploads them with *curl*."
+show lessons/testing-shell-scripts/example/src/main/scripts/today/archive-orders.sh 6 13 "today's script" --zoom 10-11
+
+## Scene 2: the script under test, its tidying up
+note "Then it deletes the local copies, and says it archived them, whatever curl did."
+show lessons/testing-shell-scripts/example/src/main/scripts/today/archive-orders.sh 6 13 "today's script" --zoom 12-13
+
+## Scene 3: a stand-in command
+note "A *stand-in command*: a small bash script, written by the test, with the real program's name."
+show StandIns 36 45 "the stand-ins" --zoom 37-40
+
+## Scene 4: working or failing
+note "A working stand-in ends with 0. A failing one complains, and ends with the exit code the test gives."
+show StandIns 25 34 "the stand-ins" --zoom 26-27,31-33
+
+## Scene 5: the stand-ins first on the PATH
+note "The runner starts bash with the script, the stand-ins' folder first on its *PATH*."
+show ScriptRunner 35 50 "running the script" --zoom 40-42
+
+## Scene 6: what the run keeps
+note "It keeps what the script printed, its errors, and its exit code."
+show ScriptRunner 35 50 "running the script" --zoom 48-49
+
+## Scene 7: the weak test sets up
+note "The *weak* test: the day's orders, and a stand-in curl that always works."
+show ArchiveOrdersWeakTest 25 36 "the weak test" --zoom 27-30
+
+## Scene 8: the weak test's checks
+note "It checks the script ended well, and called curl to upload. It never makes the upload fail."
+show ArchiveOrdersWeakTest 25 36 "the weak test" --zoom 32-35
+
+## Scene 9: the strong test fails the upload
+note "The *strong* test: a stand-in curl that fails as the real one does when it can't connect."
+show ArchiveOrdersTest 50 62 "the strong test" --zoom 52-55
+
+## Scene 10: the strong test's checks
+note "The orders must still be there, the script must end in an error, and say what went wrong."
+show ArchiveOrdersTest 50 62 "the strong test" --zoom 57-61
+
+## Scene 11: today's script loses the orders
+note "Run the tests against today's script:"
+run_live "./gradlew :lessons:testing-shell-scripts:test -Pcode=today"
+callout "The weak test passes. With the upload failed, today's script deleted the orders and ended with 0."
+
+## Scene 12: the fixed script checks the upload
+note "The fixed script: if curl fails, it keeps the files, says so, and ends with 1."
+show lessons/testing-shell-scripts/example/src/main/scripts/fixed/archive-orders.sh 5 17 "the fixed script" --zoom 12-16
+
+## Scene 13: the fixed script stops on a failure
+note "And *set -e*: any other command that fails stops the script, with an error."
+show lessons/testing-shell-scripts/example/src/main/scripts/fixed/archive-orders.sh 5 17 "the fixed script" --zoom 5
+
+## Scene 14: every test passes
+run_live "./gradlew :lessons:testing-shell-scripts:test"
+callout "Same tests, same stand-ins: the fixed script keeps the orders when the upload fails. Every test passes."

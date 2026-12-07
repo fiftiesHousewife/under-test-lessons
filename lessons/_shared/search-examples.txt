@@ -127,4 +127,6 @@ spring boot test slices | spring-tests-in-slices
 jsonunit | structured-output-comparison
 the health check says up but customers can't buy anything | checks-after-release
 smoke tests against production after a deploy | checks-after-release
+testing a bash script that calls curl | testing-shell-scripts
+the nightly job deleted the files when the upload failed | testing-shell-scripts
 how do I bake sourdough bread | none

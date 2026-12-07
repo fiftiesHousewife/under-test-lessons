@@ -1,0 +1,12 @@
+# yaml-language-server: $schema=../../schema/lesson.schema.json
+id: testing-shell-scripts
+title: Testing shell scripts
+techniques: [stand-in-commands]
+level: intermediate
+problems:
+  - our shell scripts have no tests at all
+  - a script calls curl and I can't run it without the real server
+  - the nightly job deleted files after an upload had failed
+  - how do I test what a bash script does when a command it calls fails
+  - a script says it worked when part of it went wrong
+buildsOn: [fake-behind-an-interface]

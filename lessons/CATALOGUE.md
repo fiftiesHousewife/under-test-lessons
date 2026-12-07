@@ -89,7 +89,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 
 **How do we test code that won't let us in?** Make the smallest changes that let a test reach the code: pass in what it reaches out for, such as the clock or a service, and start only as much of the framework as a test needs.
 
-**Techniques:** dependency injection, seams, slice testing. **Tools:** Mockito, System Stubs, Weld, Spring Boot test. **References:** Feathers, *Working Effectively with Legacy Code* (2004); Fowler, [*Inversion of Control Containers and the Dependency Injection Pattern*](https://martinfowler.com/articles/injection.html) (2004).
+**Techniques:** dependency injection, seams, slice testing, stand-in commands. **Tools:** Mockito, System Stubs, Weld, Spring Boot test, bash. **References:** Feathers, *Working Effectively with Legacy Code* (2004); Fowler, [*Inversion of Control Containers and the Dependency Injection Pattern*](https://martinfowler.com/articles/injection.html) (2004).
 
 | Lesson | Tools | Needs | Status |
 |---|---|---|---|
@@ -97,9 +97,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Old command-line programs](old-command-line-programs/README.md): environment variables, `System.exit` and standard input | System Stubs | Java only | built |
 | [Embedded Jakarta EE tests](embedded-jakarta-ee-tests/README.md): CDI beans wired by Weld inside the test, no server | Weld, weld-junit5 | Java only | built |
 | [Spring tests in slices](spring-tests-in-slices/README.md): each layer of a Spring Boot 4 service tested on its own (web, data, JSON), and one test of the whole application kept for the wiring | Spring Boot test, H2, WireMock standalone | Java only | built |
-| Stand-in commands: shell scripts tested with stand-in programs | bats-core, bats-mock | bats | last: needs other tools |
-| Checking what batch scripts write: output files compared with saved expected files | bats-file (from source only, never npm) | bats | last: needs other tools |
-| Running script tests in CI: JUnit reports, tags and filters, parallel runs, time limits and retries | bats-core | bats | last: needs other tools |
+| [Testing shell scripts](testing-shell-scripts/README.md): a script run from JUnit, with stand-in commands first on its PATH, failing on demand; what it leaves, prints and ends with checked | JUnit, bash (Git for Windows' on Windows) | Java only | built |
 
 ## Change with a safety net
 
@@ -190,7 +188,7 @@ the techniques it teaches in its `lesson.yaml`, and `./gradlew check` fails if t
 | openapi-response-checks | [Responses checked against the OpenAPI schema](openapi-response-checks/README.md) | built |
 | database-unit-tests | None: its tools run inside the database, and aren't on Maven Central | dropped |
 | ai-written-tests | None: the mutation testing lesson already teaches judging tests, whoever writes them | dropped |
-| stand-in-commands | Testing shell scripts from JUnit, with stand-in commands | later |
+| stand-in-commands | [Testing shell scripts](testing-shell-scripts/README.md) | built |
 | server-rendered-ui-tests | Server-rendered pages | last |
 | traffic-record-and-replay | None: Keploy is a native program, not on Maven Central | dropped |
 | machine-state-checks | None: its tools check a machine, and aren't on Maven Central | dropped |
@@ -248,21 +246,20 @@ adding its row first.
 | Real databases in tests (`real-databases-in-tests`) | Who sales should call first | The query on in-memory H2 | The same query on real PostgreSQL started by the test from jars (embedded PostgreSQL) | `-Pcode=today` |
 | Database changes with Liquibase (`database-changes-with-liquibase`) | Adding a loyalty level to customers | Every change applied to H2 | Every change applied to real PostgreSQL, which refuses one | `-Pcode=today` |
 | Checks after release (`checks-after-release`) | A tea shop's web service, started from its release's settings file | The build's tests pass with the build's settings, and the only check after release, the health page, says UP; today's release names a price list that isn't there, so the shop has no products | Read-only REST Assured checks, tagged after-release and run against the release's address, ask what a customer would: Earl Grey has a price, the shop lists its teas; a filter refuses any request that writes | `-Pcode=today` |
+| Testing shell scripts (`testing-shell-scripts`) | A shop's nightly script: compress the day's orders, upload them with curl, delete the local copies | A stand-in curl that always works: the script ends well and uploads | A stand-in curl that fails as the real one does: the orders must still be there and the script must end in an error; today's deletes them and ends well | `-Pcode=today` |
 
 ## Next lessons
 
 The series is about Java; TypeScript, front-end and browser-only testing are out of its scope.
 
 Every lesson planned so far is built, ending with [formal verification](formal-verification/README.md), a look
-ahead. Three more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
+ahead. Two more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
 dropped in the table above.
 
 ## Plan
 
-1. **Testing shell scripts from JUnit:** the test runs the script, puts stand-in commands on its PATH, and checks what
-   it writes and how it ends.
-2. **Server-rendered pages:** checked through HtmlUnit, a browser written in Java.
-3. **Generated tests:** Randoop writes tests that record what the code does.
+1. **Server-rendered pages:** checked through HtmlUnit, a browser written in Java.
+2. **Generated tests:** Randoop writes tests that record what the code does.
 
 Each lesson is done when its example builds in `./gradlew check`, its deck is built and voiced, and its
 facts are checked at the source (the tool's own site, release history and papers), with the sources named in its

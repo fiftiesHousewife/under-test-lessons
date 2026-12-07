@@ -1,0 +1,6 @@
+$ ./gradlew :lessons:testing-shell-scripts:test
+ArchiveOrdersTest > aWorkingUploadArchivesTheOrdersAndTidiesUp() PASSED
+ArchiveOrdersTest > aFailedUploadKeepsTheOrdersAndEndsInAnError() PASSED
+ArchiveOrdersWeakTest > uploadsTheDaysOrders() PASSED
+ArchiveNameAnswerTest > theArchiveIsNamedForTheDayItHolds() PASSED
+All 4 tests passed.

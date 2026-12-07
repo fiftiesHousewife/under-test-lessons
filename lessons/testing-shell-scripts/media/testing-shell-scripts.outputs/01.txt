@@ -1,0 +1,19 @@
+$ ./gradlew :lessons:testing-shell-scripts:test -Pcode=today
+ArchiveOrdersTest > aWorkingUploadArchivesTheOrdersAndTidiesUp() PASSED
+ArchiveOrdersTest > aFailedUploadKeepsTheOrdersAndEndsInAnError() FAILED
+    org.gradle.internal.exceptions.DefaultMultiCauseException: Multiple Failures (3 failures)
+    	org.opentest4j.AssertionFailedError: [the orders file is still there after a failed upload]
+    Expecting value to be true but was false
+    	java.lang.AssertionError: [the script ends in an error after a failed upload]
+    Expecting actual:
+      0
+    not to be equal to:
+      0
+    	java.lang.AssertionError: [what the script says went wrong]
+    Expecting actual:
+      "curl: (7) Failed to connect to archive.example.com port 443
+    "
+    to contain:
+      "upload failed"
+ArchiveOrdersWeakTest > uploadsTheDaysOrders() PASSED
+3 tests completed, 1 failed

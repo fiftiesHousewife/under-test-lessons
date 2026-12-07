@@ -1,0 +1,8 @@
+$ ./gradlew :lessons:testing-shell-scripts:test -Pcode=answer
+ArchiveNameAnswerTest > theArchiveIsNamedForTheDayItHolds() FAILED
+    java.lang.AssertionError: [where the archive is uploaded to]
+    Expecting actual:
+      "--silent --upload-file orders-2026-04-03.csv.gz https://archive.example.com/orders/orders-2026-04-03.csv.gz"
+    to end with:
+      "/orders-2026-03-04.csv.gz"
+1 test completed, 1 failed
