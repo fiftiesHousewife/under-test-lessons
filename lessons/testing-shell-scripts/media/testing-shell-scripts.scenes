@@ -23,11 +23,11 @@ show StandIns 25 34 "the stand-ins" --zoom 26-27,31-33
 
 ## Scene 5: the stand-ins first on the PATH
 note "The runner starts bash with the script, the stand-ins' folder first on its *PATH*."
-show ScriptRunner 35 50 "running the script" --zoom 40-42
+show ScriptRunner 35 51 "running the script" --zoom 40-43
 
 ## Scene 6: what the run keeps
 note "It keeps what the script printed, its errors, and its exit code."
-show ScriptRunner 35 50 "running the script" --zoom 48-49
+show ScriptRunner 35 51 "running the script" --zoom 49-50
 
 ## Scene 7: the weak test sets up
 note "The *weak* test: the day's orders, and a stand-in curl that always works."

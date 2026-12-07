@@ -39,7 +39,8 @@ public final class ScriptRunner {
         final Path errors = standIns.path().resolve("script.err");
         final ProcessBuilder builder = new ProcessBuilder(command).directory(folder.toFile())
                 .redirectOutput(output.toFile()).redirectError(errors.toFile());
-        builder.environment().put("PATH", standIns.path() + File.pathSeparator + builder.environment().get("PATH"));
+        builder.environment().put("PATH", standIns.path() + File.pathSeparator + builder.environment().get("PATH")
+                + gitTools());
         final Process process = builder.start();
         if (!process.waitFor(SECONDS_ALLOWED, TimeUnit.SECONDS)) {
             process.destroyForcibly();
@@ -49,17 +50,26 @@ public final class ScriptRunner {
                 Files.readString(errors, StandardCharsets.UTF_8));
     }
 
-    // Linux and macOS have bash on the PATH; on Windows, Git for Windows brings one, and the PATH's bash may not be it.
+    // Linux and macOS have bash on the PATH. On Windows, the bash Git for Windows installs in usr\bin keeps the PATH
+    // it is given; the one in bin puts Git's own folders first, ahead of the stand-ins.
     private static String bash() {
         if (File.separatorChar != '\\') {
             return "bash";
         }
-        final Path gitBash = Path.of(System.getenv().getOrDefault("ProgramFiles", "C:\\Program Files"), "Git", "bin",
-                "bash.exe");
+        final Path gitBash = gitFolder().resolve("usr").resolve("bin").resolve("bash.exe");
         if (!Files.isExecutable(gitBash)) {
             throw new IllegalStateException("This lesson runs a bash script, and on Windows uses the bash that Git for"
                     + " Windows installs, which isn't at " + gitBash + "; install Git for Windows");
         }
         return gitBash.toString();
+    }
+
+    // On Windows, the programs the script calls, such as gzip and date, come with Git for Windows: last on the PATH.
+    private static String gitTools() {
+        return File.separatorChar == '\\' ? File.pathSeparator + gitFolder().resolve("usr").resolve("bin") : "";
+    }
+
+    private static Path gitFolder() {
+        return Path.of(System.getenv().getOrDefault("ProgramFiles", "C:\\Program Files"), "Git");
     }
 }

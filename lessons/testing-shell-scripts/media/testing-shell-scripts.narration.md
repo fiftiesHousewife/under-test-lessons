@@ -17,7 +17,7 @@ their own narration, in [testing-shell-scripts.slides.md](testing-shell-scripts.
    chose.
 5. The runner starts the script. Java's process builder runs bash, with the script and its arguments, in the test's
    folder. The line that matters puts the stand-ins' folder first on the path. When the script calls curl, bash looks
-   there first, and finds the stand-in.
+   there first, and finds the stand-in. On Windows, the line also adds the tools that come with Git, at the end.
 6. When the script ends, the runner keeps three things: what it printed, what it wrote to its error output, and its
    exit code. Those are what a scheduler, or a person, would read the next morning.
 7. Now, [pause 300ms] the weak test. It writes the day's orders into its folder, and makes a stand-in curl that always
