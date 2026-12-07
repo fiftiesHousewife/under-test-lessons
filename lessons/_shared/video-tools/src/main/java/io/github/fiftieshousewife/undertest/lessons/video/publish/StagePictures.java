@@ -75,6 +75,6 @@ final class StagePictures {
         return Repo.lines(file).stream().filter(line -> !line.startsWith("#") && line.contains(SPLIT))
                 .collect(Collectors.toMap(line -> line.substring(0, line.indexOf(SPLIT)).strip(),
                         line -> line.substring(line.indexOf(SPLIT) + SPLIT.length()).strip().replace(" / ", "\n"),
-                        (first, second) -> first));
+                        (first, _) -> first));
     }
 }

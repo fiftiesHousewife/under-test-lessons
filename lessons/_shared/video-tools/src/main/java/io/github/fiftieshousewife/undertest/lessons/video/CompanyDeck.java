@@ -61,7 +61,7 @@ final class CompanyDeck {
 
     /* The shared stylesheet for the header and footer, which the company's own comes after; none unbranded. */
     static List<Path> stylesheets(final Media media) {
-        return Branding.configured().map(branding -> List.of(media.sharedSlides().resolve("branding.css")))
+        return Branding.configured().map(_ -> List.of(media.sharedSlides().resolve("branding.css")))
                 .orElse(List.of());
     }
 

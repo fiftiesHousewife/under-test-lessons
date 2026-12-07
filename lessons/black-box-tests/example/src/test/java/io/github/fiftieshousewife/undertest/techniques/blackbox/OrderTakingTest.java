@@ -18,7 +18,7 @@ class OrderTakingTest {
 
     @Test
     void anOrderWithStockIsPlacedAndKept() {
-        final OrderTaking orders = new OrderTaking((sku, quantity) -> Optional.of("W-881"), kept::add);
+        final OrderTaking orders = new OrderTaking((_, _) -> Optional.of("W-881"), kept::add);
         final Optional<PlacedOrder> placed = orders.place(new OrderRequest("C-42", "PEN-01", 3));
         assertAll(
                 () -> assertThat(placed).map(PlacedOrder::orderId).contains("O-1001"),
@@ -27,7 +27,7 @@ class OrderTakingTest {
 
     @Test
     void anOrderWithoutStockIsRefusedAndNotKept() {
-        final OrderTaking orders = new OrderTaking((sku, quantity) -> Optional.empty(), kept::add);
+        final OrderTaking orders = new OrderTaking((_, _) -> Optional.empty(), kept::add);
         assertAll(
                 () -> assertThat(orders.place(new OrderRequest("C-42", "PEN-01", 300))).isEmpty(),
                 () -> assertThat(kept).isEmpty());

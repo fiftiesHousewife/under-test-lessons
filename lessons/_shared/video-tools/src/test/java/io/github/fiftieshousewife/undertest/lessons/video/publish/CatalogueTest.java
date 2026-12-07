@@ -43,8 +43,8 @@ class CatalogueTest {
                 "| [B](b/README.md) | y |");
 
         assertAll(
-                () -> assertThat(CatalogueGroups.of(catalogue, lesson -> true)).containsExactly(
+                () -> assertThat(CatalogueGroups.of(catalogue, _ -> true)).containsExactly(
                         new Group("", List.of(), List.of(new Lesson("b", "B")))),
-                () -> assertThat(CatalogueRows.of(catalogue, lesson -> true)).isEmpty());
+                () -> assertThat(CatalogueRows.of(catalogue, _ -> true)).isEmpty());
     }
 }

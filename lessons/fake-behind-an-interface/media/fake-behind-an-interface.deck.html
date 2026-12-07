@@ -367,12 +367,12 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  14  
  15      @Override
 <mark> 16      public void send(final String topic, final String message) {</mark>
-<mark> 17          pending.computeIfAbsent(topic, t -&gt; new ArrayList&lt;&gt;()).add(message);</mark>
+<mark> 17          pending.computeIfAbsent(topic, _ -&gt; new ArrayList&lt;&gt;()).add(message);</mark>
  18      }
  19  
  20      @Override
  21      public void commit() {
- 22          pending.forEach((topic, messages) -&gt; arrived.computeIfAbsent(topic, t -&gt; new ArrayList&lt;&gt;()).addAll(messages));
+ 22          pending.forEach((topic, messages) -&gt; arrived.computeIfAbsent(topic, _ -&gt; new ArrayList&lt;&gt;()).addAll(messages));
  23          pending.clear();
  24      }
  25  
@@ -387,12 +387,12 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  14  
  15      @Override
  16      public void send(final String topic, final String message) {
- 17          pending.computeIfAbsent(topic, t -&gt; new ArrayList&lt;&gt;()).add(message);
+ 17          pending.computeIfAbsent(topic, _ -&gt; new ArrayList&lt;&gt;()).add(message);
  18      }
  19  
  20      @Override
 <mark> 21      public void commit() {</mark>
-<mark> 22          pending.forEach((topic, messages) -&gt; arrived.computeIfAbsent(topic, t -&gt; new ArrayList&lt;&gt;()).addAll(messages));</mark>
+<mark> 22          pending.forEach((topic, messages) -&gt; arrived.computeIfAbsent(topic, _ -&gt; new ArrayList&lt;&gt;()).addAll(messages));</mark>
 <mark> 23          pending.clear();</mark>
  24      }
  25  

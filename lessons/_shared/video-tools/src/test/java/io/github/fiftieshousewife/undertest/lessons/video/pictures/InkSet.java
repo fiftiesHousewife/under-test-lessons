@@ -46,7 +46,7 @@ final class InkSet {
     /* So many lessons, named lesson-a on, each with the same pictures. */
     static Map<String, List<String>> lessons(final int count, final String... pictures) {
         return IntStream.range(0, count).boxed()
-                .collect(Collectors.toMap(i -> "lesson-" + (char) ('a' + i), i -> List.of(pictures)));
+                .collect(Collectors.toMap(i -> "lesson-" + (char) ('a' + i), _ -> List.of(pictures)));
     }
 
     /* The people a deck shows, from each picture/drawing. */

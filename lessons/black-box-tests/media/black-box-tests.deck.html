@@ -349,7 +349,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  18  
  19      @Test
  20      void anOrderWithStockIsPlacedAndKept() {
-<mark> 21          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.of(&quot;W-881&quot;), kept::add);</mark>
+<mark> 21          final OrderTaking orders = new OrderTaking((_, _) -&gt; Optional.of(&quot;W-881&quot;), kept::add);</mark>
 <mark> 22          final Optional&lt;PlacedOrder&gt; placed = orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 3));</mark>
 <mark> 23          assertAll(</mark>
 <mark> 24                  () -&gt; assertThat(placed).map(PlacedOrder::orderId).contains(&quot;O-1001&quot;),</mark>
@@ -358,7 +358,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  27  
  28      @Test
  29      void anOrderWithoutStockIsRefusedAndNotKept() {
- 30          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.empty(), kept::add);
+ 30          final OrderTaking orders = new OrderTaking((_, _) -&gt; Optional.empty(), kept::add);
  31          assertAll(
  32                  () -&gt; assertThat(orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 300))).isEmpty(),
  33                  () -&gt; assertThat(kept).isEmpty());
@@ -367,7 +367,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  18  
  19      @Test
  20      void anOrderWithStockIsPlacedAndKept() {
- 21          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.of(&quot;W-881&quot;), kept::add);
+ 21          final OrderTaking orders = new OrderTaking((_, _) -&gt; Optional.of(&quot;W-881&quot;), kept::add);
  22          final Optional&lt;PlacedOrder&gt; placed = orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 3));
  23          assertAll(
  24                  () -&gt; assertThat(placed).map(PlacedOrder::orderId).contains(&quot;O-1001&quot;),
@@ -376,7 +376,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  27  
  28      @Test
  29      void anOrderWithoutStockIsRefusedAndNotKept() {
-<mark> 30          final OrderTaking orders = new OrderTaking((sku, quantity) -&gt; Optional.empty(), kept::add);</mark>
+<mark> 30          final OrderTaking orders = new OrderTaking((_, _) -&gt; Optional.empty(), kept::add);</mark>
 <mark> 31          assertAll(</mark>
 <mark> 32                  () -&gt; assertThat(orders.place(new OrderRequest(&quot;C-42&quot;, &quot;PEN-01&quot;, 300))).isEmpty(),</mark>
 <mark> 33                  () -&gt; assertThat(kept).isEmpty());</mark>

@@ -306,7 +306,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
  35      @StepScope
 <mark> 36      public FlatFileItemReader&lt;Payment&gt; payments(@Value(&quot;#{jobParameters['payments']}&quot;) final String path) {</mark>
  37          return new FlatFileItemReaderBuilder&lt;Payment&gt;().name(&quot;payments&quot;).resource(new FileSystemResource(path))
-<mark> 38                  .lineMapper((line, lineNumber) -&gt; Payment.parse(line)).build();</mark>
+<mark> 38                  .lineMapper((line, _) -&gt; Payment.parse(line)).build();</mark>
  39      }</pre><figcaption>the processor, and the line's text</figcaption><pre>  8      /** The job's processing step: a payment in pence becomes its settlement line in pounds. */
   9      public static SettlementLine of(final Payment payment) {
 <mark> 10          return new SettlementLine(payment.account(), BigDecimal.valueOf(payment.pence(), 2));</mark>

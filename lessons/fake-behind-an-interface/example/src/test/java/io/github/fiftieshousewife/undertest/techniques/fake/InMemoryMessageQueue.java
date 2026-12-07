@@ -14,12 +14,12 @@ public final class InMemoryMessageQueue implements MessageQueue {
 
     @Override
     public void send(final String topic, final String message) {
-        pending.computeIfAbsent(topic, t -> new ArrayList<>()).add(message);
+        pending.computeIfAbsent(topic, _ -> new ArrayList<>()).add(message);
     }
 
     @Override
     public void commit() {
-        pending.forEach((topic, messages) -> arrived.computeIfAbsent(topic, t -> new ArrayList<>()).addAll(messages));
+        pending.forEach((topic, messages) -> arrived.computeIfAbsent(topic, _ -> new ArrayList<>()).addAll(messages));
         pending.clear();
     }
 

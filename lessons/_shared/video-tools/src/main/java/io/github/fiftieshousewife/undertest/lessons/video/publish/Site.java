@@ -55,7 +55,7 @@ final class Site {
 
     /* series.js, and in a branded site the company's recordings. */
     private void shared() {
-        save("series.js", branding.map(brand -> BrandedSite.series(Template.read("series.js")))
+        save("series.js", branding.map(_ -> BrandedSite.series(Template.read("series.js")))
                 .orElseGet(() -> Template.read("series.js")));
         branding.map(Branding::voice).filter(Files::isDirectory)
                 .ifPresent(voice -> copy(voice, out.resolve(BrandedSite.VOICE)));

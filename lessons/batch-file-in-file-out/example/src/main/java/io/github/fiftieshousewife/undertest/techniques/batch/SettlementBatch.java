@@ -35,7 +35,7 @@ public class SettlementBatch {
     @StepScope
     public FlatFileItemReader<Payment> payments(@Value("#{jobParameters['payments']}") final String path) {
         return new FlatFileItemReaderBuilder<Payment>().name("payments").resource(new FileSystemResource(path))
-                .lineMapper((line, lineNumber) -> Payment.parse(line)).build();
+                .lineMapper((line, _) -> Payment.parse(line)).build();
     }
 
     /** The job: one step, which settles the day's payments. */

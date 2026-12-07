@@ -39,7 +39,7 @@ final class ReviewRoutes {
         this.answers = new ReviewAnswers(files, voice.phonemizer());
         final Map<String, Function<ObjectNode, JsonNode>> routes = new HashMap<>(Map.of("/sentences",
                 this::sentences, "/sentence", this::sentence, "/try", this::tryOut, "/save", answers::save,
-                "/results", body -> answers.results()));
+                "/results", _ -> answers.results()));
         routes.putAll(new ProblemRoutes(files.problems()).routes());
         this.postRoutes = Map.copyOf(routes);
     }

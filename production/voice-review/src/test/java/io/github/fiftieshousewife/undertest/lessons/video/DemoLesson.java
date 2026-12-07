@@ -34,7 +34,7 @@ final class DemoLesson {
                     .map(word -> "ˈ" + word.toLowerCase(Locale.ROOT)).collect(Collectors.joining(" "));
     static final Speaker SILENCE =
             // The voice, stood in for: a short silence for any text.
-            (text, sounds, wav) -> new WavFile(24_000, 1, new byte[480]).write(wav);
+            (_, _, wav) -> new WavFile(24_000, 1, new byte[480]).write(wav);
 
     private DemoLesson() {
     }

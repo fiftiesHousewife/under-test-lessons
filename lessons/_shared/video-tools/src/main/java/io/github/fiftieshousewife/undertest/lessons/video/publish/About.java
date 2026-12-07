@@ -30,7 +30,7 @@ record About(String level, List<String> buildsOn, String does) {
 
     /* The last value given for the key, trimmed, or nothing. */
     private static String value(final List<String> lines, final String key) {
-        return lines.stream().filter(line -> line.startsWith(key + ":")).reduce((earlier, later) -> later)
+        return lines.stream().filter(line -> line.startsWith(key + ":")).reduce((_, later) -> later)
                 .map(line -> Text.strip(line.substring(key.length() + 1))).orElse("");
     }
 

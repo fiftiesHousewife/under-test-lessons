@@ -16,7 +16,7 @@ public final class DayReport {
     /** How many orders each customer placed, customers told apart by email address, largest first. */
     public static List<Integer> ordersPerCustomer(final Capture day) {
         final Map<String, Integer> orders = day.orders().rows().stream()
-                .collect(Collectors.groupingBy(order -> order.get("email"), Collectors.summingInt(order -> 1)));
+                .collect(Collectors.groupingBy(order -> order.get("email"), Collectors.summingInt(_ -> 1)));
         return orders.values().stream().sorted(Comparator.reverseOrder()).toList();
     }
 

@@ -44,7 +44,7 @@ class CastSeriesTest {
         final Map<String, List<String>> lessons = lessons(4, "magnifier", "globe");
 
         assertThat(series(lessons)).isEqualTo(series(lessons))
-                .allSatisfy((lesson, chosen) -> assertThat(chosen).allMatch(
+                .allSatisfy((_, chosen) -> assertThat(chosen).allMatch(
                         name -> MAGNIFIER_OR_GLOBE.matcher(name).matches()));
     }
 

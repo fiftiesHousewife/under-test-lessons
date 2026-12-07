@@ -48,7 +48,7 @@ class CastTest {
         final Map<String, Long> times = choose("formal-verification", seven).stream()
                 .collect(Collectors.groupingBy(name -> name, Collectors.counting()));
 
-        assertThat(times).hasSize(5).allSatisfy((person, count) -> assertThat(count).isBetween(1L, 2L));
+        assertThat(times).hasSize(5).allSatisfy((_, count) -> assertThat(count).isBetween(1L, 2L));
     }
 
     @Test

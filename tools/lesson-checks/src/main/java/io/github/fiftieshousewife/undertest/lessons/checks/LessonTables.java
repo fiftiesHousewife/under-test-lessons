@@ -115,7 +115,7 @@ final class LessonTables {
     private static Map<String, Set<String>> lessonsByTechnique(final List<Lesson> lessons) {
         final Map<String, Set<String>> taught = new TreeMap<>();
         for (final Lesson lesson : lessons) {
-            lesson.techniques().forEach(technique -> taught.computeIfAbsent(technique, key -> new TreeSet<>())
+            lesson.techniques().forEach(technique -> taught.computeIfAbsent(technique, _ -> new TreeSet<>())
                     .add(lesson.id()));
         }
         return taught;

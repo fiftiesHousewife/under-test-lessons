@@ -282,7 +282,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, orders per customer</h1><div class="rule"></div><ul class="scene-points"><li class="point">The code under test</li><li class="point">The shop's two reports</li><li class="point">The first tells customers apart by email address</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the reports</figcaption><pre> 16      /** How many orders each customer placed, customers told apart by email address, largest first. */
 <mark> 17      public static List&lt;Integer&gt; ordersPerCustomer(final Capture day) {</mark>
 <mark> 18          final Map&lt;String, Integer&gt; orders = day.orders().rows().stream()</mark>
-<mark> 19                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(order -&gt; 1)));</mark>
+<mark> 19                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(_ -&gt; 1)));</mark>
 <mark> 20          return orders.values().stream().sorted(Comparator.reverseOrder()).toList();</mark>
  21      }
  22  
@@ -296,7 +296,7 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The code under test, unsettled accounts</h1><div class="rule"></div><ul class="scene-points"><li class="point">The second joins orders to payments by account number</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the reports</figcaption><pre> 16      /** How many orders each customer placed, customers told apart by email address, largest first. */
  17      public static List&lt;Integer&gt; ordersPerCustomer(final Capture day) {
  18          final Map&lt;String, Integer&gt; orders = day.orders().rows().stream()
- 19                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(order -&gt; 1)));
+ 19                  .collect(Collectors.groupingBy(order -&gt; order.get(&quot;email&quot;), Collectors.summingInt(_ -&gt; 1)));
  20          return orders.values().stream().sorted(Comparator.reverseOrder()).toList();
  21      }
  22  
