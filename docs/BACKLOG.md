@@ -14,7 +14,6 @@ Ordered by horizon (now, next, later), then items that are ready before items wa
 
 | | Item | Type | Owner | Done by | Waiting on |
 |---|---|---|---|---|---|
-| #33 | [Lesson: testing shell scripts from JUnit, with stand-in commands](https://github.com/fiftiesHousewife/under-test-lessons/issues/33) | deliverable | Lessons Owner | ai | – |
 | #36 | [Lesson: server-rendered pages checked through the browser](https://github.com/fiftiesHousewife/under-test-lessons/issues/36) | deliverable | Lessons Owner | ai | – |
 
 ## [The lessons follow the toolkit's rules and use the tools it names](https://github.com/fiftiesHousewife/under-test-lessons/issues/37)
