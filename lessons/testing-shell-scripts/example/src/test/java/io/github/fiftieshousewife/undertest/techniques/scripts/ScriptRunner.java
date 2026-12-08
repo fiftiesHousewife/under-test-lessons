@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
 /*
@@ -39,8 +40,9 @@ public final class ScriptRunner {
         final Path errors = standIns.path().resolve("script.err");
         final ProcessBuilder builder = new ProcessBuilder(command).directory(folder.toFile())
                 .redirectOutput(output.toFile()).redirectError(errors.toFile());
-        builder.environment().put("PATH", standIns.path() + File.pathSeparator + builder.environment().get("PATH")
-                + gitTools());
+        final Map<String, String> environment = builder.environment();
+        final String path = pathName(environment);
+        environment.put(path, standIns.path() + File.pathSeparator + environment.get(path) + gitTools());
         final Process process = builder.start();
         if (!process.waitFor(SECONDS_ALLOWED, TimeUnit.SECONDS)) {
             process.destroyForcibly();
@@ -67,6 +69,12 @@ public final class ScriptRunner {
     // On Windows, the programs the script calls, such as gzip and date, come with Git for Windows: last on the PATH.
     private static String gitTools() {
         return File.separatorChar == '\\' ? File.pathSeparator + gitFolder().resolve("usr").resolve("bin") : "";
+    }
+
+    // Windows names the variable Path, and the map ProcessBuilder gives cares about case: putting PATH there would add
+    // a second variable, and bash would keep the first.
+    private static String pathName(final Map<String, String> environment) {
+        return environment.keySet().stream().filter("PATH"::equalsIgnoreCase).findFirst().orElse("PATH");
     }
 
     private static Path gitFolder() {

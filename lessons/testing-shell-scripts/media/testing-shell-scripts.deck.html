@@ -284,40 +284,42 @@ li.point::before { border-radius: 0; width: 14px; height: 14px; top: 22px; }
 <mark> 32          final String complaint = says.isEmpty() ? &quot;&quot; : &quot;echo '&quot; + says + &quot;' &gt;&amp;2\n&quot;;</mark>
 <mark> 33          return script(name, complaint + &quot;exit &quot; + exitCode + &quot;\n&quot;);</mark>
  34      }</pre></figure></main><aside class="notes">Two kinds cover most tests. A working stand-in just ends with 0, as a program that succeeded does. A failing one writes the test's message to its error output, as the real program would, then ends with the exit code the test chose.</aside><audio class="voice" preload="none" src="testing-shell-scripts.deck-voice/028927d01b896b6a.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-ins first on the PATH</h1><div class="rule"></div><ul class="scene-points"><li class="point">The runner starts bash with the script, the stand-ins' folder first on its PATH</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>running the script</figcaption><pre> 35      public Run run(final Path script, final String... arguments) throws IOException, InterruptedException {
- 36          final List&lt;String&gt; command = new ArrayList&lt;&gt;(List.of(bash(), script.toString()));
- 37          command.addAll(List.of(arguments));
- 38          final Path output = standIns.path().resolve(&quot;script.out&quot;);
- 39          final Path errors = standIns.path().resolve(&quot;script.err&quot;);
-<mark> 40          final ProcessBuilder builder = new ProcessBuilder(command).directory(folder.toFile())</mark>
-<mark> 41                  .redirectOutput(output.toFile()).redirectError(errors.toFile());</mark>
-<mark> 42          builder.environment().put(&quot;PATH&quot;, standIns.path() + File.pathSeparator + builder.environment().get(&quot;PATH&quot;)</mark>
-<mark> 43                  + gitTools());</mark>
- 44          final Process process = builder.start();
- 45          if (!process.waitFor(SECONDS_ALLOWED, TimeUnit.SECONDS)) {
- 46              process.destroyForcibly();
- 47              throw new AssertionError(&quot;the script ran for more than &quot; + SECONDS_ALLOWED + &quot; seconds&quot;);
- 48          }
- 49          return new Run(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8),
- 50                  Files.readString(errors, StandardCharsets.UTF_8));
- 51      }</pre></figure></main><aside class="notes">The runner starts the script. Java's process builder runs bash, with the script and its arguments, in the test's folder. The line that matters puts the stand-ins' folder first on the path. When the script calls curl, bash looks there first, and finds the stand-in. On Windows, the line also adds the tools that come with Git, at the end.</aside><audio class="voice" preload="none" src="testing-shell-scripts.deck-voice/6285f90c733a57c1.m4a"></audio></section>
-<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What the run keeps</h1><div class="rule"></div><ul class="scene-points"><li class="point">It keeps what the script printed, its errors, and its exit code</li></ul></section><figure class="code" style="--code-size: 15px"><figcaption>running the script</figcaption><pre> 35      public Run run(final Path script, final String... arguments) throws IOException, InterruptedException {
- 36          final List&lt;String&gt; command = new ArrayList&lt;&gt;(List.of(bash(), script.toString()));
- 37          command.addAll(List.of(arguments));
- 38          final Path output = standIns.path().resolve(&quot;script.out&quot;);
- 39          final Path errors = standIns.path().resolve(&quot;script.err&quot;);
- 40          final ProcessBuilder builder = new ProcessBuilder(command).directory(folder.toFile())
- 41                  .redirectOutput(output.toFile()).redirectError(errors.toFile());
- 42          builder.environment().put(&quot;PATH&quot;, standIns.path() + File.pathSeparator + builder.environment().get(&quot;PATH&quot;)
- 43                  + gitTools());
- 44          final Process process = builder.start();
- 45          if (!process.waitFor(SECONDS_ALLOWED, TimeUnit.SECONDS)) {
- 46              process.destroyForcibly();
- 47              throw new AssertionError(&quot;the script ran for more than &quot; + SECONDS_ALLOWED + &quot; seconds&quot;);
- 48          }
-<mark> 49          return new Run(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8),</mark>
-<mark> 50                  Files.readString(errors, StandardCharsets.UTF_8));</mark>
- 51      }</pre></figure></main><aside class="notes">When the script ends, the runner keeps three things: what it printed, what it wrote to its error output, and its exit code. Those are what a scheduler, or a person, would read the next morning.</aside><audio class="voice" preload="none" src="testing-shell-scripts.deck-voice/83f31d0538ff9c52.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>The stand-ins first on the PATH</h1><div class="rule"></div><ul class="scene-points"><li class="point">The runner starts bash with the script, the stand-ins' folder first on its PATH</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>running the script</figcaption><pre> 36      public Run run(final Path script, final String... arguments) throws IOException, InterruptedException {
+ 37          final List&lt;String&gt; command = new ArrayList&lt;&gt;(List.of(bash(), script.toString()));
+ 38          command.addAll(List.of(arguments));
+ 39          final Path output = standIns.path().resolve(&quot;script.out&quot;);
+ 40          final Path errors = standIns.path().resolve(&quot;script.err&quot;);
+<mark> 41          final ProcessBuilder builder = new ProcessBuilder(command).directory(folder.toFile())</mark>
+<mark> 42                  .redirectOutput(output.toFile()).redirectError(errors.toFile());</mark>
+<mark> 43          final Map&lt;String, String&gt; environment = builder.environment();</mark>
+<mark> 44          final String path = pathName(environment);</mark>
+<mark> 45          environment.put(path, standIns.path() + File.pathSeparator + environment.get(path) + gitTools());</mark>
+ 46          final Process process = builder.start();
+ 47          if (!process.waitFor(SECONDS_ALLOWED, TimeUnit.SECONDS)) {
+ 48              process.destroyForcibly();
+ 49              throw new AssertionError(&quot;the script ran for more than &quot; + SECONDS_ALLOWED + &quot; seconds&quot;);
+ 50          }
+ 51          return new Run(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8),
+ 52                  Files.readString(errors, StandardCharsets.UTF_8));
+ 53      }</pre></figure></main><aside class="notes">The runner starts the script. Java's process builder runs bash, with the script and its arguments, in the test's folder. The lines that matter put the stand-ins' folder first on the path. When the script calls curl, bash looks there first, and finds the stand-in. Windows spells the path's name in its own way, so the runner uses the name it finds, and adds the tools that come with Git, at the end.</aside><audio class="voice" preload="none" src="testing-shell-scripts.deck-voice/04d3ac47c019bff7.m4a"></audio></section>
+<section class="deck-slide"><main class="slide scene"><section class="text"><h1>What the run keeps</h1><div class="rule"></div><ul class="scene-points"><li class="point">It keeps what the script printed, its errors, and its exit code</li></ul></section><figure class="code" style="--code-size: 16px"><figcaption>running the script</figcaption><pre> 36      public Run run(final Path script, final String... arguments) throws IOException, InterruptedException {
+ 37          final List&lt;String&gt; command = new ArrayList&lt;&gt;(List.of(bash(), script.toString()));
+ 38          command.addAll(List.of(arguments));
+ 39          final Path output = standIns.path().resolve(&quot;script.out&quot;);
+ 40          final Path errors = standIns.path().resolve(&quot;script.err&quot;);
+ 41          final ProcessBuilder builder = new ProcessBuilder(command).directory(folder.toFile())
+ 42                  .redirectOutput(output.toFile()).redirectError(errors.toFile());
+ 43          final Map&lt;String, String&gt; environment = builder.environment();
+ 44          final String path = pathName(environment);
+ 45          environment.put(path, standIns.path() + File.pathSeparator + environment.get(path) + gitTools());
+ 46          final Process process = builder.start();
+ 47          if (!process.waitFor(SECONDS_ALLOWED, TimeUnit.SECONDS)) {
+ 48              process.destroyForcibly();
+ 49              throw new AssertionError(&quot;the script ran for more than &quot; + SECONDS_ALLOWED + &quot; seconds&quot;);
+ 50          }
+<mark> 51          return new Run(process.exitValue(), Files.readString(output, StandardCharsets.UTF_8),</mark>
+<mark> 52                  Files.readString(errors, StandardCharsets.UTF_8));</mark>
+ 53      }</pre></figure></main><aside class="notes">When the script ends, the runner keeps three things: what it printed, what it wrote to its error output, and its exit code. Those are what a scheduler, or a person, would read the next morning.</aside><audio class="voice" preload="none" src="testing-shell-scripts.deck-voice/83f31d0538ff9c52.m4a"></audio></section>
 <section class="deck-slide"><main class="slide scene"><section class="text"><h1>The weak test sets up</h1><div class="rule"></div><ul class="scene-points"><li class="point">The weak test</li><li class="point">The day's orders, and a stand-in curl that always works</li></ul></section><figure class="code" style="--code-size: 14px"><figcaption>the weak test</figcaption><pre> 25      @Test
  26      void uploadsTheDaysOrders() throws IOException, InterruptedException {
 <mark> 27          Files.writeString(folder.resolve(&quot;orders.csv&quot;), Scripts.ORDERS);</mark>
