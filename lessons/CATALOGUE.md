@@ -53,7 +53,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Black-box tests of a whole application](black-box-tests/README.md): the order service started as it ships, driven through its API, on real PostgreSQL started by the test, with only the warehouse stood in for | WireMock, REST Assured, embedded PostgreSQL | Java only | built |
 | [Batch file-in, file-out](batch-file-in-file-out/README.md): a Spring Batch job run on synthetic input and a masked day of real data, its output compared record by record | spring-batch-test, Datafaker, JUnit temporary folders | Java only | built |
 | Recording current behaviour from real traffic: [Keploy](https://keploy.io/) records a small Spring Boot service's API calls and its MySQL and HTTP calls, then replays them as tests with its own stand-ins | Keploy (native, no admin rights), WireMock to compare | Keploy binary | dropped: Keploy is a native program, not on Maven Central |
-| Server-rendered pages: JSP and JSF pages checked through the browser | HtmlUnit, Playwright using the installed Chrome (never its own browser download) | Browser | last: needs other tools |
+| Server-rendered pages: JSP and JSF pages checked through the browser | Playwright for Java, using the installed Chrome (never its own browser download); not HtmlUnit | Browser | last: needs other tools |
 
 ## Dig deeper
 
@@ -258,7 +258,7 @@ dropped in the table above.
 
 ## Plan
 
-1. **Server-rendered pages:** checked through HtmlUnit, a browser written in Java.
+1. **Server-rendered pages:** checked through Playwright for Java, driving the installed Chrome; not HtmlUnit.
 2. **Generated tests:** Randoop writes tests that record what the code does.
 
 Each lesson is done when its example builds in `./gradlew check`, its deck is built and voiced, and its

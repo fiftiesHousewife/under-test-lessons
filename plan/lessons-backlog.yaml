@@ -619,7 +619,7 @@ items:
       - "Its example builds in ./gradlew check, with today's code behind its switch"
       - "Its README, slides, narration and script are written and its deck is voiced"
       - "Its facts are checked at their sources, named in its slides file"
-    notes: "Playwright with the installed Chrome only."
+    notes: "Playwright for Java with the installed Chrome only (its own browser download turned off); not HtmlUnit, by the maintainer's choice."
   - key: "the-lessons-follow-the-toolkits-rules"
     type: "outcome"
     title: "The lessons follow the toolkit's rules and use the tools it names"
