@@ -82,6 +82,7 @@ anywhere; the rest wait for that tool to be available where the live runs are ke
 | [Real databases in tests](real-databases-in-tests/README.md): an in-memory database misses what real PostgreSQL does, and the routes to Oracle, SQL Server or DB2 | Embedded PostgreSQL | Java only | built |
 | [Checking the requests your code sends](checking-outgoing-requests/README.md): method, headers and body, not just the answers it gets | WireMock's verify | Java only | built |
 | [Mockito well used](mockito-well-used/README.md): stand-ins for what you own, argument captors, and when a fake is better | Mockito | Java only | built |
+| One set of tests for the fake and the real thing: the fake message queue checked against a real broker, so it can't pass where the real one fails | JUnit, Apache Artemis inside the test | Java only | planned |
 | [Slow and failing dependencies](slow-and-failing-dependencies/README.md): a supplier made slow or broken on demand, and a client with timeouts and a clear fallback (Toxiproxy next, for network faults between real services) | WireMock's delays and faults | Java only | built |
 | [Message consumers](message-consumers/README.md): a JMS consumer on a real broker started in the test, with browsed and masked example messages | Apache Artemis, embedded | Java only | built |
 
@@ -208,6 +209,7 @@ adding its row first.
 | Recorded HTTP responses (`recorded-http-responses`) | Postcode lookup through a supplier's web service | A test against the real service, skipped where it can't be reached | WireMock records from a stand-in, masks each recording (token dropped, names and emails keyed), and replays the answers, including an unknown postcode and an outage | `-Pcode=today` |
 | Outside-in HTTP tests (`outside-in-http-tests`) | A small booking service, run on the JDK's own HTTP server | Tests call the classes directly and miss the HTTP status | REST Assured tests the running service through its API only | `-Pcode=today` |
 | Fake behind an interface (`fake-behind-an-interface`) | Order events sent to a message queue | A mock test checks each call, and misses a commit made too early | An in-memory fake queue; tests check what was delivered | `-Pcode=today` |
+| One set of tests for the fake and the real thing (`fake-checked-against-the-real-thing`) | The order events' in-memory fake queue, and a real Artemis broker started inside the test | The fake keeps a message the real broker drops when it isn't committed, so every test using the fake passes | Tests of the fake alone: they agree with the fake | One abstract JUnit test class run against the fake and the real broker; it fails on the fake, naming the difference | `-Pcode=today` |
 | Nested tests (`nested-tests`) | A loan's states: requested, approved, repaid | One flat list of tests misses a case | `@Nested` classes, one per state, asking the same questions, so the gap shows | `-Pcode=today` |
 | Mutation testing (`mutation-testing`) | A shop's discount rules | Weak tests: every line runs, answers barely checked | Strong tests check the exact answer at every boundary; PIT counts planted bugs caught | `-Pcode=today` |
 | Characterisation tests (`characterisation-tests`) | A bank statement printer | A test that checks something came back | The whole statement approved as it is, so a tidy-up that changes an amount is caught | `-Pcode=today` |
@@ -253,13 +255,14 @@ adding its row first.
 The series is about Java; TypeScript, front-end and browser-only testing are out of its scope.
 
 Every lesson planned so far is built, ending with [formal verification](formal-verification/README.md), a look
-ahead. Two more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
+ahead. Three more are planned, each with tools from Maven Central only; techniques whose tools aren't there are marked
 dropped in the table above.
 
 ## Plan
 
 1. **Server-rendered pages:** checked through Playwright for Java, driving the installed Chrome; not HtmlUnit.
 2. **Generated tests:** Randoop writes tests that record what the code does.
+3. **One set of tests for the fake and the real thing:** shared tests run against a fake and the real system it stands in for, so the fake can't drift from it.
 
 Each lesson is done when its example builds in `./gradlew check`, its deck is built and voiced, and its
 facts are checked at the source (the tool's own site, release history and papers), with the sources named in its
